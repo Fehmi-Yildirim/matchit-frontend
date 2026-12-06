@@ -82,7 +82,7 @@ function formatDate(
     t: (key: import('../i18n').TranslationKey) => string,
 ): string {
     if (!value) {
-        return t('recruiterJobs.salaryNotSpecified')
+        return t('common.notSpecified')
     }
 
     return new Intl.DateTimeFormat(locale, {
@@ -689,10 +689,9 @@ export default function RecruiterJobDetailsPage() {
                                 </div>
 
                                 <div>
-                                    <dt>{t('recruiterJobs.locationNotSpecified')}</dt>
+                                    <dt>{t('common.location')}</dt>
                                     <dd>
-                                        {job.location ||
-                                            t('recruiterJobs.locationNotSpecified')}
+                                        {job.location || t('common.notSpecified')}
                                     </dd>
                                 </div>
 
