@@ -5,7 +5,10 @@ import CandidateJobApplicationPage from '../../src/pages/CandidateJobApplication
 import { ApiError } from '../../src/services/api/apiError'
 import type { CandidateJob } from '../../src/types/job'
 import { getCandidateJobById } from '../../src/features/jobs/jobs.api'
-import { getCandidateProfile } from '../../src/features/candidate/candidate.api'
+import {
+    getCandidateProfile,
+    uploadCandidateCv,
+} from '../../src/features/candidate/candidate.api'
 import type { CandidateProfile } from '../../src/types/candidate'
 import { I18nProvider } from '../../src/i18n/context'
 
@@ -15,10 +18,21 @@ vi.mock('../../src/features/jobs/jobs.api', () => ({
 
 vi.mock('../../src/features/candidate/candidate.api', () => ({
     getCandidateProfile: vi.fn(),
+    uploadCandidateCv: vi.fn(),
+    deleteCandidateCv: vi.fn(),
+}))
+
+vi.mock('../../src/features/auth/useAuth', () => ({
+    useAuth: () => ({
+        user: {
+            isDemo: false,
+        },
+    }),
 }))
 
 const mockedGetCandidateJobById = vi.mocked(getCandidateJobById)
 const mockedGetCandidateProfile = vi.mocked(getCandidateProfile)
+const mockedUploadCandidateCv = vi.mocked(uploadCandidateCv)
 
 beforeAll(() => {
     if (!Blob.prototype.text) {
@@ -91,7 +105,10 @@ function renderPage() {
         <I18nProvider>
             <MemoryRouter initialEntries={['/jobs/job-1/apply']}>
                 <Routes>
-                    <Route path="/jobs/:jobId/apply" element={<CandidateJobApplicationPage />} />
+                    <Route
+                        path="/jobs/:jobId/apply"
+                        element={<CandidateJobApplicationPage />}
+                    />
                     <Route path="/jobs" element={<div>Jobs overview</div>} />
                     <Route path="/applications" element={<div>My applications</div>} />
                 </Routes>
@@ -105,6 +122,15 @@ beforeEach(() => {
 
     mockedGetCandidateJobById.mockResolvedValue(candidateJob)
     mockedGetCandidateProfile.mockResolvedValue(candidateProfile)
+
+    mockedUploadCandidateCv.mockResolvedValue({
+        ...candidateProfile,
+        cvOriginalName: 'new-cv.pdf',
+        cvMimeType: 'application/pdf',
+        cvSize: 20,
+        cvRetentionConsent: true,
+        cvConsentAt: '2026-01-01T00:00:00.000Z',
+    })
 })
 
 describe('CandidateJobApplicationPage', () => {
@@ -115,9 +141,7 @@ describe('CandidateJobApplicationPage', () => {
 
         renderPage()
 
-        expect(
-            screen.getByRole('status'),
-        ).toHaveTextContent('Loading')
+        expect(screen.getByRole('status')).toHaveTextContent('Loading')
     })
 
     it('renders the application form for the selected job', async () => {
@@ -129,19 +153,21 @@ describe('CandidateJobApplicationPage', () => {
             }),
         ).toBeInTheDocument()
 
-        expect(screen.getByRole('heading', { name: 'Frontend Developer' })).toBeInTheDocument()
-
         expect(
-            screen.getByLabelText(/cover letter/i),
+            screen.getByRole('heading', { name: 'Frontend Developer' }),
         ).toBeInTheDocument()
 
-        expect(
-            screen.getByLabelText(/choose file/i),
-        ).toBeInTheDocument()
+        expect(screen.getByLabelText(/cover letter/i)).toBeInTheDocument()
+        expect(screen.getByLabelText(/choose file/i)).toBeInTheDocument()
     })
 
     it('shows the existing CV when the candidate already has one', async () => {
-        mockedGetCandidateProfile.mockResolvedValue({ ...candidateProfile, cvOriginalName: 'existing-cv.pdf', cvMimeType: 'application/pdf', cvRetentionConsent: true })
+        mockedGetCandidateProfile.mockResolvedValue({
+            ...candidateProfile,
+            cvOriginalName: 'existing-cv.pdf',
+            cvMimeType: 'application/pdf',
+            cvRetentionConsent: true,
+        })
 
         renderPage()
 
@@ -150,11 +176,17 @@ describe('CandidateJobApplicationPage', () => {
         ).toBeInTheDocument()
 
         fireEvent.click(screen.getByRole('button', { name: /cv settings/i }))
-        expect(screen.getByRole('button', { name: /replace cv/i })).toBeInTheDocument()
+
+        expect(
+            screen.getByRole('button', { name: /replace cv/i }),
+        ).toBeInTheDocument()
     })
 
     it('allows the candidate to start replacing an existing CV', async () => {
-        mockedGetCandidateProfile.mockResolvedValue({ ...candidateProfile, cvOriginalName: 'existing-cv.pdf' })
+        mockedGetCandidateProfile.mockResolvedValue({
+            ...candidateProfile,
+            cvOriginalName: 'existing-cv.pdf',
+        })
 
         renderPage()
 
@@ -167,14 +199,15 @@ describe('CandidateJobApplicationPage', () => {
         expect(screen.getByLabelText(/choose file/i)).toBeInTheDocument()
 
         expect(
-            screen.getByRole('button', {
-                name: /cancel/i,
-            }),
+            screen.getByRole('button', { name: /cancel/i }),
         ).toBeInTheDocument()
     })
 
     it('allows the candidate to cancel CV replacement', async () => {
-        mockedGetCandidateProfile.mockResolvedValue({ ...candidateProfile, cvOriginalName: 'existing-cv.pdf' })
+        mockedGetCandidateProfile.mockResolvedValue({
+            ...candidateProfile,
+            cvOriginalName: 'existing-cv.pdf',
+        })
 
         renderPage()
 
@@ -183,22 +216,14 @@ describe('CandidateJobApplicationPage', () => {
         fireEvent.click(screen.getByRole('button', { name: /cv settings/i }))
         fireEvent.click(screen.getByRole('button', { name: /replace cv/i }))
 
-        fireEvent.click(
-            screen.getByRole('button', {
-                name: /cancel/i,
-            }),
-        )
+        fireEvent.click(screen.getByRole('button', { name: /cancel/i }))
 
         expect(
-            screen.getByRole('button', {
-                name: /cv settings/i,
-            }),
+            screen.getByRole('button', { name: /cv settings/i }),
         ).toBeInTheDocument()
 
         expect(
-            screen.queryByRole('button', {
-                name: /cancel cv replacement/i,
-            }),
+            screen.queryByRole('button', { name: /cancel cv replacement/i }),
         ).not.toBeInTheDocument()
     })
 
@@ -206,6 +231,7 @@ describe('CandidateJobApplicationPage', () => {
         renderPage()
 
         const input = await screen.findByLabelText(/choose file/i)
+
         const file = new File(
             ['%PDF-1.4 cv contents'],
             'new-cv.pdf',
@@ -218,27 +244,36 @@ describe('CandidateJobApplicationPage', () => {
             },
         })
 
-        expect(
-            screen.getByText(/new-cv\.pdf/i),
-        ).toBeInTheDocument()
+        expect(screen.getByText(/new-cv\.pdf/i)).toBeInTheDocument()
 
         const consent = screen.getByRole('checkbox')
-
         expect(consent).not.toBeDisabled()
 
-        fireEvent.change(screen.getByLabelText(/cover letter/i), { target: { value: 'Consider my application.' } })
-        fireEvent.click(screen.getByRole('button', { name: /continue/i }))
+        fireEvent.click(consent)
+
+        fireEvent.change(
+            screen.getByLabelText(/cover letter/i),
+            { target: { value: 'Consider my application.' } },
+        )
+
+        fireEvent.click(
+            screen.getByRole('button', { name: /continue/i }),
+        )
 
         expect(
-            screen.getByRole('heading', { name: /review your application/i }),
+            await screen.findByRole('heading', {
+                name: /review your application/i,
+            }),
         ).toBeInTheDocument()
 
+        expect(mockedUploadCandidateCv).toHaveBeenCalledTimes(1)
     })
 
     it('rejects unsupported CV file types', async () => {
         renderPage()
 
         const input = await screen.findByLabelText(/choose file/i)
+
         const file = new File(
             ['not a CV'],
             'malware.exe',
@@ -253,13 +288,9 @@ describe('CandidateJobApplicationPage', () => {
 
         expect(
             await screen.findByRole('alert'),
-        ).toHaveTextContent(
-            'Select a valid PDF, DOC, or DOCX file.',
-        )
+        ).toHaveTextContent('Select a valid PDF, DOC, or DOCX file.')
 
-        expect(
-            screen.queryByText('malware.exe'),
-        ).not.toBeInTheDocument()
+        expect(screen.queryByText('malware.exe')).not.toBeInTheDocument()
     })
 
     it('shows the job not found state for a 404 response', async () => {
@@ -275,7 +306,9 @@ describe('CandidateJobApplicationPage', () => {
             }),
         ).toBeInTheDocument()
 
-        expect(screen.getByText(/no longer available or could not be found/i)).toBeInTheDocument()
+        expect(
+            screen.getByText(/no longer available or could not be found/i),
+        ).toBeInTheDocument()
     })
 
     it('allows retrying after a generic API error', async () => {
@@ -294,9 +327,7 @@ describe('CandidateJobApplicationPage', () => {
         ).toBeInTheDocument()
 
         fireEvent.click(
-            screen.getByRole('button', {
-                name: /try again/i,
-            }),
+            screen.getByRole('button', { name: /try again/i }),
         )
 
         expect(
@@ -305,8 +336,6 @@ describe('CandidateJobApplicationPage', () => {
             }),
         ).toBeInTheDocument()
 
-        expect(
-            mockedGetCandidateJobById,
-        ).toHaveBeenCalledTimes(2)
+        expect(mockedGetCandidateJobById).toHaveBeenCalledTimes(2)
     })
 })

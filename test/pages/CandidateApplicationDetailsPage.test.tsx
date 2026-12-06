@@ -79,7 +79,8 @@ function renderPage(applicationId = 'application-1') {
 
 describe('CandidateApplicationDetailsPage', () => {
     beforeEach(() => {
-        vi.clearAllMocks()
+        getMyApplicationMock.mockReset()
+        withdrawApplicationMock.mockReset()
         authUserMock.current.isDemo = false
     })
 
@@ -134,8 +135,6 @@ describe('CandidateApplicationDetailsPage', () => {
             status: 'WITHDRAWN',
         })
 
-        vi.spyOn(window, 'confirm').mockReturnValue(true)
-
         renderPage()
 
         const withdrawButton = await screen.findByRole('button', {
@@ -143,6 +142,15 @@ describe('CandidateApplicationDetailsPage', () => {
         })
 
         fireEvent.click(withdrawButton)
+
+        const dialog = await screen.findByRole('dialog')
+
+        const withdrawButtons = screen.getAllByRole('button', {
+            name: 'Withdraw application',
+        })
+        const confirmButton = withdrawButtons[withdrawButtons.length - 1]
+
+        fireEvent.click(confirmButton)
 
         await waitFor(() => {
             expect(withdrawApplicationMock).toHaveBeenCalledWith(
@@ -151,16 +159,16 @@ describe('CandidateApplicationDetailsPage', () => {
         })
 
         expect(
-            await screen.findByText('Withdrawn', { selector: 'span' }),
+            await screen.findByText('Withdrawn', {
+                selector: 'span',
+            }),
         ).toBeInTheDocument()
 
-        vi.restoreAllMocks()
+        expect(dialog).not.toBeInTheDocument()
     })
 
     it('does not withdraw when confirmation is cancelled', async () => {
         getMyApplicationMock.mockResolvedValue(baseApplication)
-
-        vi.spyOn(window, 'confirm').mockReturnValue(false)
 
         renderPage()
 
@@ -170,9 +178,16 @@ describe('CandidateApplicationDetailsPage', () => {
 
         fireEvent.click(withdrawButton)
 
-        expect(withdrawApplicationMock).not.toHaveBeenCalled()
+        expect(await screen.findByRole('dialog')).toBeInTheDocument()
 
-        vi.restoreAllMocks()
+        fireEvent.click(
+            screen.getByRole('button', {
+                name: 'Cancel',
+            }),
+        )
+
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+        expect(withdrawApplicationMock).not.toHaveBeenCalled()
     })
 
     it('disables withdrawal and prevents API calls for demo users', async () => {

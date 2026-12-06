@@ -1,4 +1,3 @@
-
 import {
     useCallback,
     useEffect,
@@ -9,7 +8,9 @@ import {
 import { Link, useParams } from 'react-router-dom'
 import ConfirmDialog from '../components/ConfirmDialog/ConfirmDialog'
 import {
+    deleteCandidateCv,
     getCandidateProfile,
+    uploadCandidateCv,
 } from '../features/candidate/candidate.api'
 import { getCandidateJobById } from '../features/jobs/jobs.api'
 import { ApiError } from '../services/api/apiError'
@@ -17,6 +18,7 @@ import { useTranslation } from '../i18n/useTranslation'
 import type { CandidateJob } from '../types/job'
 import './CandidateJobApplicationPage.css'
 import { apiClient } from '../services/api/apiClient'
+import { useAuth } from '../features/auth/useAuth'
 
 const ACCEPTED_CV_EXTENSIONS = ['.pdf', '.doc', '.docx']
 
@@ -88,6 +90,9 @@ export default function CandidateJobApplicationPage() {
     const { jobId } = useParams<{ jobId: string }>()
     const { language, t } = useTranslation()
 
+    const { user } = useAuth()
+    const isDemo = user?.isDemo === true
+
     const [job, setJob] = useState<CandidateJob | null>(null)
     const [isLoading, setIsLoading] = useState(true)
     const [loadError, setLoadError] = useState<string | null>(null)
@@ -110,6 +115,9 @@ export default function CandidateJobApplicationPage() {
     const [isReplacingCv, setIsReplacingCv] = useState(false)
     const [isCvSettingsOpen, setIsCvSettingsOpen] = useState(false)
     const [isDeleteCvDialogOpen, setIsDeleteCvDialogOpen] = useState(false)
+    const [isDeletingCv, setIsDeletingCv] = useState(false)
+    const [isUploadingCv, setIsUploadingCv] = useState(false)
+    const [isSubmitting, setIsSubmitting] = useState(false)
     const [isLoadingExistingCv, setIsLoadingExistingCv] = useState(false)
     const [isExistingCvPreviewOpen, setIsExistingCvPreviewOpen] = useState(false)
 
@@ -278,6 +286,9 @@ export default function CandidateJobApplicationPage() {
     const handleCvChange = async (
         event: ChangeEvent<HTMLInputElement>,
     ) => {
+
+        if (isDemo) return
+
         const file = event.target.files?.[0]
 
         if (!file) {
@@ -345,16 +356,53 @@ export default function CandidateJobApplicationPage() {
         })
     }, [])
 
-    // Demo only: do not delete the candidate's CV from the backend.
-    const handleDeleteCv = useCallback(() => {
-        if (!hasExistingCv) {
+    const handleDeleteCv = useCallback(async () => {
+        if (isDeletingCv || !hasExistingCv) {
             return
         }
 
-        setIsDeleteCvDialogOpen(false)
-        setIsCvSettingsOpen(false)
+        // Demo: alleen de dialoog sluiten, niets op de server verwijderen.
+        if (isDemo) {
+            setIsDeleteCvDialogOpen(false)
+            setIsCvSettingsOpen(false)
+            setSubmitError(null)
+            return
+        }
+
+        setIsDeletingCv(true)
         setSubmitError(null)
-    }, [hasExistingCv])
+
+        try {
+            await deleteCandidateCv()
+
+            setCandidateCv(null)
+            setIsDeleteCvDialogOpen(false)
+            setIsCvSettingsOpen(false)
+            setIsReplacingCv(false)
+
+            resetCvSelection()
+
+            setExistingCvPreviewUrl((previousUrl) => {
+                if (previousUrl) {
+                    URL.revokeObjectURL(previousUrl)
+                }
+
+                return null
+            })
+
+            setExistingCvPreviewError(null)
+        } catch {
+            setSubmitError(t('candidateJobDetails.deleteCvError'))
+        } finally {
+            setIsDeletingCv(false)
+        }
+    }, [
+        hasExistingCv,
+        isDeletingCv,
+        isDemo,
+        resetCvSelection,
+        t,
+    ])
 
     const handleOpenDeleteCvDialog = useCallback(() => {
         if (!hasExistingCv) {
@@ -382,21 +430,79 @@ export default function CandidateJobApplicationPage() {
             return false
         }
 
+        if (!isDemo && !cvFile && !hasExistingCv) {
+            setSubmitError(t('candidateJobDetails.cvRequired'))
+            return false
+        }
+
+        if (!isDemo && cvFile && !cvRetentionConsent) {
+            setSubmitError(
+                t('candidateJobDetails.cvRetentionConsentRequired'),
+            )
+            return false
+        }
+
         setSubmitError(null)
         return true
-    }, [coverLetter, cvFileError, t])
+    }, [
+        coverLetter,
+        cvFileError,
+        isDemo,
+        cvFile,
+        hasExistingCv,
+        cvRetentionConsent,
+        t,
+    ])
 
-    const handleContinueToReview = (
+    const handleContinueToReview = async (
         event: FormEvent<HTMLFormElement>,
     ) => {
         event.preventDefault()
 
-        if (!validateApplication()) {
+        if (isUploadingCv || !validateApplication()) {
             return
         }
 
-        // Demo only: do not upload a selected CV.
         setSubmitError(null)
+
+        // Demo accounts may select and preview a CV locally, but never upload it.
+        if (isDemo) {
+            setIsReviewing(true)
+            return
+        }
+
+        // For regular accounts, persist a newly selected CV before review.
+        if (cvFile) {
+            setIsUploadingCv(true)
+
+            try {
+                const uploadedProfile = await uploadCandidateCv(
+                    cvFile,
+                    cvRetentionConsent,
+                )
+
+                setCandidateCv({
+                    cvOriginalName: uploadedProfile.cvOriginalName ?? null,
+                    cvMimeType: uploadedProfile.cvMimeType ?? null,
+                    cvSize: uploadedProfile.cvSize ?? null,
+                    cvExpiresAt: uploadedProfile.cvExpiresAt ?? null,
+                    cvRetentionConsent:
+                        uploadedProfile.cvRetentionConsent ?? false,
+                    cvConsentAt: uploadedProfile.cvConsentAt ?? null,
+                    cvUrl: uploadedProfile.cvUrl ?? null,
+                })
+
+                resetCvSelection()
+                setIsReplacingCv(false)
+                setIsExistingCvPreviewOpen(false)
+            } catch {
+                setSubmitError(t('candidateJobDetails.cvUploadError'))
+                return
+            } finally {
+                setIsUploadingCv(false)
+            }
+        }
+
         setIsReviewing(true)
     }
 
@@ -405,17 +511,56 @@ export default function CandidateJobApplicationPage() {
         setSubmitError(null)
     }, [])
 
-    const handleSubmitApplication = () => {
-        if (!validateApplication()) {
+    const handleSubmitApplication = async () => {
+        if (!jobId || isSubmitting || !validateApplication()) {
             return
         }
 
-        // Demo only: do not submit the application to the backend.
-        setIsSubmitted(true)
-        setCoverLetter('')
-        resetCvSelection()
-        setIsReplacingCv(false)
-        setIsReviewing(false)
+        // Keep the demo experience, without making any write request.
+        if (isDemo) {
+            setIsSubmitted(true)
+            setCoverLetter('')
+            resetCvSelection()
+            setIsReplacingCv(false)
+            setIsReviewing(false)
+            return
+        }
+
+        // The CV was uploaded (if necessary) before the review step.
+        if (!hasExistingCv && !cvFile) {
+            setSubmitError(t('candidateJobDetails.cvRequired'))
+            return
+        }
+
+        setIsSubmitting(true)
+        setSubmitError(null)
+
+        try {
+            await apiClient.post(
+                `/jobs/${jobId}/applications`,
+                { coverLetter: coverLetter.trim() },
+            )
+
+            setIsSubmitted(true)
+            setCoverLetter('')
+            resetCvSelection()
+            setIsReplacingCv(false)
+            setIsReviewing(false)
+        } catch (caught) {
+            if (caught instanceof ApiError && caught.status === 409) {
+                setSubmitError(
+                    t('candidateJobDetails.alreadyAppliedDescription'),
+                )
+            } else if (caught instanceof ApiError) {
+                setSubmitError(t('candidateJobDetails.submitError'))
+            } else {
+                setSubmitError(
+                    t('candidateJobDetails.submitUnexpectedError'),
+                )
+            }
+        } finally {
+            setIsSubmitting(false)
+        }
     }
 
     const cancelReplaceCv = useCallback(() => {
@@ -456,16 +601,23 @@ export default function CandidateJobApplicationPage() {
         )
     }
 
-    // Demo confirmation screen.
     if (isSubmitted) {
         return (
             <section className="candidate-job-application-card candidate-job-application-success">
                 <h1>
-                    {t('candidateJobDetails.applicationSubmittedDemo')}
+                    {isDemo
+                        ? t('candidateJobDetails.applicationSubmittedDemo')
+                        : t('candidateJobDetails.applicationSubmitted')}
                 </h1>
-                <p>{t('candidateJobDetails.applicationSuccessDemo')}</p>
+                <p>
+                    {isDemo
+                        ? t('candidateJobDetails.applicationSuccessDemo')
+                        : t('candidateJobDetails.applicationSuccess')}
+                </p>
                 <Link to="/applications">
-                    {t('candidateJobDetails.viewMyApplicationsDemo')}
+                    {isDemo
+                        ? t('candidateJobDetails.viewMyApplicationsDemo')
+                        : t('candidateJobDetails.viewMyApplications')}
                 </Link>
             </section>
         )
@@ -554,20 +706,20 @@ export default function CandidateJobApplicationPage() {
 
                     <div className="candidate-job-application-review-section">
                         <h3>{t('candidateJobDetails.reviewCv')}</h3>
-                        {candidateCv?.cvOriginalName ? (
+                        {cvFile ? (
+                            <div className="candidate-job-application-review-value">
+                                <strong>{cvFile.name}</strong>
+                                <span>
+                                    {t('candidateJobDetails.selectedCv')}
+                                </span>
+                            </div>
+                        ) : candidateCv?.cvOriginalName ? (
                             <div className="candidate-job-application-review-value">
                                 <strong>{candidateCv.cvOriginalName}</strong>
                                 <span>
                                     {candidateCv.cvMimeType === 'application/pdf'
                                         ? t('candidateJobDetails.cvSavedAsPdf')
                                         : t('candidateJobDetails.cvUploaded')}
-                                </span>
-                            </div>
-                        ) : cvFile ? (
-                            <div className="candidate-job-application-review-value">
-                                <strong>{cvFile.name}</strong>
-                                <span>
-                                    {t('candidateJobDetails.selectedCv')}
                                 </span>
                             </div>
                         ) : (
@@ -611,10 +763,12 @@ export default function CandidateJobApplicationPage() {
                         <button
                             type="button"
                             className="btn btn-primary btn-block"
-                            onClick={handleSubmitApplication}
-
+                            onClick={() => void handleSubmitApplication()}
+                            disabled={isSubmitting}
                         >
-                            {t('candidateJobDetails.submitApplication')}
+                            {isSubmitting
+                                ? t('candidateJobDetails.submitApplication')
+                                : t('candidateJobDetails.submitApplication')}
                         </button>
                     </div>
                 </section>
@@ -839,10 +993,8 @@ export default function CandidateJobApplicationPage() {
                                     name="cv"
                                     type="file"
                                     accept=".pdf,.doc,.docx"
-                                    onChange={(event) =>
-                                        void handleCvChange(event)
-                                    }
-
+                                    onChange={(event) => void handleCvChange(event)}
+                                    disabled={isDemo || isUploadingCv}
                                 />
                             </label>
 
@@ -851,7 +1003,6 @@ export default function CandidateJobApplicationPage() {
                                     type="button"
                                     className="btn btn-secondary"
                                     onClick={cancelReplaceCv}
-
                                 >
                                     {t('common.cancel')}
                                 </button>
@@ -873,11 +1024,11 @@ export default function CandidateJobApplicationPage() {
                     <label className="candidate-job-application-consent">
                         <input
                             type="checkbox"
-                            checked={cvRetentionConsent}
-                            onChange={(event) =>
+                            checked={isDemo ? true : cvRetentionConsent}
+                            disabled={isDemo || isUploadingCv}
+                            onChange={(event) => {
                                 setCvRetentionConsent(event.target.checked)
-                            }
-
+                            }}
                         />
                         <span>
                             {t(
@@ -932,11 +1083,11 @@ export default function CandidateJobApplicationPage() {
                         <button
                             type="submit"
                             className="btn btn-primary btn-block"
-                            disabled={
-                                Boolean(cvFileError)
-                            }
+                            disabled={Boolean(cvFileError) || isUploadingCv}
                         >
-                            {t('candidateJobDetails.continue')}
+                            {isUploadingCv
+                                ? t('candidateJobDetails.cvConverting')
+                                : t('candidateJobDetails.continue')}
                         </button>
                     </div>
                 </form>

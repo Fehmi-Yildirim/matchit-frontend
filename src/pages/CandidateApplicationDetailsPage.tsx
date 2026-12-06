@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import DOMPurify from 'dompurify'
 import { Link, useParams } from 'react-router-dom'
@@ -14,6 +13,7 @@ import {
     EMPLOYMENT_TYPE_TRANSLATION_KEYS,
     WORK_MODE_TRANSLATION_KEYS,
 } from '../i18n'
+import ConfirmDialog from '../components/ConfirmDialog/ConfirmDialog'
 import { APPLICATION_STATUSES } from '../types/application'
 import type {
     ApplicationStatus,
@@ -73,14 +73,12 @@ function CandidateApplicationDetailsPage() {
 
     const { language, t } = useTranslation()
 
-    const [application, setApplication] =
-        useState<CandidateApplicationDetail | null>(null)
+    const [application, setApplication] = useState<CandidateApplicationDetail | null>(null)
     const [loading, setLoading] = useState(true)
     const [withdrawing, setWithdrawing] = useState(false)
-    const [errorStatus, setErrorStatus] =
-        useState<number | null>(null)
-    const [withdrawError, setWithdrawError] =
-        useState<string | null>(null)
+    const [errorStatus, setErrorStatus] = useState<number | null>(null)
+    const [withdrawError, setWithdrawError] = useState<string | null>(null)
+    const [isWithdrawDialogOpen, setIsWithdrawDialogOpen] = useState(false)
 
     const locale = LOCALES[language]
 
@@ -131,16 +129,6 @@ function CandidateApplicationDetailsPage() {
             return
         }
 
-        const confirmed = window.confirm(
-            t(
-                'candidateApplications.details.withdrawConfirmation',
-            ),
-        )
-
-        if (!confirmed) {
-            return
-        }
-
         setWithdrawing(true)
         setWithdrawError(null)
 
@@ -158,28 +146,20 @@ function CandidateApplicationDetailsPage() {
                     caught.status === 403
                 ) {
                     setWithdrawError(
-                        t(
-                            'candidateApplications.details.withdrawUnauthorized',
-                        ),
+                        t('candidateApplications.details.withdrawUnauthorized'),
                     )
                 } else if (caught.status === 404) {
                     setWithdrawError(
-                        t(
-                            'candidateApplications.details.withdrawNotFound',
-                        ),
+                        t('candidateApplications.details.withdrawNotFound'),
                     )
                 } else {
                     setWithdrawError(
-                        t(
-                            'candidateApplications.details.withdrawError',
-                        ),
+                        t('candidateApplications.details.withdrawError'),
                     )
                 }
             } else {
                 setWithdrawError(
-                    t(
-                        'candidateApplications.details.withdrawError',
-                    ),
+                    t('candidateApplications.details.withdrawError'),
                 )
             }
         } finally {
@@ -460,29 +440,36 @@ function CandidateApplicationDetailsPage() {
                             {withdrawError}
                         </p>
                     )}
-
                     <button
                         type="button"
-                        onClick={() => void handleWithdraw()}
+                        onClick={() => setIsWithdrawDialogOpen(true)}
                         disabled={isDemo || withdrawing}
                         title={
                             isDemo
-                                ? t(
-                                    'candidateApplications.details.demoReadOnly',
-                                )
+                                ? t('candidateApplications.details.demoReadOnly')
                                 : undefined
                         }
                     >
                         {withdrawing
-                            ? t(
-                                'candidateApplications.details.withdrawing',
-                            )
-                            : t(
-                                'candidateApplications.details.withdrawApplication',
-                            )}
+                            ? t('candidateApplications.details.withdrawing')
+                            : t('candidateApplications.details.withdrawApplication')}
                     </button>
                 </section>
             )}
+
+            <ConfirmDialog
+                open={isWithdrawDialogOpen}
+                title={t('candidateApplications.details.withdrawApplication')}
+                message={t('candidateApplications.details.withdrawConfirmation')}
+                confirmLabel={t('candidateApplications.details.withdrawApplication')}
+                cancelLabel={t('common.cancel')}
+                destructive
+                onCancel={() => setIsWithdrawDialogOpen(false)}
+                onConfirm={() => {
+                    setIsWithdrawDialogOpen(false)
+                    void handleWithdraw()
+                }}
+            />
         </section>
     )
 }
