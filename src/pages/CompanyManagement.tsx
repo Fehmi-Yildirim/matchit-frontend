@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import ErrorState from '../components/feedback/ErrorState'
 import LoadingState from '../components/feedback/LoadingState'
 import { useAuth } from '../features/auth/useAuth'
@@ -40,7 +40,9 @@ type CompanyField = 'name' | 'description' | 'website' | 'location'
 type CompanyErrors = Partial<Record<CompanyField, string>>
 
 function CompanyManagement() {
-    const { user } = useAuth()
+    const { user, refreshCompanyStatus } = useAuth()
+    const navigate = useNavigate()
+    const routeLocation = useLocation()
     const { t } = useTranslation()
 
     const isDemo = user?.isDemo === true
@@ -304,6 +306,8 @@ function CompanyManagement() {
             return
         }
 
+        const isNewCompany = company === null
+
         const input: CompanyInput = {
             name: name.trim(),
             description: description.trim(),
@@ -314,9 +318,9 @@ function CompanyManagement() {
         try {
             setIsSaving(true)
 
-            const data = company
-                ? await apiClient.patch<Company>('/companies/me', input)
-                : await apiClient.post<Company>('/companies', input)
+            const data = isNewCompany
+                ? await apiClient.post<Company>('/companies', input)
+                : await apiClient.patch<Company>('/companies/me', input)
 
             setCompany(data)
             setName(data.name)
@@ -326,11 +330,18 @@ function CompanyManagement() {
             setErrors({})
             setIsCreating(false)
 
-            setSuccess(
-                company
-                    ? t('companyManagement.saveSuccess')
-                    : t('companyManagement.createSuccess'),
-            )
+            if (isNewCompany) {
+                await refreshCompanyStatus()
+
+                const dashboardPath = routeLocation.pathname.startsWith('/nl')
+                    ? '/nl/dashboard'
+                    : '/dashboard'
+
+                navigate(dashboardPath, { replace: true })
+                return
+            }
+
+            setSuccess(t('companyManagement.saveSuccess'))
         } catch (caught) {
             if (caught instanceof ApiError) {
                 if (caught.status === 401 || caught.status === 403) {
@@ -347,16 +358,16 @@ function CompanyManagement() {
                     setError(t('companyManagement.connectionError'))
                 } else {
                     setError(
-                        company
-                            ? t('companyManagement.saveError')
-                            : t('companyManagement.createError'),
+                        isNewCompany
+                            ? t('companyManagement.createError')
+                            : t('companyManagement.saveError'),
                     )
                 }
             } else {
                 setError(
-                    company
-                        ? t('companyManagement.saveError')
-                        : t('companyManagement.createError'),
+                    isNewCompany
+                        ? t('companyManagement.createError')
+                        : t('companyManagement.saveError'),
                 )
             }
         } finally {

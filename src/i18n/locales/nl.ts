@@ -1030,7 +1030,7 @@ export const nl: DeepString<typeof en> = {
         noRequirementsHaveBeenAdded:
             'Er zijn nog geen functie-eisen toegevoegd.',
         requirementsWillBeCreated:
-            'De functie-eisen worden aangemaakt zodra je de vacature opslaat.',
+            'De geselecteerde vaardigheden en vereisten worden toegevoegd aan deze vacature wanneer je deze opslaat.',
         editJob:
             'Vacature bewerken',
         createJob:
@@ -1171,7 +1171,7 @@ export const nl: DeepString<typeof en> = {
         noRequirementsAdded:
             'Er zijn nog geen functie-eisen toegevoegd.',
         requirementsWillBeCreated:
-            'De functie-eisen worden aangemaakt zodra je de vacature opslaat.',
+            'De geselecteerde vaardigheden en vereisten worden toegevoegd aan deze vacature wanneer je deze opslaat.',
         noSkillsFound:
             'Geen skills gevonden',
         saveChanges:

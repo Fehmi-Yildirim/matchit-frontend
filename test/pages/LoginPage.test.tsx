@@ -3,20 +3,50 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import '@testing-library/jest-dom/vitest'
+
 import LoginPage from '../../src/pages/LoginPage'
-import { login } from '../../src/features/auth/auth.api'
+import {
+  login,
+  getCurrentUser,
+} from '../../src/features/auth/auth.api'
 import { AuthProvider } from '../../src/features/auth/AuthProvider'
 import { ACCESS_TOKEN_KEY } from '../../src/config/app'
 
 vi.mock('../../src/features/auth/auth.api', () => ({
   login: vi.fn(),
   getCurrentUser: vi.fn(),
+  demoLogin: vi.fn(),
+  updateCurrentUser: vi.fn(),
+}))
+
+vi.mock('../../src/services/api/apiClient', () => ({
+  apiClient: {
+    get: vi.fn(),
+    getQuietly: vi.fn(),
+    post: vi.fn(),
+    patch: vi.fn(),
+  },
 }))
 
 const mockedLogin = vi.mocked(login)
+const mockedGetCurrentUser = vi.mocked(getCurrentUser)
+
+const currentUser = {
+  id: 'user-1',
+  email: 'test@example.com',
+  firstName: 'Test',
+  lastName: 'User',
+  role: 'CANDIDATE' as const,
+  status: 'ACTIVE' as const,
+  isDemo: false,
+  candidate: null,
+  recruiter: null,
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
+}
 
 function renderLoginPage() {
-  render(
+  return render(
     <MemoryRouter>
       <AuthProvider>
         <LoginPage />
@@ -29,15 +59,23 @@ describe('LoginPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     localStorage.clear()
+
+    mockedGetCurrentUser.mockResolvedValue(currentUser)
   })
 
   it('renders the login form', () => {
     renderLoginPage()
 
-    expect(screen.getByRole('heading', { name: 'Login' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'Login' }),
+    ).toBeInTheDocument()
+
     expect(screen.getByLabelText('Email')).toBeInTheDocument()
     expect(screen.getByLabelText('Password')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Login' })).toBeInTheDocument()
+
+    expect(
+      screen.getByRole('button', { name: 'Login' }),
+    ).toBeInTheDocument()
   })
 
   it('uses browser validation for an invalid email', async () => {
@@ -45,7 +83,10 @@ describe('LoginPage', () => {
 
     renderLoginPage()
 
-    await user.type(screen.getByLabelText('Email'), 'invalid-email')
+    await user.type(
+      screen.getByLabelText('Email'),
+      'invalid-email',
+    )
 
     expect(screen.getByLabelText('Email')).toBeInvalid()
     expect(mockedLogin).not.toHaveBeenCalled()
@@ -56,13 +97,24 @@ describe('LoginPage', () => {
 
     renderLoginPage()
 
-    await user.type(screen.getByLabelText('Email'), 'test@example.com')
-    await user.type(screen.getByLabelText('Password'), 'short')
-    await user.click(screen.getByRole('button', { name: 'Login' }))
+    await user.type(
+      screen.getByLabelText('Email'),
+      'test@example.com',
+    )
+
+    await user.type(
+      screen.getByLabelText('Password'),
+      'short',
+    )
+
+    await user.click(
+      screen.getByRole('button', { name: 'Login' }),
+    )
 
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Password must be at least 8 characters.',
     )
+
     expect(mockedLogin).not.toHaveBeenCalled()
   })
 
@@ -70,23 +122,25 @@ describe('LoginPage', () => {
     const user = userEvent.setup()
 
     mockedLogin.mockResolvedValue({
-      user: {
-        id: 'user-1',
-        email: 'test@example.com',
-        firstName: 'Test',
-        lastName: 'User',
-        role: 'CANDIDATE',
-        status: 'ACTIVE',
-        isDemo: false,
-      },
+      user: currentUser,
       accessToken: 'test-token',
     })
 
     renderLoginPage()
 
-    await user.type(screen.getByLabelText('Email'), '  test@example.com  ')
-    await user.type(screen.getByLabelText('Password'), 'password123')
-    await user.click(screen.getByRole('button', { name: 'Login' }))
+    await user.type(
+      screen.getByLabelText('Email'),
+      '  test@example.com  ',
+    )
+
+    await user.type(
+      screen.getByLabelText('Password'),
+      'password123',
+    )
+
+    await user.click(
+      screen.getByRole('button', { name: 'Login' }),
+    )
 
     await waitFor(() => {
       expect(mockedLogin).toHaveBeenCalledWith({
@@ -101,17 +155,29 @@ describe('LoginPage', () => {
   it('shows an API error when login fails', async () => {
     const user = userEvent.setup()
 
-    mockedLogin.mockRejectedValue(new Error('Invalid credentials'))
+    mockedLogin.mockRejectedValue(
+      new Error('Invalid credentials'),
+    )
 
     renderLoginPage()
 
-    await user.type(screen.getByLabelText('Email'), 'test@example.com')
-    await user.type(screen.getByLabelText('Password'), 'password123')
-    await user.click(screen.getByRole('button', { name: 'Login' }))
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Login failed.',
+    await user.type(
+      screen.getByLabelText('Email'),
+      'test@example.com',
     )
+
+    await user.type(
+      screen.getByLabelText('Password'),
+      'password123',
+    )
+
+    await user.click(
+      screen.getByRole('button', { name: 'Login' }),
+    )
+
+    expect(
+      await screen.findByRole('alert'),
+    ).toHaveTextContent('Login failed.')
   })
 
   it('shows an error for pending users', async () => {
@@ -119,26 +185,36 @@ describe('LoginPage', () => {
 
     mockedLogin.mockResolvedValue({
       user: {
-        id: 'user-1',
-        email: 'test@example.com',
-        firstName: 'Test',
-        lastName: 'User',
-        role: 'CANDIDATE',
+        ...currentUser,
         status: 'PENDING',
-        isDemo: false,
       },
       accessToken: 'test-token',
     })
 
     renderLoginPage()
 
-    await user.type(screen.getByLabelText('Email'), 'test@example.com')
-    await user.type(screen.getByLabelText('Password'), 'password123')
-    await user.click(screen.getByRole('button', { name: 'Login' }))
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Account is not active.',
+    await user.type(
+      screen.getByLabelText('Email'),
+      'test@example.com',
     )
+
+    await user.type(
+      screen.getByLabelText('Password'),
+      'password123',
+    )
+
+    await user.click(
+      screen.getByRole('button', { name: 'Login' }),
+    )
+
+    expect(
+      await screen.findByRole('alert'),
+    ).toHaveTextContent('Account is not active.')
+
+    expect(localStorage.getItem(ACCESS_TOKEN_KEY)).toBeNull()
+    expect(mockedGetCurrentUser).toHaveBeenCalledWith({
+      trackLoading: false,
+    })
 
     expect(localStorage.getItem(ACCESS_TOKEN_KEY)).toBeNull()
   })

@@ -10,9 +10,15 @@ import {
   setAccessToken,
   clearAccessToken,
 } from './auth.storage'
-import { AuthContext, type AuthContextValue } from './auth.context'
+import {
+  AuthContext,
+  type AuthContextValue,
+  type CompanyStatus,
+} from './auth.context'
 import type { AuthUser, DemoLoginRole } from '../../types/auth'
 import type { CurrentUser } from '../../types/user'
+import { apiClient } from '../../services/api/apiClient'
+import { ApiError } from '../../services/api/apiError'
 
 interface AuthProviderProps {
   children: ReactNode
@@ -22,6 +28,39 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [accessToken, setToken] = useState<string | null>(getAccessToken())
   const [user, setUser] = useState<CurrentUser | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [companyStatus, setCompanyStatus] =
+    useState<CompanyStatus>('not-required')
+
+  const checkCompanyStatus = async (
+    currentUser: CurrentUser,
+  ): Promise<void> => {
+    if (currentUser.role !== 'RECRUITER' || currentUser.isDemo === true) {
+      setCompanyStatus('not-required')
+      return
+    }
+
+    setCompanyStatus('loading')
+
+    try {
+      await apiClient.getQuietly<unknown>('/companies/me')
+      setCompanyStatus('available')
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) {
+        setCompanyStatus('missing')
+      } else {
+        setCompanyStatus('error')
+      }
+    }
+  }
+
+  const refreshCompanyStatus = async (): Promise<void> => {
+    if (!user) {
+      setCompanyStatus('not-required')
+      return
+    }
+
+    await checkCompanyStatus(user)
+  }
 
   useEffect(() => {
     const initializeSession = async () => {
@@ -36,10 +75,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
         const currentUser = await getCurrentUser()
         setToken(token)
         setUser(currentUser)
+        await checkCompanyStatus(currentUser)
       } catch {
         clearAccessToken()
         setToken(null)
         setUser(null)
+        setCompanyStatus('not-required')
       } finally {
         setIsLoading(false)
       }
@@ -55,18 +96,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setIsLoading(true)
 
     try {
-      const response = await login({
-        email,
-        password,
-      })
+      const response = await login({ email, password })
 
       setAccessToken(response.accessToken)
       setToken(response.accessToken)
 
-      const currentUser = await getCurrentUser({
-        trackLoading: false,
-      })
+      const currentUser = await getCurrentUser({ trackLoading: false })
       setUser(currentUser)
+      await checkCompanyStatus(currentUser)
 
       return response.user
     } finally {
@@ -78,13 +115,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     firstName: string,
     lastName: string,
   ): Promise<CurrentUser> => {
-    const updatedUser = await updateCurrentUser({
-      firstName,
-      lastName,
-    })
-
+    const updatedUser = await updateCurrentUser({ firstName, lastName })
     setUser(updatedUser)
-
     return updatedUser
   }
 
@@ -92,6 +124,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     clearAccessToken()
     setToken(null)
     setUser(null)
+    setCompanyStatus('not-required')
   }
 
   const handleDemoLogin = async (
@@ -107,13 +140,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
       const currentUser = await getCurrentUser()
       setUser(currentUser)
+      await checkCompanyStatus(currentUser)
 
       return response.user
     } catch (error) {
       clearAccessToken()
       setToken(null)
       setUser(null)
-
+      setCompanyStatus('not-required')
       throw error
     } finally {
       setIsLoading(false)
@@ -125,11 +159,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
     accessToken,
     isAuthenticated: Boolean(accessToken) && user !== null,
     isLoading,
+    companyStatus,
+    refreshCompanyStatus,
     login: handleLogin,
     logout,
     updateUser: handleUpdateUser,
     demoLogin: handleDemoLogin,
   }
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  )
 }

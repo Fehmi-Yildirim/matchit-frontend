@@ -11,26 +11,37 @@ import {
     it,
     vi,
 } from 'vitest'
+import {
+    MemoryRouter,
+    Route,
+    Routes,
+} from 'react-router-dom'
+
 import CompanyManagement from '../../src/pages/CompanyManagement'
 import { apiClient } from '../../src/services/api/apiClient'
 import { ApiError } from '../../src/services/api/apiError'
-import { MemoryRouter } from 'react-router-dom'
 
 const { authUserMock } = vi.hoisted(() => ({
     authUserMock: {
-        current: { isDemo: false as boolean },
+        current: {
+            isDemo: false as boolean,
+            refreshCompanyStatus: vi.fn(),
+        },
     },
 }))
 
 vi.mock('../../src/features/auth/useAuth', () => ({
     useAuth: () => ({
         user: { isDemo: authUserMock.current.isDemo },
+        refreshCompanyStatus:
+            authUserMock.current.refreshCompanyStatus,
     }),
 }))
 
 vi.mock('../../src/services/api/apiClient', () => ({
     apiClient: {
         get: vi.fn(),
+        getQuietly: vi.fn(),
         post: vi.fn(),
         patch: vi.fn(),
     },
@@ -49,8 +60,17 @@ const company = {
 
 function renderCompanyManagement() {
     return render(
-        <MemoryRouter>
-            <CompanyManagement />
+        <MemoryRouter initialEntries={['/recruiter/company']}>
+            <Routes>
+                <Route
+                    path="/recruiter/company"
+                    element={<CompanyManagement />}
+                />
+                <Route
+                    path="/dashboard"
+                    element={<p>Recruiter dashboard</p>}
+                />
+            </Routes>
         </MemoryRouter>,
     )
 }
@@ -59,6 +79,9 @@ describe('CompanyManagement', () => {
     beforeEach(() => {
         vi.clearAllMocks()
         authUserMock.current.isDemo = false
+        authUserMock.current.refreshCompanyStatus.mockResolvedValue(
+            undefined,
+        )
     })
 
     it('shows loading state', () => {
@@ -101,7 +124,7 @@ describe('CompanyManagement', () => {
         expect(apiClient.get).toHaveBeenCalledWith('/companies/me')
     })
 
-    it('shows create option when recruiter has no company', async () => {
+    it('shows an error when company information cannot be loaded', async () => {
         vi.mocked(apiClient.get).mockRejectedValue(
             new Error('Request failed'),
         )
@@ -135,7 +158,9 @@ describe('CompanyManagement', () => {
         renderCompanyManagement()
 
         fireEvent.click(
-            await screen.findByRole('button', { name: 'Create company' }),
+            await screen.findByRole('button', {
+                name: 'Create company',
+            }),
         )
 
         await screen.findByRole('button', { name: 'Save' })
@@ -162,7 +187,6 @@ describe('CompanyManagement', () => {
             screen.getByLabelText('Location'),
         ).toBeInTheDocument()
     })
-
 
     it('rejects empty required fields', async () => {
         vi.mocked(apiClient.get).mockRejectedValue(
@@ -275,7 +299,7 @@ describe('CompanyManagement', () => {
         expect(apiClient.post).not.toHaveBeenCalled()
     })
 
-    it('creates a company', async () => {
+    it('creates a company and redirects to the dashboard', async () => {
         vi.mocked(apiClient.get).mockRejectedValue(
             new ApiError(404, 'Company not found'),
         )
@@ -318,11 +342,11 @@ describe('CompanyManagement', () => {
             },
         )
 
-        await screen.findByRole('button', {
-            name: 'Save',
-        })
-
-        fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+        fireEvent.click(
+            await screen.findByRole('button', {
+                name: 'Save',
+            }),
+        )
 
         await waitFor(() => {
             expect(apiClient.post).toHaveBeenCalledWith(
@@ -337,10 +361,12 @@ describe('CompanyManagement', () => {
         })
 
         expect(
-            await screen.findByText(
-                'Company created successfully.',
-            ),
+            await screen.findByText('Recruiter dashboard'),
         ).toBeInTheDocument()
+
+        expect(
+            authUserMock.current.refreshCompanyStatus,
+        ).toHaveBeenCalledOnce()
     })
 
     it('updates an existing company', async () => {
@@ -484,14 +510,18 @@ describe('CompanyManagement', () => {
 
         renderCompanyManagement()
 
-        const nameInput = await screen.findByDisplayValue('Tech Company')
+        const nameInput =
+            await screen.findByDisplayValue('Tech Company')
 
         expect(nameInput).toBeDisabled()
         expect(screen.getByLabelText('Description')).toBeDisabled()
         expect(screen.getByLabelText('Website')).toBeDisabled()
         expect(screen.getByLabelText('Location')).toBeDisabled()
 
-        const saveButton = screen.getByRole('button', { name: 'Save' })
+        const saveButton = screen.getByRole('button', {
+            name: 'Save',
+        })
+
         expect(saveButton).toBeDisabled()
 
         fireEvent.click(saveButton)
@@ -502,6 +532,7 @@ describe('CompanyManagement', () => {
 
     it('does not allow demo accounts to create a company', async () => {
         authUserMock.current.isDemo = true
+
         vi.mocked(apiClient.get).mockRejectedValue(
             new ApiError(404, 'Company not found'),
         )

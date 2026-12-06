@@ -920,7 +920,7 @@ export const en = {
         noRequirementsHaveBeenAdded:
             'No requirements have been added yet.',
         requirementsWillBeCreated:
-            'These requirements will be created through the Requirements API when you save the job.',
+            'Your selected skills and requirements will be added to this job when you save it.',
         editJob: 'Edit job',
         createJob: 'Create job',
         updateJobDescription:
@@ -1033,7 +1033,7 @@ export const en = {
         noRequirementsAdded:
             'No requirements have been added yet.',
         requirementsWillBeCreated:
-            'These requirements will be created through the Requirements API when you save the job.',
+            'Your selected skills and requirements will be added to this job when you save it.',
         noSkillsFound: 'No skills found',
         saveChanges: 'Save changes',
         createJob: 'Create job',
