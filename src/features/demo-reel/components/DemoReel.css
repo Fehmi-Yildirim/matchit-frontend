@@ -1,0 +1,354 @@
+.demo-reel {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    color: #172033;
+}
+
+.demo-reel__content {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+.demo-reel__intro {
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.demo-reel__eyebrow {
+    display: inline-block;
+    margin-bottom: 0.65rem;
+    color: #64748b;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+}
+
+.demo-reel__title {
+    margin: 0;
+    font-size: clamp(1.35rem, 3vw, 2rem);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.demo-reel__description {
+    max-width: 520px;
+    margin: 0.65rem auto 0;
+    color: #64748b;
+    font-size: 0.95rem;
+    line-height: 1.55;
+}
+
+.demo-reel__preview {
+    width: 100%;
+    animation: demo-reel-enter 450ms ease both;
+}
+
+.demo-reel__window {
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 18px 50px rgb(15 23 42 / 10%);
+}
+
+.demo-reel__window-header {
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.demo-reel__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.demo-reel__brand-mark {
+    width: 25px;
+    height: 25px;
+    display: grid;
+    place-items: center;
+    border-radius: 7px;
+    background: #3157d5;
+    color: white;
+    font-size: 0.8rem;
+}
+
+.demo-reel__window-actions {
+    display: flex;
+    gap: 5px;
+}
+
+.demo-reel__window-actions span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #cbd5e1;
+}
+
+.demo-reel__window-body {
+    min-height: 280px;
+    display: flex;
+    background: #f8fafc;
+}
+
+.demo-reel__sidebar {
+    width: 58px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 0.5rem;
+    border-right: 1px solid #e2e8f0;
+    background: #fff;
+}
+
+.demo-reel__sidebar span {
+    width: 22px;
+    height: 7px;
+    border-radius: 5px;
+    background: #e2e8f0;
+}
+
+.demo-reel__sidebar .demo-reel__sidebar-logo {
+    width: 25px;
+    height: 25px;
+    margin-bottom: 0.5rem;
+    border-radius: 7px;
+    background: #dbe5ff;
+}
+
+.demo-reel__sidebar span.is-active {
+    background: #3157d5;
+}
+
+.demo-reel__mock-content {
+    width: 100%;
+    padding: 1.5rem;
+}
+
+.demo-reel__mock-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 1.4rem;
+}
+
+.demo-reel__mock-heading span:first-child {
+    width: 34%;
+    height: 12px;
+    border-radius: 5px;
+    background: #334155;
+}
+
+.demo-reel__mock-heading span:last-child {
+    width: 55%;
+    height: 7px;
+    border-radius: 5px;
+    background: #e2e8f0;
+}
+
+.demo-reel__job-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.8rem;
+}
+
+.demo-reel__job-card {
+    min-height: 145px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.8rem;
+    padding: 0.9rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: #fff;
+}
+
+.demo-reel__mock-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: #dbe5ff;
+}
+
+.demo-reel__line {
+    display: block;
+    width: 65%;
+    height: 7px;
+    border-radius: 5px;
+    background: #e2e8f0;
+}
+
+.demo-reel__line--long {
+    width: 90%;
+    background: #cbd5e1;
+}
+
+.demo-reel__mock-tag {
+    width: 48px;
+    height: 15px;
+    margin-top: auto;
+    border-radius: 5px;
+    background: #dbeafe;
+}
+
+.demo-reel__match-list,
+.demo-reel__application-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+}
+
+.demo-reel__match-card,
+.demo-reel__application-row {
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: #fff;
+}
+
+.demo-reel__match-card>div {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.demo-reel__avatar {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #dbe5ff;
+}
+
+.demo-reel__match-score {
+    width: 38px;
+    height: 22px;
+    border-radius: 6px;
+    background: #bbf7d0;
+}
+
+.demo-reel__application-row .demo-reel__line {
+    flex: 1;
+}
+
+.demo-reel__status {
+    width: 55px;
+    height: 19px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    background: #bbf7d0;
+}
+
+.demo-reel__status--muted {
+    background: #e2e8f0;
+}
+
+.demo-reel__pagination {
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 1.1rem;
+}
+
+.demo-reel__pagination-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 10px;
+    background: #cbd5e1;
+    transition: width 250ms ease, background 250ms ease;
+}
+
+.demo-reel__pagination-dot.is-active {
+    width: 22px;
+    background: #3157d5;
+}
+
+@keyframes demo-reel-enter {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 560px) {
+    .demo-reel {
+        padding: 1rem 0.25rem;
+    }
+
+    .demo-reel__window-body {
+        min-height: 220px;
+    }
+
+    .demo-reel__mock-content {
+        padding: 1rem;
+    }
+
+    .demo-reel__job-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .demo-reel__job-card {
+        min-height: 75px;
+    }
+
+    .demo-reel__job-card:nth-child(n + 2) {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .demo-reel__preview {
+        animation: none;
+    }
+
+    .demo-reel__pagination-dot {
+        transition: none;
+    }
+}
+
+.demo-reel {
+    padding: 12px 0;
+}
+
+.demo-reel__intro {
+    margin-bottom: 12px;
+}
+
+.demo-reel__title {
+    font-size: clamp(1.4rem, 3vw, 2rem);
+}
+
+.demo-reel__description {
+    font-size: 0.95rem;
+}
+
+.demo-reel__window {
+    max-height: 260px;
+}
+
+.demo-reel__pagination {
+    margin-top: 12px;
+}
