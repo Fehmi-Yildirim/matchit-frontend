@@ -4,6 +4,7 @@ import { useAuth } from '../features/auth/useAuth'
 import type { DemoLoginRole } from '../types/auth'
 import { useTranslation } from '../i18n/useTranslation'
 import { getLocalizedPath } from '../i18n/routing'
+import DemoReel from '../features/demo-reel/components/DemoReel'
 import './LandingPage.css'
 
 function LandingPage() {
@@ -209,6 +210,11 @@ function LandingPage() {
                   : 'landing.demoStartup.recruiter',
               )}
             </p>
+            <DemoReel
+              isActive={showDemoLoadingOverlay}
+              role={loadingRole}
+              interval={3000}
+            />
           </div>
         </div>
       )}
