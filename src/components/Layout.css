@@ -614,26 +614,19 @@
 
 .site-footer__inner {
     width: min(100% - 48px, 1120px);
+    min-height: 64px;
     margin: 0 auto;
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     align-items: center;
-    gap: 24px;
+    padding: 16px 0;
+    text-align: center;
 }
 
-.site-footer__links {
-    display: flex;
-    align-items: center;
-    gap: 24px;
-}
-
-.site-footer__links a {
-    color: inherit;
-    text-decoration: none;
-}
-
-.site-footer__links a:hover {
-    text-decoration: underline;
+.site-footer__inner span {
+    color: var(--layout-text-muted, var(--layout-text));
+    font-size: 0.875rem;
+    line-height: 1.5;
 }
 
 /* ========================================

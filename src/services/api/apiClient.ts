@@ -2,21 +2,25 @@ import { env } from '../../config/env'
 import type { ApiErrorDetails } from '../../types/api'
 import { ApiError } from './apiError'
 import { authToken } from './authToken'
-import { apiLoading } from './apiLoading'
+import { apiLoading, publicApiLoading } from './apiLoading'
+
+type LoadingScope = 'app' | 'public' | 'none'
 
 async function request<T>(
   endpoint: string,
   options?: RequestInit,
   responseType: 'json' | 'blob' = 'json',
-  trackLoading = true,
+  loadingScope: LoadingScope = 'app',
 ): Promise<T> {
   const token = authToken.get()
 
   const isFormData =
     typeof FormData !== 'undefined' && options?.body instanceof FormData
 
-  if (trackLoading) {
+  if (loadingScope === 'app') {
     apiLoading.start()
+  } else if (loadingScope === 'public') {
+    publicApiLoading.start()
   }
 
   try {
@@ -64,8 +68,10 @@ async function request<T>(
       ? (await response.blob()) as T
       : (await response.json()) as T
   } finally {
-    if (trackLoading) {
+    if (loadingScope === 'app') {
       apiLoading.finish()
+    } else if (loadingScope === 'public') {
+      publicApiLoading.finish()
     }
   }
 }
@@ -76,11 +82,15 @@ export const apiClient = {
   },
 
   getQuietly<T>(endpoint: string) {
-    return request<T>(endpoint, undefined, 'json', false)
+    return request<T>(endpoint, undefined, 'json', 'none')
   },
 
   getBlob(endpoint: string): Promise<Blob> {
     return request<Blob>(endpoint, undefined, 'blob')
+  },
+
+  getPublic<T>(endpoint: string) {
+    return request<T>(endpoint, undefined, 'json', 'public')
   },
 
   post<T>(endpoint: string, body?: unknown) {
@@ -93,6 +103,23 @@ export const apiClient = {
         ? { body: isFormData ? body : JSON.stringify(body) }
         : {}),
     })
+  },
+
+  postPublic<T>(endpoint: string, body?: unknown) {
+    const isFormData =
+      typeof FormData !== 'undefined' && body instanceof FormData
+
+    return request<T>(
+      endpoint,
+      {
+        method: 'POST',
+        ...(body !== undefined
+          ? { body: isFormData ? body : JSON.stringify(body) }
+          : {}),
+      },
+      'json',
+      'public',
+    )
   },
 
   patch<T>(endpoint: string, body: unknown) {

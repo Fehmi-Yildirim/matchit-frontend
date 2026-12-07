@@ -4,18 +4,21 @@ import type {
   LoginRequest,
   RegisterRequest,
   RegisterResponse,
+  DemoLoginRole,
 } from '../../types/auth'
 import type { CurrentUser } from '../../types/user'
-import type { DemoLoginRole } from '../../types/auth'
 
 export function register(
   data: RegisterRequest,
 ): Promise<RegisterResponse> {
-  return apiClient.post<RegisterResponse>('/auth/register', data)
+  return apiClient.postPublic<RegisterResponse>(
+    '/auth/register',
+    data,
+  )
 }
 
 export function login(data: LoginRequest): Promise<AuthResponse> {
-  return apiClient.post<AuthResponse>('/auth/login', data)
+  return apiClient.postPublic<AuthResponse>('/auth/login', data)
 }
 
 export function getCurrentUser(
@@ -40,5 +43,8 @@ export function updateCurrentUser(
 }
 
 export function demoLogin(role: DemoLoginRole): Promise<AuthResponse> {
-  return apiClient.post<AuthResponse>('/auth/demo-login', { role })
+  return apiClient.postPublic<AuthResponse>(
+    '/auth/demo-login',
+    { role },
+  )
 }

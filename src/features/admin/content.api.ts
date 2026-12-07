@@ -118,6 +118,7 @@ export async function deleteContentPage(id: string): Promise<void> {
     return apiClient.delete<void>(`${adminContentEndpoint}/${id}`)
 }
 
+
 export async function getPublicContentPage(
     slug: string,
     locale: ContentLocale,
@@ -129,5 +130,6 @@ export async function getPublicContentPage(
         return apiClient.getQuietly<PublicContentPage>(endpoint)
     }
 
-    return apiClient.get<PublicContentPage>(endpoint)
+    return apiClient.getPublic<PublicContentPage>(endpoint)
 }
+

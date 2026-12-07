@@ -668,20 +668,6 @@ function Layout() {
                 <span>
                   © {new Date().getFullYear()} MatchIT
                 </span>
-
-                <nav
-                  className="site-footer__links"
-                  aria-label={t('accessibility.footerNavigation')}
-                >
-                  <Link to="/">
-                    {t('common.home')}
-                  </Link>
-
-                  <Link to="/login">
-                    {t('common.login')}
-                  </Link>
-
-                </nav>
               </div>
             </footer>
           )}

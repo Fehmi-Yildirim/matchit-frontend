@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-import { apiLoading } from '../../services/api/apiLoading'
-import { useAuth } from '../auth/useAuth'
+import { publicApiLoading } from '../../services/api/apiLoading'
 import DemoReel from '../demo-reel/components/DemoReel'
 import { useTranslation } from '../../i18n/useTranslation'
 import './AppLoadingExperience.css'
@@ -13,14 +12,13 @@ type LoadingPhase = 'startup' | 'reel'
 
 function AppLoadingExperience() {
     const { t } = useTranslation()
-    const { user } = useAuth()
 
     const [isLoading, setIsLoading] = useState(false)
     const [showOverlay, setShowOverlay] = useState(false)
     const [phase, setPhase] = useState<LoadingPhase>('startup')
 
     useEffect(() => {
-        return apiLoading.subscribe(setIsLoading)
+        return publicApiLoading.subscribe(setIsLoading)
     }, [])
 
     useEffect(() => {
@@ -113,11 +111,7 @@ function AppLoadingExperience() {
                 ) : (
                     <DemoReel
                         isActive={isLoading}
-                        role={
-                            user?.role === 'RECRUITER'
-                                ? 'RECRUITER'
-                                : 'CANDIDATE'
-                        }
+                        role="CANDIDATE"
                         interval={3000}
                     />
                 )}
