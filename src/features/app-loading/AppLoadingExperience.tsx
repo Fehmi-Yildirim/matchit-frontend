@@ -1,21 +1,24 @@
 import { useEffect, useState } from 'react'
-import { appLoading } from '../../services/api/appLoading'
+import { apiLoading } from '../../services/api/apiLoading'
 import { useAuth } from '../auth/useAuth'
 import DemoReel from '../demo-reel/components/DemoReel'
 import { useTranslation } from '../../i18n/useTranslation'
 import './AppLoadingExperience.css'
 
-const STARTUP_DURATION = 6000
+const STARTUP_DURATION = 11000
+const REEL_DURATION = 9000
+
+type LoadingPhase = 'startup' | 'reel'
 
 function AppLoadingExperience() {
     const { t } = useTranslation()
     const { user } = useAuth()
 
     const [isLoading, setIsLoading] = useState(false)
-    const [phase, setPhase] = useState<'startup' | 'reel'>('startup')
+    const [phase, setPhase] = useState<LoadingPhase>('startup')
 
     useEffect(() => {
-        return appLoading.subscribe((loading) => {
+        return apiLoading.subscribe((loading) => {
             setIsLoading(loading)
 
             if (loading) {
@@ -29,11 +32,14 @@ function AppLoadingExperience() {
             return
         }
 
+        const duration =
+            phase === 'startup' ? STARTUP_DURATION : REEL_DURATION
+
         const timer = window.setTimeout(() => {
             setPhase((current) =>
                 current === 'startup' ? 'reel' : 'startup',
             )
-        }, phase === 'startup' ? STARTUP_DURATION : 9000)
+        }, duration)
 
         return () => window.clearTimeout(timer)
     }, [isLoading, phase])
@@ -59,9 +65,7 @@ function AppLoadingExperience() {
 
                         <h2>{t('landing.demoStartup.title')}</h2>
 
-                        <p>
-                            {t('landing.demoStartup.description')}
-                        </p>
+                        <p>{t('landing.demoStartup.description')}</p>
 
                         <div className="app-loading-services">
                             {(['render', 'neon', 'github'] as const).map(

@@ -4,7 +4,6 @@ import { useAuth } from '../features/auth/useAuth'
 import type { DemoLoginRole } from '../types/auth'
 import { useTranslation } from '../i18n/useTranslation'
 import { getLocalizedPath } from '../i18n/routing'
-import DemoReel from '../features/demo-reel/components/DemoReel'
 import './LandingPage.css'
 
 function LandingPage() {
@@ -13,17 +12,11 @@ function LandingPage() {
   const navigate = useNavigate()
 
   const [loadingRole, setLoadingRole] = useState<DemoLoginRole | null>(null)
-  const [showDemoLoadingOverlay, setShowDemoLoadingOverlay] = useState(false)
   const [demoLoginError, setDemoLoginError] = useState(false)
 
   const handleDemoLogin = async (role: DemoLoginRole) => {
     setLoadingRole(role)
-    setShowDemoLoadingOverlay(false)
     setDemoLoginError(false)
-
-    const overlayTimeout = window.setTimeout(() => {
-      setShowDemoLoadingOverlay(true)
-    }, 500)
 
     try {
       await demoLogin(role)
@@ -31,9 +24,7 @@ function LandingPage() {
     } catch {
       setDemoLoginError(true)
     } finally {
-      window.clearTimeout(overlayTimeout)
       setLoadingRole(null)
-      setShowDemoLoadingOverlay(false)
     }
   }
 
@@ -148,75 +139,6 @@ function LandingPage() {
         <p className="landing-demo-error" role="alert">
           {t('landing.demoLoginError')}
         </p>
-      )}
-
-      {showDemoLoadingOverlay && loadingRole !== null && (
-        <div
-          className="demo-loading-overlay"
-          role="status"
-          aria-live="polite"
-        >
-          <div className="demo-loading-panel">
-            <div className="demo-loading-spinner" />
-
-            <span className="demo-loading-eyebrow">
-              MatchIT PLATFORM
-            </span>
-
-            <h2>{t('landing.demoStartup.title')}</h2>
-
-            <p className="demo-loading-description">
-              {t('landing.demoStartup.description')}
-            </p>
-
-            <div className="demo-loading-services">
-              {(['render', 'neon', 'github'] as const).map(
-                (service) => (
-                  <div className="demo-service" key={service}>
-                    <span
-                      className={`demo-service-indicator ${service === 'github' ? 'idle' : 'active'
-                        }`}
-                    />
-
-                    <div>
-                      <strong>
-                        {t(`landing.demoStartup.${service}.name`)}
-                      </strong>
-
-                      <span>
-                        {t(
-                          `landing.demoStartup.${service}.description`,
-                        )}
-                      </span>
-                    </div>
-
-                    <span className="demo-service-status">
-                      {t(`landing.demoStartup.${service}.status`)}
-                    </span>
-                  </div>
-                ),
-              )}
-            </div>
-
-            <div className="demo-loading-progress">
-              <span />
-            </div>
-
-            <p className="demo-loading-role">
-              {t('landing.demoStartup.account')}:{' '}
-              {t(
-                loadingRole === 'CANDIDATE'
-                  ? 'landing.demoStartup.candidate'
-                  : 'landing.demoStartup.recruiter',
-              )}
-            </p>
-            <DemoReel
-              isActive={showDemoLoadingOverlay}
-              role={loadingRole}
-              interval={3000}
-            />
-          </div>
-        </div>
       )}
 
       <footer className="landing-footer">

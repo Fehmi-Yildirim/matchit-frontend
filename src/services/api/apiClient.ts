@@ -8,16 +8,12 @@ async function request<T>(
   endpoint: string,
   options?: RequestInit,
   responseType: 'json' | 'blob' = 'json',
-  trackLoadingOverride?: boolean,
+  trackLoading = true,
 ): Promise<T> {
   const token = authToken.get()
+
   const isFormData =
     typeof FormData !== 'undefined' && options?.body instanceof FormData
-
-  const trackLoading =
-    trackLoadingOverride ??
-    (options?.method === undefined ||
-      options.method.toUpperCase() === 'GET')
 
   if (trackLoading) {
     apiLoading.start()
@@ -31,11 +27,7 @@ async function request<T>(
         ...options,
         headers: {
           ...(!isFormData ? { 'Content-Type': 'application/json' } : {}),
-          ...(token
-            ? {
-              Authorization: `Bearer ${token}`,
-            }
-            : {}),
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
           ...options?.headers,
         },
       })
@@ -98,9 +90,7 @@ export const apiClient = {
     return request<T>(endpoint, {
       method: 'POST',
       ...(body !== undefined
-        ? {
-          body: isFormData ? body : JSON.stringify(body),
-        }
+        ? { body: isFormData ? body : JSON.stringify(body) }
         : {}),
     })
   },
@@ -113,8 +103,6 @@ export const apiClient = {
   },
 
   delete<T>(endpoint: string) {
-    return request<T>(endpoint, {
-      method: 'DELETE',
-    })
+    return request<T>(endpoint, { method: 'DELETE' })
   },
 }
