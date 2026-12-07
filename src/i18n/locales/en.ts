@@ -749,13 +749,13 @@ export const en = {
         },
     },
 
+
     landing: {
         title: 'MatchIT',
-        eyebrow: 'MatchIT Platform',
-        subtitle:
-            'Connect talent with the right IT opportunities.',
+        eyebrow: 'Connecting IT talent with opportunity',
+        subtitle: 'Find the right match in the IT job market.',
         description:
-            'MatchIT helps candidates and recruiters connect through a focused platform for the IT job market.',
+            'MatchIT brings IT professionals and recruiters together. Explore job opportunities, showcase your skills and discover relevant matches through one focused recruitment platform.',
         goToDashboard: 'Go to dashboard',
         getStarted: 'Get started',
         demoLoading: 'Opening demo account...',
@@ -783,23 +783,65 @@ export const en = {
             candidate: 'Candidate',
             recruiter: 'Recruiter',
         },
-
         candidates: {
-            label: 'For candidates',
-            title: 'Build your IT career',
+            label: 'For IT professionals',
+            title: 'Take the next step in your IT career',
             description:
-                'Create your profile and present your skills and experience to potential employers.',
-            createAccount: 'Create your account',
+                'Create your professional profile, showcase your skills, explore IT vacancies and discover opportunities that match your experience.',
+            createAccount: 'Create your candidate account',
             demoAccess: 'Explore as a candidate',
         },
-
         recruiters: {
             label: 'For recruiters',
-            title: 'Find MatchIT',
+            title: 'Find the right IT talent',
             description:
-                'Build your recruiter profile and connect with professionals for your hiring needs.',
-            getStarted: 'Get started',
+                'Present your company, publish job opportunities and discover candidates whose skills match your job requirements.',
+            getStarted: 'Create your recruiter account',
             demoAccess: 'Explore as a recruiter',
+        },
+        features: {
+            title: 'Everything you need to make the right IT match.',
+            description:
+                'Explore the tools that help IT professionals and recruiters connect through MatchIT.',
+            profiles: {
+                title: 'Professional Profiles',
+                description:
+                    'Create a profile and showcase your skills, experience and professional background.',
+            },
+            discovery: {
+                title: 'Job Discovery & Matching',
+                description:
+                    'Explore IT vacancies and discover opportunities that match your skills and experience.',
+            },
+            applications: {
+                title: 'Application Management',
+                description:
+                    'Keep track of your job applications and review their progress.',
+            },
+            recruitment: {
+                title: 'Recruitment Management',
+                description:
+                    'Manage company information, publish vacancies and review matching candidates and applications.',
+            },
+        },
+        howItWorks: {
+            title: 'How It Works',
+            description:
+                'A straightforward way for IT professionals and recruiters to connect through MatchIT.',
+            candidates: {
+                label: 'For candidates',
+                title: 'Find your next IT opportunity',
+                step1: 'Create your professional profile and add your skills and experience.',
+                step2: 'Explore IT vacancies and discover relevant matches.',
+                step3: 'Apply for vacancies and keep track of your applications.',
+            },
+            recruiters: {
+                label: 'For recruiters',
+                title: 'Find the right candidates',
+                step1: 'Set up your company profile and provide your company information.',
+                step2: 'Publish vacancies and review matching candidates.',
+                step3: 'Review applications and manage your recruitment process.',
+            },
         },
     },
 

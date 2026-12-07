@@ -1,5 +1,11 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import {
+  UserRound,
+  Search,
+  FileText,
+  UsersRound,
+} from 'lucide-react';
 import { useAuth } from '../features/auth/useAuth'
 import type { DemoLoginRole } from '../types/auth'
 import { useTranslation } from '../i18n/useTranslation'
@@ -29,14 +35,14 @@ function LandingPage() {
   }
 
   return (
-    <div className="landing-page">
-      <section className="landing-hero">
+    <main className="landing-page">
+      <section className="landing-hero" aria-labelledby="landing-title">
         <div className="landing-hero-content">
           <span className="landing-eyebrow">
             {t('landing.eyebrow')}
           </span>
 
-          <h1>{t('landing.title')}</h1>
+          <h1 id="landing-title">{t('landing.title')}</h1>
 
           <h2>{t('landing.subtitle')}</h2>
 
@@ -55,7 +61,8 @@ function LandingPage() {
                   to={getLocalizedPath('/register', language)}
                   className="landing-primary-button"
                 >
-                  {t('landing.getStarted')} →
+                  {t('landing.getStarted')}
+                  <span aria-hidden="true"> →</span>
                 </Link>
 
                 <Link to="/login" className="landing-secondary-button">
@@ -67,7 +74,10 @@ function LandingPage() {
         </div>
       </section>
 
-      <section className="landing-audience">
+      <section
+        className="landing-audience"
+        aria-label="MatchIT audiences"
+      >
         <article className="landing-card">
           <span className="landing-card-label">
             {t('landing.candidates.label')}
@@ -78,7 +88,7 @@ function LandingPage() {
           <p>{t('landing.candidates.description')}</p>
 
           {!isAuthenticated && (
-            <>
+            <div className="landing-card-actions">
               <Link to={getLocalizedPath('/register', language)}>
                 {t('landing.candidates.createAccount')}
               </Link>
@@ -97,7 +107,7 @@ function LandingPage() {
                   ? t('landing.demoLoading')
                   : t('landing.candidates.demoAccess')}
               </button>
-            </>
+            </div>
           )}
         </article>
 
@@ -111,7 +121,7 @@ function LandingPage() {
           <p>{t('landing.recruiters.description')}</p>
 
           {!isAuthenticated && (
-            <>
+            <div className="landing-card-actions">
               <Link to={getLocalizedPath('/register', language)}>
                 {t('landing.recruiters.getStarted')}
               </Link>
@@ -130,9 +140,75 @@ function LandingPage() {
                   ? t('landing.demoLoading')
                   : t('landing.recruiters.demoAccess')}
               </button>
-            </>
+            </div>
           )}
         </article>
+      </section>
+
+      <section className="landing-features">
+        <div className="landing-features-heading">
+          <h2>{t('landing.features.title')}</h2>
+          <p>{t('landing.features.description')}</p>
+        </div>
+
+        <div className="landing-features-grid">
+          <article className="landing-feature-card">
+            <UserRound className="landing-feature-icon" aria-hidden="true" />
+            <h3>{t('landing.features.profiles.title')}</h3>
+            <p>{t('landing.features.profiles.description')}</p>
+          </article>
+
+          <article className="landing-feature-card">
+            <Search className="landing-feature-icon" aria-hidden="true" />
+            <h3>{t('landing.features.discovery.title')}</h3>
+            <p>{t('landing.features.discovery.description')}</p>
+          </article>
+
+          <article className="landing-feature-card">
+            <FileText className="landing-feature-icon" aria-hidden="true" />
+            <h3>{t('landing.features.applications.title')}</h3>
+            <p>{t('landing.features.applications.description')}</p>
+          </article>
+
+          <article className="landing-feature-card">
+            <UsersRound className="landing-feature-icon" aria-hidden="true" />
+            <h3>{t('landing.features.recruitment.title')}</h3>
+            <p>{t('landing.features.recruitment.description')}</p>
+          </article>
+        </div>
+      </section>
+
+      <section className="landing-how-it-works">
+        <div className="landing-how-heading">
+          <h2>{t('landing.howItWorks.title')}</h2>
+          <p>{t('landing.howItWorks.description')}</p>
+        </div>
+
+        <div className="landing-how-grid">
+          <article className="landing-how-card">
+            <span className="landing-card-label">
+              {t('landing.howItWorks.candidates.label')}
+            </span>
+            <h3>{t('landing.howItWorks.candidates.title')}</h3>
+            <ol className="landing-steps-list">
+              <li>{t('landing.howItWorks.candidates.step1')}</li>
+              <li>{t('landing.howItWorks.candidates.step2')}</li>
+              <li>{t('landing.howItWorks.candidates.step3')}</li>
+            </ol>
+          </article>
+
+          <article className="landing-how-card">
+            <span className="landing-card-label">
+              {t('landing.howItWorks.recruiters.label')}
+            </span>
+            <h3>{t('landing.howItWorks.recruiters.title')}</h3>
+            <ol className="landing-steps-list">
+              <li>{t('landing.howItWorks.recruiters.step1')}</li>
+              <li>{t('landing.howItWorks.recruiters.step2')}</li>
+              <li>{t('landing.howItWorks.recruiters.step3')}</li>
+            </ol>
+          </article>
+        </div>
       </section>
 
       {demoLoginError && (
@@ -144,7 +220,7 @@ function LandingPage() {
       <footer className="landing-footer">
         <span>© {new Date().getFullYear()} MatchIT</span>
       </footer>
-    </div>
+    </main>
   )
 }
 
