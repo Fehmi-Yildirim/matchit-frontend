@@ -1,4 +1,4 @@
-import { useState, useEffect, } from 'react'
+import { useState, useEffect } from 'react'
 import type { ComponentProps, ReactNode } from 'react'
 import {
   Link as RouterLink,
@@ -170,14 +170,17 @@ function Layout() {
 
   const currentPath = getPathWithoutLocale(location.pathname)
 
-  const showPublicFooter = [
+  const publicFooterPaths = [
     '/',
+    '/about',
     '/about-this-app',
     '/over-deze-app',
     '/login',
     '/register',
     '/registreren',
-  ].includes(currentPath)
+  ]
+
+  const showPublicFooter = publicFooterPaths.includes(currentPath)
 
   const isPublicPage =
     currentPath === '/' ||
@@ -662,7 +665,23 @@ function Layout() {
           {showPublicFooter && (
             <footer className="site-footer">
               <div className="site-footer__inner">
-                <span>© {new Date().getFullYear()} MatchIT</span>
+                <span>
+                  © {new Date().getFullYear()} MatchIT
+                </span>
+
+                <nav
+                  className="site-footer__links"
+                  aria-label={t('accessibility.footerNavigation')}
+                >
+                  <Link to="/">
+                    {t('common.home')}
+                  </Link>
+
+                  <Link to="/login">
+                    {t('common.login')}
+                  </Link>
+
+                </nav>
               </div>
             </footer>
           )}

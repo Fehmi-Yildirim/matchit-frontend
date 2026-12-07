@@ -26,6 +26,7 @@ export const nl: DeepString<typeof en> = {
         openNavigation: 'Navigatie openen',
         toggleNavigation: 'Navigatie in- of uitschakelen',
         updateSuccessful: 'Bijwerken geslaagd',
+        footerNavigation: "Footernavigatie"
     },
 
     adminUsers: {
