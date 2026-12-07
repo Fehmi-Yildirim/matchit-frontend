@@ -380,9 +380,9 @@ describe('DashboardPage', () => {
 
     expect(
       await screen.findByRole('link', {
-        name: 'View profile',
+        name: 'Edit profile',
       }),
-    ).toHaveAttribute('href', '/profile')
+    ).toBeInTheDocument()
 
     expect(await screen.findByText('test@example.com')).toBeInTheDocument()
     expect(screen.getByText('CANDIDATE')).toBeInTheDocument()

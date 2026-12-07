@@ -11,6 +11,7 @@ import type {
 } from '../types/application'
 import './CandidateApplicationsPage.css'
 import Pagination from '../components/Pagination/Pagination'
+import LoadingIndicator from '../components/LoadingIndicator'
 
 const PAGE_SIZE = 10
 
@@ -98,13 +99,7 @@ function CandidateApplicationsPage() {
                     {pageHeader}
                 </header>
 
-                <p
-                    className="candidate-applications-loading"
-                    role="status"
-                    aria-live="polite"
-                >
-                    {t('candidateApplications.loading')}
-                </p>
+                <LoadingIndicator />
             </section>
         )
     }

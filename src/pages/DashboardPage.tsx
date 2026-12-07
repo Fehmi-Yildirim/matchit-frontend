@@ -12,6 +12,7 @@ import type {
   RecruiterDashboard,
 } from '../types/dashboard'
 import './DashboardPage.css'
+import LoadingIndicator from '../components/LoadingIndicator'
 
 function DashboardPage() {
   const { user } = useAuth()
@@ -57,9 +58,7 @@ function DashboardPage() {
   if (loading) {
     return (
       <section className="dashboard-page" aria-busy="true">
-        <div className="dashboard-state">
-          <p>{t('dashboard.loading')}</p>
-        </div>
+        <LoadingIndicator />
       </section>
     )
   }
@@ -96,10 +95,6 @@ function DashboardPage() {
             {t('dashboard.welcomeBack')}
           </p>
         </div>
-
-        <Link to="/profile" className="btn btn-primary">
-          {t('dashboard.viewProfile')}
-        </Link>
       </div>
 
       {isCandidate && candidateDashboard && (

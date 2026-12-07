@@ -11,6 +11,8 @@ import {
 } from '../types/application'
 import './RecruiterApplicationsPage.css'
 import Pagination from '../components/Pagination/Pagination'
+import LoadingIndicator from '../components/LoadingIndicator'
+
 
 const PAGE_SIZE = 10
 
@@ -145,14 +147,7 @@ function RecruiterApplicationsPage() {
     if (loading) {
         return (
             <section className="recruiter-applications-page">
-                <section
-                    className="recruiter-applications-state"
-                    role="status"
-                    aria-live="polite"
-                >
-                    <span className="recruiter-applications-state-spinner" aria-hidden="true" />
-                    <h2>{t('recruiterApplications.loading')}</h2>
-                </section>
+                <LoadingIndicator />
             </section>
         )
     }
