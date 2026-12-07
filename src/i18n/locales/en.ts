@@ -18,6 +18,7 @@ export const en = {
         openNavigation: 'Open navigation',
         toggleNavigation: 'Toggle navigation',
         updateSuccessful: 'Update successful',
+        footerNavigation: "Footer navigation"
     },
 
     adminUsers: {
