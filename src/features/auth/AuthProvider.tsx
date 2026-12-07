@@ -19,6 +19,7 @@ import type { AuthUser, DemoLoginRole } from '../../types/auth'
 import type { CurrentUser } from '../../types/user'
 import { apiClient } from '../../services/api/apiClient'
 import { ApiError } from '../../services/api/apiError'
+import { publicApiLoading } from '../../services/api/apiLoading'
 
 interface AuthProviderProps {
   children: ReactNode
@@ -96,6 +97,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     password: string,
   ): Promise<AuthUser> => {
     setIsLoading(true)
+    publicApiLoading.start()
 
     try {
       const response = await login({ email, password })
@@ -111,6 +113,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
       return response.user
     } finally {
+      publicApiLoading.finish()
       setIsLoading(false)
     }
   }
@@ -133,10 +136,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setCompanyStatus('not-required')
   }
 
+
   const handleDemoLogin = async (
     role: DemoLoginRole,
   ): Promise<AuthUser> => {
     setIsLoading(true)
+    publicApiLoading.start()
 
     try {
       const response = await demoLogin(role)
@@ -144,7 +149,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setAccessToken(response.accessToken)
       setToken(response.accessToken)
 
-      const currentUser = await getCurrentUser()
+      const currentUser = await getCurrentUser({ trackLoading: false })
 
       setUser(currentUser)
 
@@ -159,6 +164,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
       throw error
     } finally {
+      publicApiLoading.finish()
       setIsLoading(false)
     }
   }

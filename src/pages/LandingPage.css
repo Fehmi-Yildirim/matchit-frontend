@@ -215,8 +215,8 @@
   padding: 10px 18px;
   border: 1px solid var(--color-primary);
   border-radius: var(--radius-md);
-  color: var(--color-primary);
-  background: transparent;
+  color: #fff;
+  background: var(--color-primary);
   font: inherit;
   font-weight: 600;
   line-height: 1.4;
@@ -225,7 +225,8 @@
   transition:
     background-color 180ms ease,
     color 180ms ease,
-    transform 180ms ease;
+    transform 180ms ease,
+    box-shadow 180ms ease;
 }
 
 .landing-demo-button:disabled {
@@ -234,16 +235,12 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .landing-card:hover {
-    transform: translateY(-4px);
-    border-color: var(--color-primary);
-    box-shadow: var(--shadow-md);
-  }
-
   .landing-demo-button:hover:not(:disabled) {
-    color: #fff;
-    background: var(--color-primary);
+    color: var(--color-primary);
+    background: #fff;
+    border-color: var(--color-primary);
     transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
   }
 }
 
