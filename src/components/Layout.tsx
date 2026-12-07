@@ -170,6 +170,15 @@ function Layout() {
 
   const currentPath = getPathWithoutLocale(location.pathname)
 
+  const showPublicFooter = [
+    '/',
+    '/about-this-app',
+    '/over-deze-app',
+    '/login',
+    '/register',
+    '/registreren',
+  ].includes(currentPath)
+
   const isPublicPage =
     currentPath === '/' ||
     currentPath === '/about-this-app' ||
@@ -650,6 +659,13 @@ function Layout() {
           <main id="main-content" className="app-content">
             <Outlet />
           </main>
+          {showPublicFooter && (
+            <footer className="site-footer">
+              <div className="site-footer__inner">
+                <span>© {new Date().getFullYear()} MatchIT</span>
+              </div>
+            </footer>
+          )}
         </div>
       )}
 
