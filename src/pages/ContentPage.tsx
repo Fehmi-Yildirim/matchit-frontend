@@ -12,6 +12,7 @@ import {
     type PublicContentPage,
 } from '../features/admin/content.api'
 import './ContentPage.css'
+import LoadingIndicator from '../components/LoadingIndicator'
 
 interface ContentPageProps {
     slugs: Record<ContentLocale, string>
@@ -77,7 +78,7 @@ function ContentPage({ slugs }: ContentPageProps) {
         return (
             <main className="content-page">
                 <div className="content-page__content">
-                    <p role="status">{t('contentPage.loading')}</p>
+                    <LoadingIndicator />
                 </div>
             </main>
         )

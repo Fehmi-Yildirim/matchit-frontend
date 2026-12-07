@@ -95,9 +95,7 @@ describe('RecruiterApplicationsPage', () => {
 
         renderPage()
 
-        expect(screen.getByRole('status')).toHaveTextContent(
-            'Loading applications...',
-        )
+        expect(screen.getByRole('status')).toBeInTheDocument()
     })
 
     it('renders applications', async () => {

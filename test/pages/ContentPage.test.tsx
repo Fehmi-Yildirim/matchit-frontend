@@ -146,9 +146,7 @@ describe('ContentPage', () => {
 
         renderContentPage()
 
-        expect(screen.getByRole('status')).toHaveTextContent(
-            'Loading page...',
-        )
+        expect(screen.getByRole('status')).toBeInTheDocument()
     })
 
     it('loads and renders the English content', async () => {
