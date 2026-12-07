@@ -5,6 +5,7 @@ import DemoReel from '../demo-reel/components/DemoReel'
 import { useTranslation } from '../../i18n/useTranslation'
 import './AppLoadingExperience.css'
 
+const LOADING_DELAY = 5000
 const STARTUP_DURATION = 11000
 const REEL_DURATION = 9000
 
@@ -15,20 +16,29 @@ function AppLoadingExperience() {
     const { user } = useAuth()
 
     const [isLoading, setIsLoading] = useState(false)
+    const [showOverlay, setShowOverlay] = useState(false)
     const [phase, setPhase] = useState<LoadingPhase>('startup')
 
     useEffect(() => {
-        return apiLoading.subscribe((loading) => {
-            setIsLoading(loading)
-
-            if (loading) {
-                setPhase('startup')
-            }
-        })
+        return apiLoading.subscribe(setIsLoading)
     }, [])
 
     useEffect(() => {
         if (!isLoading) {
+            setShowOverlay(false)
+            setPhase('startup')
+            return
+        }
+
+        const timer = window.setTimeout(() => {
+            setShowOverlay(true)
+        }, LOADING_DELAY)
+
+        return () => window.clearTimeout(timer)
+    }, [isLoading])
+
+    useEffect(() => {
+        if (!isLoading || !showOverlay) {
             return
         }
 
@@ -42,9 +52,9 @@ function AppLoadingExperience() {
         }, duration)
 
         return () => window.clearTimeout(timer)
-    }, [isLoading, phase])
+    }, [isLoading, showOverlay, phase])
 
-    if (!isLoading) {
+    if (!isLoading || !showOverlay) {
         return null
     }
 
