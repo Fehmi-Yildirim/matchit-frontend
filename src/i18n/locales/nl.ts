@@ -808,10 +808,10 @@ export const nl: DeepString<typeof en> = {
 
     landing: {
         title: 'MatchIT',
-        eyebrow: 'MatchIT Platform',
-        subtitle: 'Verbind talent met de juiste IT-kansen.',
+        eyebrow: 'Waar IT-talent en kansen samenkomen',
+        subtitle: 'Vind de juiste match op de IT-arbeidsmarkt.',
         description:
-            'MatchIT helpt kandidaten en recruiters met elkaar te verbinden via een gericht platform voor de IT-arbeidsmarkt.',
+            'MatchIT brengt IT-professionals en recruiters samen. Presenteer je vaardigheden, ontdek relevante vacatures en vind passende matches via één gespecialiseerd recruitmentplatform.',
         goToDashboard: 'Ga naar dashboard',
         getStarted: 'Aan de slag',
         demoLoading: 'Demo-account openen...',
@@ -838,29 +838,65 @@ export const nl: DeepString<typeof en> = {
             candidate: 'Kandidaat',
             recruiter: 'Recruiter',
         },
-
         candidates: {
-            label:
-                'Voor kandidaten',
-            title:
-                'Bouw aan je IT-carrière',
+            label: 'Voor IT-professionals',
+            title: 'Zet de volgende stap in je IT-carrière',
             description:
-                'Maak je profiel aan en presenteer je vaardigheden en ervaring aan potentiële werkgevers.',
-            createAccount:
-                'Maak je account aan',
-            demoAccess: 'Bekijk als kandidaat',
+                'Maak je professionele profiel aan, presenteer je vaardigheden, ontdek IT-vacatures en vind mogelijkheden die aansluiten bij jouw ervaring.',
+            createAccount: 'Maak een kandidatenaccount aan',
+            demoAccess: 'Bekijk MatchIT als kandidaat',
         },
-
         recruiters: {
-            label:
-                'Voor recruiters',
-            title:
-                'Vind IT-talent',
+            label: 'Voor recruiters',
+            title: 'Vind het juiste IT-talent',
             description:
-                'Maak je recruiterprofiel aan en kom in contact met professionals voor je wervingsbehoeften.',
-            getStarted:
-                'Aan de slag',
-            demoAccess: 'Bekijk als recruiter',
+                'Presenteer je bedrijf, publiceer vacatures en ontdek kandidaten van wie de vaardigheden aansluiten bij jouw functie-eisen.',
+            getStarted: 'Maak een recruiteraccount aan',
+            demoAccess: 'Bekijk MatchIT als recruiter',
+        },
+        features: {
+            title: 'Alles wat je nodig hebt voor de juiste IT-match.',
+            description:
+                'Ontdek de mogelijkheden waarmee IT-professionals en recruiters elkaar vinden via MatchIT.',
+            profiles: {
+                title: 'Professionele profielen',
+                description:
+                    'Maak een profiel aan en presenteer je vaardigheden, ervaring en professionele achtergrond.',
+            },
+            discovery: {
+                title: 'Vacatures ontdekken en matches vinden',
+                description:
+                    'Ontdek IT-vacatures en vind mogelijkheden die aansluiten bij jouw vaardigheden en ervaring.',
+            },
+            applications: {
+                title: 'Sollicitaties beheren',
+                description:
+                    'Houd je sollicitaties bij en bekijk de voortgang ervan.',
+            },
+            recruitment: {
+                title: 'Recruitment beheren',
+                description:
+                    'Beheer bedrijfsinformatie, publiceer vacatures en bekijk passende kandidaten en sollicitaties.',
+            },
+        },
+        howItWorks: {
+            title: 'Hoe werkt het?',
+            description:
+                'Een eenvoudige manier waarop IT-professionals en recruiters elkaar vinden via MatchIT.',
+            candidates: {
+                label: 'Voor kandidaten',
+                title: 'Vind jouw volgende IT-kans',
+                step1: 'Maak je professionele profiel aan en voeg je vaardigheden en ervaring toe.',
+                step2: 'Ontdek IT-vacatures en bekijk relevante matches.',
+                step3: 'Solliciteer op vacatures en volg de voortgang van je sollicitaties.',
+            },
+            recruiters: {
+                label: 'Voor recruiters',
+                title: 'Vind de juiste kandidaten',
+                step1: 'Maak je bedrijfsprofiel aan en vul je bedrijfsgegevens in.',
+                step2: 'Publiceer vacatures en bekijk passende kandidaten.',
+                step3: 'Bekijk sollicitaties en beheer je recruitmentproces.',
+            },
         },
     },
 
