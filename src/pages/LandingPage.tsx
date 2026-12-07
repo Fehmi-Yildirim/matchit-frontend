@@ -35,7 +35,7 @@ function LandingPage() {
   }
 
   return (
-    <main className="landing-page">
+    <div className="landing-page">
       <section className="landing-hero" aria-labelledby="landing-title">
         <div className="landing-hero-content">
           <span className="landing-eyebrow">
@@ -217,10 +217,8 @@ function LandingPage() {
         </p>
       )}
 
-      <footer className="landing-footer">
-        <span>© {new Date().getFullYear()} MatchIT</span>
-      </footer>
-    </main>
+
+    </div>
   )
 }
 

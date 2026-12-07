@@ -18,21 +18,31 @@
     --layout-shadow: 0 8px 24px rgba(25, 39, 72, 0.06);
 }
 
-/* General application layout */
+/* ========================================
+   General application layout
+   ======================================== */
 
 .app-shell {
+    display: flex;
+    flex-direction: column;
     min-height: 100vh;
     background: var(--layout-background);
     color: var(--layout-text);
 }
 
 .app-content {
-    width: min(100% - 48px, 1440px);
+    width: min(100% - 48px, 1120px);
     margin: 0 auto;
     padding: 36px 0 56px;
 }
 
-/* Accessibility */
+.app-content>* {
+    margin-inline: auto;
+}
+
+/* ========================================
+   Accessibility
+   ======================================== */
 
 .skip-link {
     position: absolute;
@@ -59,7 +69,9 @@
     outline-offset: 3px;
 }
 
-/* Shared public / Candidate / Recruiter header */
+/* ========================================
+   Shared public / Candidate / Recruiter header
+   ======================================== */
 
 .site-header {
     position: relative;
@@ -141,8 +153,9 @@
     font-weight: 650;
 }
 
-
-/* Recruiter navigation dropdown */
+/* ========================================
+   Recruiter navigation dropdown
+   ======================================== */
 
 .recruiter-candidate-nav__group {
     position: relative;
@@ -205,7 +218,9 @@
     text-align: left;
 }
 
-/* User and language actions */
+/* ========================================
+   User and language actions
+   ======================================== */
 
 .main-nav__actions {
     display: flex;
@@ -216,6 +231,7 @@
 
 .main-nav__user-actions {
     display: flex;
+    flex-direction: row;
     align-items: center;
     gap: 14px;
 }
@@ -321,7 +337,27 @@
     min-width: 180px;
 }
 
-/* Admin application shell */
+.main-nav__account-controls {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: nowrap;
+}
+
+.main-nav__account-controls .language-switcher,
+.main-nav__account-controls .language-switcher select,
+.main-nav__account-controls .main-nav__logout {
+    width: auto;
+}
+
+.main-nav__account-controls .main-nav__logout {
+    white-space: nowrap;
+}
+
+/* ========================================
+   Admin application shell
+   ======================================== */
 
 .app-shell--admin {
     display: flex;
@@ -565,7 +601,28 @@
     width: min(100% - 72px, 1440px);
 }
 
-/* Tablet */
+/* ========================================
+   Footer
+   ======================================== */
+
+.site-footer {
+    width: 100%;
+    margin-top: auto;
+    border-top: 1px solid var(--layout-border);
+    background: var(--layout-surface);
+}
+
+.site-footer__inner {
+    width: min(100% - 48px, 1120px);
+    margin: 0 auto;
+    padding: 24px 0;
+    color: var(--layout-muted);
+    font-size: 0.875rem;
+}
+
+/* ========================================
+   Tablet
+   ======================================== */
 
 @media (max-width: 1100px) and (min-width: 821px) {
     .main-nav {
@@ -591,7 +648,9 @@
     }
 }
 
-/* Mobile */
+/* ========================================
+   Mobile
+   ======================================== */
 
 @media (max-width: 820px) {
     .app-shell:not(.app-shell--admin) .main-nav {
@@ -636,12 +695,12 @@
         flex-direction: column;
         align-items: stretch;
         gap: 14px;
+        width: 100%;
+        min-height: 0;
         max-height: calc(100dvh - 100px);
         overflow-y: auto;
         overscroll-behavior: contain;
         padding-bottom: 16px;
-        width: 100%;
-        min-height: 0;
     }
 
     .app-shell:not(.app-shell--admin) .main-nav__mobile-panel .main-nav__links {
@@ -816,7 +875,7 @@
     }
 
     .app-content {
-        width: min(100% - 32px, 1440px);
+        width: min(100% - 32px, 1120px);
         padding-top: 26px;
     }
 
@@ -838,9 +897,15 @@
         background: transparent;
         box-shadow: none;
     }
+
+    .site-footer__inner {
+        width: calc(100% - 32px);
+    }
 }
 
-/* Small mobile screens */
+/* ========================================
+   Small mobile screens
+   ======================================== */
 
 @media (max-width: 560px) {
     :root {
@@ -863,8 +928,6 @@
     .app-shell:not(.app-shell--admin) .main-nav__mobile-panel .main-nav__user {
         font-size: 0.84rem;
     }
-
-
 
     .app-content {
         width: calc(100% - 28px);
@@ -890,7 +953,9 @@
     }
 }
 
-/* Hover interactions */
+/* ========================================
+   Hover interactions
+   ======================================== */
 
 @media (hover: hover) and (pointer: fine) {
     .main-nav__link:hover {
@@ -916,7 +981,9 @@
     }
 }
 
-/* Reduced motion */
+/* ========================================
+   Reduced motion
+   ======================================== */
 
 @media (prefers-reduced-motion: reduce) {
 
@@ -928,37 +995,4 @@
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
     }
-}
-
-/* Center page content */
-
-.app-content>* {
-    margin-inline: auto;
-}
-
-/* Language switcher next to logout */
-
-.main-nav__user-actions {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 14px;
-}
-
-.main-nav__account-controls {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: nowrap;
-}
-
-.main-nav__account-controls .language-switcher,
-.main-nav__account-controls .language-switcher select,
-.main-nav__account-controls .main-nav__logout {
-    width: auto;
-}
-
-.main-nav__account-controls .main-nav__logout {
-    white-space: nowrap;
 }
