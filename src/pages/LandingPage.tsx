@@ -38,6 +38,12 @@ function LandingPage() {
     <div className="landing-page">
       <section className="landing-hero" aria-labelledby="landing-title">
         <div className="landing-hero-content">
+
+          <div className="landing-demo-badge">
+            <span aria-hidden="true">🚧</span>
+            <strong>LIVE DEMO</strong>
+          </div>
+
           <span className="landing-eyebrow">
             {t('landing.eyebrow')}
           </span>
