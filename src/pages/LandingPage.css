@@ -234,6 +234,37 @@
   opacity: 0.55;
 }
 
+.landing-demo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 24px;
+  padding: 9px 16px;
+  border: 1px solid #d97706;
+  border-radius: 999px;
+  color: #92400e;
+  background: #fef3c7;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.landing-eyebrow {
+  display: block;
+  margin-bottom: 12px;
+}
+
+.landing-hero h1 {
+  margin: 0 0 20px;
+}
+
+.landing-hero h2 {
+  margin-top: 0;
+  color: var(--color-text);
+  font-weight: 700;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .landing-demo-button:hover:not(:disabled) {
     color: var(--color-primary);
