@@ -1,9 +1,16 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import ActionMenu from '../components/ActionMenu/ActionMenu'
+import ActionMenu, {
+  type ActionMenuItem,
+} from '../components/ActionMenu/ActionMenu'
 import ConfirmDialog from '../components/ConfirmDialog/ConfirmDialog'
 import Pagination from '../components/Pagination/Pagination'
-import { deleteUser, getUsers, updateUser } from '../features/admin/admin.api'
+import {
+  deactivateUser,
+  deleteUser,
+  getUsers,
+  reactivateUser,
+  updateUser,
+} from '../features/admin/admin.api'
 import { useAuth } from '../features/auth/useAuth'
 import { LOCALES } from '../i18n'
 import { useTranslation } from '../i18n/useTranslation'
@@ -19,6 +26,13 @@ import './AdminUsersPage.css'
 
 const ITEMS_PER_PAGE = 10
 
+type UserAction = 'deactivate' | 'reactivate' | 'delete'
+
+interface PendingAction {
+  user: User
+  action: UserAction
+}
+
 function AdminUsersPage() {
   const { language, t } = useTranslation()
   const { user: currentUser } = useAuth()
@@ -27,7 +41,7 @@ function AdminUsersPage() {
   const [currentPage, setCurrentPage] = useState(1)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [userToDelete, setUserToDelete] = useState<User | null>(null)
+  const [pendingAction, setPendingAction] = useState<PendingAction | null>(null)
   const [updatingUserId, setUpdatingUserId] = useState<string | null>(null)
   const [updatedField, setUpdatedField] = useState<{
     userId: string
@@ -39,16 +53,16 @@ function AdminUsersPage() {
       user.role === USER_ROLES.ADMIN && user.status === USER_STATUSES.ACTIVE,
   ).length
 
+  const isCurrentUserAdmin = currentUser?.role === USER_ROLES.ADMIN
+
   const isCurrentUserActiveAdmin =
-    currentUser?.role === USER_ROLES.ADMIN &&
-    currentUser.status === USER_STATUSES.ACTIVE
+    isCurrentUserAdmin && currentUser?.status === USER_STATUSES.ACTIVE
 
   const paginatedUsers = users.slice(
     (currentPage - 1) * ITEMS_PER_PAGE,
     currentPage * ITEMS_PER_PAGE,
   )
 
-  // Keep the current page valid when users are deleted or reloaded.
   useEffect(() => {
     const lastPage = Math.max(1, Math.ceil(users.length / ITEMS_PER_PAGE))
 
@@ -61,8 +75,11 @@ function AdminUsersPage() {
     try {
       const loadedUsers = await getUsers()
       setUsers(loadedUsers)
-    } catch {
-      setError(t('adminUsers.loadError'))
+      setError(null)
+    } catch (error) {
+      setError(
+        error instanceof ApiError ? error.message : t('adminUsers.loadError'),
+      )
     }
   }, [t])
 
@@ -88,19 +105,16 @@ function AdminUsersPage() {
   }, [loadUsers])
 
   const handleRoleChange = async (user: User, role: UserRole) => {
+    if (isCurrentUserAdmin && user.id === currentUser?.id) {
+      return
+    }
+
     setError(null)
     setUpdatedField(null)
     setUpdatingUserId(user.id)
 
     try {
-      const updatedUser = await updateUser(user.id, { role })
-
-      setUsers((currentUsers) =>
-        currentUsers.map((currentUser) =>
-          currentUser.id === user.id ? updatedUser : currentUser,
-        ),
-      )
-
+      await updateUser(user.id, { role })
       await refreshUsers()
 
       setUpdatedField({
@@ -119,25 +133,27 @@ function AdminUsersPage() {
       setError(
         error instanceof ApiError ? error.message : t('adminUsers.updateError'),
       )
+      await refreshUsers()
     } finally {
       setUpdatingUserId(null)
     }
   }
 
   const handleStatusChange = async (user: User, status: UserStatus) => {
+    if (
+      (isCurrentUserAdmin && user.id === currentUser?.id) ||
+      status === USER_STATUSES.INACTIVE ||
+      status === USER_STATUSES.DELETED
+    ) {
+      return
+    }
+
     setError(null)
     setUpdatedField(null)
     setUpdatingUserId(user.id)
 
     try {
-      const updatedUser = await updateUser(user.id, { status })
-
-      setUsers((currentUsers) =>
-        currentUsers.map((currentUser) =>
-          currentUser.id === user.id ? updatedUser : currentUser,
-        ),
-      )
-
+      await updateUser(user.id, { status })
       await refreshUsers()
 
       setUpdatedField({
@@ -156,48 +172,122 @@ function AdminUsersPage() {
       setError(
         error instanceof ApiError ? error.message : t('adminUsers.updateError'),
       )
+      await refreshUsers()
     } finally {
       setUpdatingUserId(null)
     }
   }
 
-  const openDeleteConfirmation = (user: User) => {
-    setUserToDelete(user)
-  }
-
-  const closeDeleteConfirmation = () => {
-    setUserToDelete(null)
-  }
-
-  const confirmDelete = async () => {
-    if (!userToDelete) {
+  const openConfirmation = (user: User, action: UserAction) => {
+    if (updatingUserId !== null) {
       return
     }
 
-    const deletedUserId = userToDelete.id
+    setError(null)
+    setPendingAction({ user, action })
+  }
+
+  const closeConfirmation = () => {
+    if (updatingUserId !== null) {
+      return
+    }
+
+    setPendingAction(null)
+  }
+
+  const confirmAction = async () => {
+    if (!pendingAction || updatingUserId !== null) {
+      return
+    }
+
+    const { user, action } = pendingAction
+
+    if (
+      action === 'delete' &&
+      isCurrentUserActiveAdmin &&
+      user.id === currentUser?.id &&
+      activeAdminCount <= 1
+    ) {
+      setError(t('adminUsers.selfDeleteDisabled'))
+      setPendingAction(null)
+      return
+    }
+
+    if (
+      (action === 'deactivate' || action === 'reactivate') &&
+      isCurrentUserAdmin &&
+      user.id === currentUser?.id
+    ) {
+      setError(t('adminUsers.selfStatusChangeDisabled'))
+      setPendingAction(null)
+      return
+    }
 
     setError(null)
-    setUpdatingUserId(deletedUserId)
+    setUpdatingUserId(user.id)
 
     try {
-      await deleteUser(deletedUserId)
+      if (action === 'deactivate') {
+        await deactivateUser(user.id)
+      } else if (action === 'reactivate') {
+        await reactivateUser(user.id)
+      } else {
+        await deleteUser(user.id)
+      }
 
-      setUsers((currentUsers) =>
-        currentUsers.filter((user) => user.id !== deletedUserId),
-      )
-
-      setUserToDelete(null)
-
+      setPendingAction(null)
       await refreshUsers()
     } catch (error) {
       setError(
-        error instanceof ApiError ? error.message : t('adminUsers.deleteError'),
+        error instanceof ApiError
+          ? error.message
+          : action === 'delete'
+            ? t('adminUsers.deleteError')
+            : t('adminUsers.updateError'),
       )
+
+      setPendingAction(null)
+      await refreshUsers()
     } finally {
       setUpdatingUserId(null)
     }
   }
 
+  const getConfirmationContent = () => {
+    if (!pendingAction) {
+      return {
+        title: '',
+        message: '',
+        confirmLabel: '',
+      }
+    }
+
+    const { user, action } = pendingAction
+
+    if (action === 'deactivate') {
+      return {
+        title: t('adminUsers.deactivateTitle'),
+        message: `${t('adminUsers.deactivateConfirmation')} ${user.email}`,
+        confirmLabel: t('adminUsers.deactivate'),
+      }
+    }
+
+    if (action === 'reactivate') {
+      return {
+        title: t('adminUsers.reactivateTitle'),
+        message: `${t('adminUsers.reactivateConfirmation')} ${user.email}`,
+        confirmLabel: t('adminUsers.reactivate'),
+      }
+    }
+
+    return {
+      title: t('adminUsers.permanentDeleteTitle'),
+      message: `${t('adminUsers.permanentDeleteConfirmation')} ${user.email}`,
+      confirmLabel: t('adminUsers.permanentDelete'),
+    }
+  }
+
+  const confirmation = getConfirmationContent()
   const locale = LOCALES[language]
 
   if (isLoading) {
@@ -207,12 +297,8 @@ function AdminUsersPage() {
   return (
     <>
       <div className="admin-users-header">
-        <Link to="/dashboard" className="back-link">
-          {t('common.backToDashboard')}
-        </Link>
+        <h1>{t('adminUsers.title')}</h1>
       </div>
-
-      <h1>{t('adminUsers.title')}</h1>
 
       {error && <p role="alert">{error}</p>}
 
@@ -233,39 +319,79 @@ function AdminUsersPage() {
               </thead>
 
               <tbody>
-                {paginatedUsers.map((user) => (
-                  <tr key={user.id}>
-                    <td>{user.email}</td>
+                {paginatedUsers.map((user) => {
+                  const isOwnAccount = user.id === currentUser?.id
 
-                    <td>
-                      <span className="admin-users-select-wrapper">
-                        <select
-                          value={user.role}
-                          disabled={
-                            updatingUserId === user.id ||
-                            (isCurrentUserActiveAdmin &&
-                              currentUser?.id === user.id)
-                          }
-                          onChange={(event) =>
-                            void handleRoleChange(
-                              user,
-                              event.target.value as UserRole,
-                            )
-                          }
-                        >
-                          <option value={USER_ROLES.CANDIDATE}>
-                            {t('common.candidate')}
-                          </option>
-                          <option value={USER_ROLES.RECRUITER}>
-                            {t('common.recruiter')}
-                          </option>
-                          <option value={USER_ROLES.ADMIN}>
-                            {t('common.admin')}
-                          </option>
-                        </select>
+                  const isSelfDeleteDisabled =
+                    isCurrentUserActiveAdmin &&
+                    isOwnAccount &&
+                    activeAdminCount <= 1
 
-                        {currentUser?.id === user.id &&
-                          isCurrentUserActiveAdmin && (
+                  const isSelfManagementDisabled =
+                    isCurrentUserAdmin && isOwnAccount
+
+                  const isInactive =
+                    user.status === USER_STATUSES.INACTIVE ||
+                    user.status === USER_STATUSES.DELETED
+
+                  const actions: ActionMenuItem[] = []
+
+                  if (!isOwnAccount && !isInactive) {
+                    actions.push({
+                      label: t('adminUsers.deactivate'),
+                      onClick: () => openConfirmation(user, 'deactivate'),
+                      disabled: updatingUserId !== null,
+                    })
+                  }
+
+                  if (!isOwnAccount && isInactive) {
+                    actions.push({
+                      label: t('adminUsers.reactivate'),
+                      onClick: () => openConfirmation(user, 'reactivate'),
+                      disabled: updatingUserId !== null,
+                    })
+                  }
+
+                  if (!isSelfDeleteDisabled) {
+                    actions.push({
+                      label: t('adminUsers.permanentDelete'),
+                      onClick: () => openConfirmation(user, 'delete'),
+                      destructive: true,
+                      disabled: updatingUserId !== null,
+                    })
+                  }
+
+                  return (
+                    <tr key={user.id}>
+                      <td>{user.email}</td>
+
+                      <td>
+                        <span className="admin-users-select-wrapper">
+                          <select
+                            value={user.role}
+                            disabled={
+                              updatingUserId === user.id ||
+                              isSelfManagementDisabled
+                            }
+                            onChange={(event) =>
+                              void handleRoleChange(
+                                user,
+                                event.target.value as UserRole,
+                              )
+                            }
+                          >
+                            <option value={USER_ROLES.CANDIDATE}>
+                              {t('common.candidate')}
+                            </option>
+                            <option value={USER_ROLES.RECRUITER}>
+                              {t('common.recruiter')}
+                            </option>
+                            <option value={USER_ROLES.ADMIN}>
+                              {t('common.admin')}
+                            </option>
+                          </select>
+
+                          {isSelfManagementDisabled && (
                             <span
                               className="admin-users-tooltip"
                               title={t('adminUsers.selfRoleChangeDisabled')}
@@ -278,51 +404,59 @@ function AdminUsersPage() {
                             </span>
                           )}
 
-                        {updatedField?.userId === user.id &&
-                          updatedField.field === 'role' && (
-                            <span
-                              className="admin-users-update-success"
-                              aria-label={t('accessibility.updateSuccessful')}
-                              title={t('accessibility.updateSuccessful')}
-                            >
-                              ✓
-                            </span>
-                          )}
-                      </span>
-                    </td>
+                          {updatedField?.userId === user.id &&
+                            updatedField.field === 'role' && (
+                              <span
+                                className="admin-users-update-success"
+                                aria-label={t('accessibility.updateSuccessful')}
+                                title={t('accessibility.updateSuccessful')}
+                              >
+                                ✓
+                              </span>
+                            )}
+                        </span>
+                      </td>
 
-                    <td>
-                      <span className="admin-users-select-wrapper">
-                        <select
-                          value={user.status}
-                          disabled={
-                            updatingUserId === user.id ||
-                            (isCurrentUserActiveAdmin &&
-                              currentUser?.id === user.id)
-                          }
-                          onChange={(event) =>
-                            void handleStatusChange(
-                              user,
-                              event.target.value as UserStatus,
-                            )
-                          }
-                        >
-                          <option value={USER_STATUSES.ACTIVE}>
-                            {t('common.active')}
-                          </option>
-                          <option value={USER_STATUSES.PENDING}>
-                            {t('common.pending')}
-                          </option>
-                          <option value={USER_STATUSES.SUSPENDED}>
-                            {t('common.suspended')}
-                          </option>
-                          <option value={USER_STATUSES.DELETED}>
-                            {t('common.deleted')}
-                          </option>
-                        </select>
+                      <td>
+                        <span className="admin-users-select-wrapper">
+                          <select
+                            value={user.status}
+                            disabled={
+                              updatingUserId === user.id ||
+                              isSelfManagementDisabled ||
+                              isInactive
+                            }
+                            onChange={(event) =>
+                              void handleStatusChange(
+                                user,
+                                event.target.value as UserStatus,
+                              )
+                            }
+                          >
+                            <option value={USER_STATUSES.ACTIVE}>
+                              {t('common.active')}
+                            </option>
+                            <option value={USER_STATUSES.PENDING}>
+                              {t('common.pending')}
+                            </option>
+                            <option value={USER_STATUSES.SUSPENDED}>
+                              {t('common.suspended')}
+                            </option>
 
-                        {currentUser?.id === user.id &&
-                          isCurrentUserActiveAdmin && (
+                            {user.status === USER_STATUSES.INACTIVE && (
+                              <option value={USER_STATUSES.INACTIVE}>
+                                {t('common.inactive')}
+                              </option>
+                            )}
+
+                            {user.status === USER_STATUSES.DELETED && (
+                              <option value={USER_STATUSES.DELETED}>
+                                {t('common.inactive')}
+                              </option>
+                            )}
+                          </select>
+
+                          {isSelfManagementDisabled && (
                             <span
                               className="admin-users-tooltip"
                               title={t('adminUsers.selfStatusChangeDisabled')}
@@ -335,50 +469,43 @@ function AdminUsersPage() {
                             </span>
                           )}
 
-                        {updatedField?.userId === user.id &&
-                          updatedField.field === 'status' && (
-                            <span
-                              className="admin-users-update-success"
-                              aria-label={t('accessibility.updateSuccessful')}
-                              title={t('accessibility.updateSuccessful')}
-                            >
-                              ✓
-                            </span>
-                          )}
-                      </span>
-                    </td>
-
-                    <td>
-                      {new Date(user.createdAt).toLocaleDateString(locale)}
-                    </td>
-
-                    <td>
-                      {isCurrentUserActiveAdmin &&
-                      user.id === currentUser?.id &&
-                      activeAdminCount <= 1 ? (
-                        <span
-                          className="admin-users-tooltip"
-                          title={t('adminUsers.selfDeleteDisabled')}
-                          aria-label={t('adminUsers.selfDeleteDisabled')}
-                          role="img"
-                        >
-                          ⓘ
+                          {updatedField?.userId === user.id &&
+                            updatedField.field === 'status' && (
+                              <span
+                                className="admin-users-update-success"
+                                aria-label={t('accessibility.updateSuccessful')}
+                                title={t('accessibility.updateSuccessful')}
+                              >
+                                ✓
+                              </span>
+                            )}
                         </span>
-                      ) : (
-                        <ActionMenu
-                          ariaLabel={`${t('common.actions')} - ${user.email}`}
-                          actions={[
-                            {
-                              label: t('common.delete'),
-                              onClick: () => openDeleteConfirmation(user),
-                              destructive: true,
-                            },
-                          ]}
-                        />
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+
+                      <td>
+                        {new Date(user.createdAt).toLocaleDateString(locale)}
+                      </td>
+
+                      <td>
+                        {isSelfDeleteDisabled ? (
+                          <span
+                            className="admin-users-tooltip"
+                            title={t('adminUsers.selfDeleteDisabled')}
+                            aria-label={t('adminUsers.selfDeleteDisabled')}
+                            role="img"
+                          >
+                            ⓘ
+                          </span>
+                        ) : (
+                          <ActionMenu
+                            ariaLabel={`${t('common.actions')} - ${user.email}`}
+                            actions={actions}
+                          />
+                        )}
+                      </td>
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
           </div>
@@ -393,18 +520,14 @@ function AdminUsersPage() {
       )}
 
       <ConfirmDialog
-        open={userToDelete !== null}
-        title={t('common.confirmDeleteTitle')}
-        message={
-          userToDelete
-            ? `${t('adminUsers.deleteConfirmation')} ${userToDelete.email}`
-            : ''
-        }
-        confirmLabel={t('common.delete')}
+        open={pendingAction !== null}
+        title={confirmation.title}
+        message={confirmation.message}
+        confirmLabel={confirmation.confirmLabel}
         cancelLabel={t('common.cancel')}
-        destructive
-        onConfirm={() => void confirmDelete()}
-        onCancel={closeDeleteConfirmation}
+        destructive={pendingAction?.action === 'delete'}
+        onConfirm={() => void confirmAction()}
+        onCancel={closeConfirmation}
       />
     </>
   )

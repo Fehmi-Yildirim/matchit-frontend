@@ -36,10 +36,33 @@ export const nl: DeepString<typeof en> = {
     loading: 'Gebruikers laden...',
     loadError: 'Gebruikers kunnen niet worden geladen.',
     updateError: 'Gebruiker kan niet worden bijgewerkt.',
-    deleteError: 'Gebruiker kan niet worden verwijderd.',
+    deleteError: 'Gebruiker kan niet definitief worden verwijderd.',
     noUsers: 'Geen gebruikers gevonden',
     editUser: 'Gebruiker bewerken',
-    deleteConfirmation: 'Weet je zeker dat je deze gebruiker wilt verwijderen?',
+
+    deleteConfirmation:
+      'Weet je zeker dat je deze gebruiker definitief wilt verwijderen?',
+
+    deactivate: 'Deactiveren',
+    deactivateTitle: 'Gebruiker deactiveren',
+    deactivateConfirmation:
+      'Deze gebruiker wordt inactief en kan niet meer inloggen. Het profiel en de bijbehorende historie blijven behouden. Je kunt dit account later opnieuw activeren.',
+    deactivateSuccess: 'Gebruiker succesvol gedeactiveerd.',
+    deactivateError: 'Gebruiker kan niet worden gedeactiveerd.',
+
+    reactivate: 'Opnieuw activeren',
+    reactivateTitle: 'Gebruiker opnieuw activeren',
+    reactivateConfirmation:
+      'Deze gebruiker wordt weer actief en kan opnieuw inloggen.',
+    reactivateSuccess: 'Gebruiker succesvol opnieuw geactiveerd.',
+    reactivateError: 'Gebruiker kan niet opnieuw worden geactiveerd.',
+
+    permanentDelete: 'Definitief verwijderen',
+    permanentDeleteTitle: 'Gebruiker definitief verwijderen',
+    permanentDeleteConfirmation:
+      'Deze actie is permanent en kan niet ongedaan worden gemaakt. De gebruiker en daarvoor in aanmerking komende profielgegevens worden definitief verwijderd. Gebruikers met sollicitaties, matches of vacatures kunnen niet worden verwijderd.',
+    permanentDeleteSuccess: 'Gebruiker definitief verwijderd.',
+
     selfRoleChangeDisabled: 'Beheerders kunnen hun eigen rol niet wijzigen.',
     selfStatusChangeDisabled:
       'Beheerders kunnen hun eigen status niet wijzigen.',
@@ -227,6 +250,7 @@ export const nl: DeepString<typeof en> = {
     fullTime: 'Fulltime',
     home: 'Home',
     hybrid: 'Hybride',
+    inactive: 'Inactief',
     internship: 'Stage',
     language: 'Taal',
     loading: 'Laden...',

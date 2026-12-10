@@ -30,10 +30,33 @@ export const en = {
     loading: 'Loading users...',
     loadError: 'Failed to load users.',
     updateError: 'Failed to update user.',
-    deleteError: 'Failed to delete user.',
+    deleteError: 'Failed to permanently delete user.',
     noUsers: 'No users found',
     editUser: 'Edit user',
-    deleteConfirmation: 'Are you sure you want to delete this user?',
+
+    deleteConfirmation:
+      'Are you sure you want to permanently delete this user?',
+
+    deactivate: 'Deactivate',
+    deactivateTitle: 'Deactivate user',
+    deactivateConfirmation:
+      'This user will become inactive and will no longer be able to log in. Their profile and related history will be retained. You can reactivate this account later.',
+    deactivateSuccess: 'User deactivated successfully.',
+    deactivateError: 'Failed to deactivate user.',
+
+    reactivate: 'Reactivate',
+    reactivateTitle: 'Reactivate user',
+    reactivateConfirmation:
+      'This user will become active and will be able to log in again.',
+    reactivateSuccess: 'User reactivated successfully.',
+    reactivateError: 'Failed to reactivate user.',
+
+    permanentDelete: 'Permanently delete',
+    permanentDeleteTitle: 'Permanently delete user',
+    permanentDeleteConfirmation:
+      'This action is permanent and cannot be undone. The user and eligible profile data will be permanently deleted. Users with applications, matches or jobs cannot be deleted.',
+    permanentDeleteSuccess: 'User permanently deleted.',
+
     selfRoleChangeDisabled: 'Administrators cannot change their own role.',
     selfStatusChangeDisabled: 'Administrators cannot change their own status.',
     selfDeleteDisabled:
@@ -219,6 +242,7 @@ export const en = {
     fullTime: 'Full-time',
     home: 'Home',
     hybrid: 'Hybrid',
+    inactive: 'Inactive',
     internship: 'Internship',
     language: 'Language',
     loading: 'Loading...',
