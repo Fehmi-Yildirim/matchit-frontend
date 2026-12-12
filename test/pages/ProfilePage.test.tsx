@@ -1,11 +1,6 @@
-import {
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-  within,
-} from '../test-utils'
+import { fireEvent, render, screen, waitFor, within } from '../test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 
 import ProfilePage from '../../src/pages/ProfilePage'
@@ -76,7 +71,6 @@ const candidateProfile = {
   updatedAt: '2026-01-01',
 }
 
-
 const recruiterUser = {
   id: 'user-2',
   email: 'recruiter@example.com',
@@ -102,24 +96,26 @@ const recruiterProfile = {
 
 const mockedUseAuth = vi.mocked(useAuth)
 const mockedGetCandidateProfile = vi.mocked(getCandidateProfile)
-const mockedCreateCandidateProfile = vi.mocked(
-  createCandidateProfile,
-)
-const mockedUpdateCandidateProfile = vi.mocked(
-  updateCandidateProfile,
-)
-const mockedGetRecruiterProfile = vi.mocked(
-  getRecruiterProfile,
-)
-const mockedUpdateRecruiterProfile = vi.mocked(
-  updateRecruiterProfile,
-)
+const mockedCreateCandidateProfile = vi.mocked(createCandidateProfile)
+const mockedUpdateCandidateProfile = vi.mocked(updateCandidateProfile)
+const mockedGetRecruiterProfile = vi.mocked(getRecruiterProfile)
+const mockedUpdateRecruiterProfile = vi.mocked(updateRecruiterProfile)
 
 function renderProfilePage() {
   return render(
     <MemoryRouter>
       <ProfilePage />
     </MemoryRouter>,
+  )
+}
+
+async function openCandidateProfileTab(
+  user: ReturnType<typeof userEvent.setup>,
+) {
+  await user.click(
+    screen.getByRole('tab', {
+      name: 'Candidate profile',
+    }),
   )
 }
 
@@ -140,30 +136,19 @@ describe('ProfilePage', () => {
       demoLogin: vi.fn(),
     })
 
-    mockedGetCandidateProfile.mockResolvedValue(
-      candidateProfile,
-    )
-    mockedCreateCandidateProfile.mockResolvedValue(
-      candidateProfile,
-    )
-    mockedUpdateCandidateProfile.mockResolvedValue(
-      candidateProfile,
-    )
+    mockedGetCandidateProfile.mockResolvedValue(candidateProfile)
+    mockedCreateCandidateProfile.mockResolvedValue(candidateProfile)
+    mockedUpdateCandidateProfile.mockResolvedValue(candidateProfile)
 
-    mockedGetRecruiterProfile.mockResolvedValue(
-      recruiterProfile,
-    )
-    mockedUpdateRecruiterProfile.mockResolvedValue(
-      recruiterProfile,
-    )
+    mockedGetRecruiterProfile.mockResolvedValue(recruiterProfile)
+    mockedUpdateRecruiterProfile.mockResolvedValue(recruiterProfile)
   })
 
   it('shows loading state', () => {
-    mockedGetCandidateProfile.mockReturnValue(
-      new Promise(() => undefined),
-    )
+    mockedGetCandidateProfile.mockReturnValue(new Promise(() => undefined))
 
     renderProfilePage()
+    fireEvent.click(screen.getByRole('tab', { name: 'Candidate profile' }))
 
     expect(screen.getByRole('status')).toHaveTextContent(
       'Loading candidate profile...',
@@ -172,26 +157,18 @@ describe('ProfilePage', () => {
 
   it('loads and displays the candidate profile', async () => {
     renderProfilePage()
+    fireEvent.click(screen.getByRole('tab', { name: 'Candidate profile' }))
 
-    expect(
-      await screen.findByText('Frontend Developer'),
-    ).toBeInTheDocument()
-
-    expect(
-      screen.getByText('Experienced developer'),
-    ).toBeInTheDocument()
-
-    expect(
-      screen.getByText('Amsterdam'),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('Frontend Developer')).toBeInTheDocument()
+    expect(screen.getByText('Experienced developer')).toBeInTheDocument()
+    expect(screen.getByText('Amsterdam')).toBeInTheDocument()
   })
 
   it('shows an error when loading the profile fails', async () => {
-    mockedGetCandidateProfile.mockRejectedValue(
-      new Error('Request failed'),
-    )
+    mockedGetCandidateProfile.mockRejectedValue(new Error('Request failed'))
 
     renderProfilePage()
+    fireEvent.click(screen.getByRole('tab', { name: 'Candidate profile' }))
 
     expect(
       await screen.findByRole('heading', {
@@ -212,12 +189,11 @@ describe('ProfilePage', () => {
 
   it('retries loading the candidate profile', async () => {
     mockedGetCandidateProfile
-      .mockRejectedValueOnce(
-        new Error('Request failed'),
-      )
+      .mockRejectedValueOnce(new Error('Request failed'))
       .mockResolvedValueOnce(candidateProfile)
 
     renderProfilePage()
+    fireEvent.click(screen.getByRole('tab', { name: 'Candidate profile' }))
 
     expect(
       await screen.findByRole('heading', {
@@ -232,14 +208,10 @@ describe('ProfilePage', () => {
     )
 
     await waitFor(() => {
-      expect(
-        mockedGetCandidateProfile,
-      ).toHaveBeenCalledTimes(2)
+      expect(mockedGetCandidateProfile).toHaveBeenCalledTimes(2)
     })
 
-    expect(
-      await screen.findByText('Frontend Developer'),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('Frontend Developer')).toBeInTheDocument()
   })
 
   it('handles a missing candidate profile as an empty state', async () => {
@@ -248,6 +220,7 @@ describe('ProfilePage', () => {
     )
 
     renderProfilePage()
+    fireEvent.click(screen.getByRole('tab', { name: 'Candidate profile' }))
 
     expect(
       await screen.findByRole('heading', {
@@ -255,9 +228,7 @@ describe('ProfilePage', () => {
       }),
     ).toBeInTheDocument()
 
-    expect(
-      screen.queryByRole('alert'),
-    ).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 
     expect(
       screen.getByRole('button', {
@@ -267,6 +238,8 @@ describe('ProfilePage', () => {
   })
 
   it('creates a candidate profile', async () => {
+    const user = userEvent.setup()
+
     mockedGetCandidateProfile.mockRejectedValue(
       new ApiError(404, 'Profile not found'),
     )
@@ -276,15 +249,13 @@ describe('ProfilePage', () => {
       headline: 'New Frontend Developer',
     }
 
-    mockedCreateCandidateProfile.mockResolvedValue(
-      createdProfile,
-    )
+    mockedCreateCandidateProfile.mockResolvedValue(createdProfile)
 
     renderProfilePage()
 
-    const headline = await screen.findByLabelText(
-      'Headline',
-    )
+    await openCandidateProfileTab(user)
+
+    const headline = await screen.findByLabelText('Headline')
 
     fireEvent.change(headline, {
       target: {
@@ -299,22 +270,22 @@ describe('ProfilePage', () => {
     )
 
     await waitFor(() => {
-      expect(
-        mockedCreateCandidateProfile,
-      ).toHaveBeenCalledWith({
+      expect(mockedCreateCandidateProfile).toHaveBeenCalledWith({
         headline: 'New Frontend Developer',
       })
     })
 
     expect(
-      await screen.findByText(
-        'Profile created successfully.',
-      ),
+      await screen.findByText('Profile created successfully.'),
     ).toBeInTheDocument()
   })
 
   it('updates the candidate profile', async () => {
+    const user = userEvent.setup()
+
     renderProfilePage()
+
+    await openCandidateProfileTab(user)
 
     const candidateHeading = await screen.findByRole('heading', {
       name: 'Candidate profile',
@@ -332,9 +303,7 @@ describe('ProfilePage', () => {
       }),
     )
 
-    const headline = screen.getByDisplayValue(
-      'Frontend Developer',
-    )
+    const headline = screen.getByDisplayValue('Frontend Developer')
 
     fireEvent.change(headline, {
       target: {
@@ -349,9 +318,7 @@ describe('ProfilePage', () => {
     )
 
     await waitFor(() => {
-      expect(
-        mockedUpdateCandidateProfile,
-      ).toHaveBeenCalledWith({
+      expect(mockedUpdateCandidateProfile).toHaveBeenCalledWith({
         headline: 'Senior Frontend Developer',
         summary: 'Experienced developer',
         location: 'Amsterdam',
@@ -364,22 +331,22 @@ describe('ProfilePage', () => {
     })
 
     expect(
-      await screen.findByText(
-        'Profile updated successfully.',
-      ),
+      await screen.findByText('Profile updated successfully.'),
     ).toBeInTheDocument()
   })
 
   it('shows an error when creating the profile fails', async () => {
+    const user = userEvent.setup()
+
     mockedGetCandidateProfile.mockRejectedValue(
       new ApiError(404, 'Profile not found'),
     )
 
-    mockedCreateCandidateProfile.mockRejectedValue(
-      new Error('Request failed'),
-    )
+    mockedCreateCandidateProfile.mockRejectedValue(new Error('Request failed'))
 
     renderProfilePage()
+
+    await openCandidateProfileTab(user)
 
     await screen.findByRole('heading', {
       name: 'Create candidate profile',
@@ -392,18 +359,18 @@ describe('ProfilePage', () => {
     )
 
     expect(
-      await screen.findByText(
-        'Unable to create your candidate profile.',
-      ),
+      await screen.findByText('Unable to create your candidate profile.'),
     ).toBeInTheDocument()
   })
 
   it('shows an error when updating the profile fails', async () => {
-    mockedUpdateCandidateProfile.mockRejectedValue(
-      new Error('Request failed'),
-    )
+    const user = userEvent.setup()
+
+    mockedUpdateCandidateProfile.mockRejectedValue(new Error('Request failed'))
 
     renderProfilePage()
+
+    await openCandidateProfileTab(user)
 
     const candidateHeading = await screen.findByRole('heading', {
       name: 'Candidate profile',
@@ -421,16 +388,11 @@ describe('ProfilePage', () => {
       }),
     )
 
-    fireEvent.change(
-      screen.getByDisplayValue(
-        'Frontend Developer',
-      ),
-      {
-        target: {
-          value: 'Senior Frontend Developer',
-        },
+    fireEvent.change(screen.getByDisplayValue('Frontend Developer'), {
+      target: {
+        value: 'Senior Frontend Developer',
       },
-    )
+    })
 
     fireEvent.click(
       within(candidateSection).getByRole('button', {
@@ -439,9 +401,7 @@ describe('ProfilePage', () => {
     )
 
     expect(
-      await screen.findByText(
-        'Unable to update your candidate profile.',
-      ),
+      await screen.findByText('Unable to update your candidate profile.'),
     ).toBeInTheDocument()
   })
 
@@ -461,13 +421,8 @@ describe('ProfilePage', () => {
 
     renderProfilePage()
 
-    expect(
-      await screen.findByText('Technical Recruiter'),
-    ).toBeInTheDocument()
-
-    expect(
-      mockedGetRecruiterProfile,
-    ).toHaveBeenCalledTimes(1)
+    expect(await screen.findByText('Technical Recruiter')).toBeInTheDocument()
+    expect(mockedGetRecruiterProfile).toHaveBeenCalledTimes(1)
   })
 
   it('does not load the candidate profile for recruiters', async () => {
@@ -486,13 +441,8 @@ describe('ProfilePage', () => {
 
     renderProfilePage()
 
-    expect(
-      await screen.findByText('Technical Recruiter'),
-    ).toBeInTheDocument()
-
-    expect(
-      mockedGetCandidateProfile,
-    ).not.toHaveBeenCalled()
+    expect(await screen.findByText('Technical Recruiter')).toBeInTheDocument()
+    expect(mockedGetCandidateProfile).not.toHaveBeenCalled()
   })
 
   it('updates the recruiter profile', async () => {
@@ -519,9 +469,7 @@ describe('ProfilePage', () => {
       }),
     )
 
-    const jobTitle = screen.getByDisplayValue(
-      'Technical Recruiter',
-    )
+    const jobTitle = screen.getByDisplayValue('Technical Recruiter')
 
     fireEvent.change(jobTitle, {
       target: {
@@ -536,15 +484,10 @@ describe('ProfilePage', () => {
     )
 
     await waitFor(() => {
-      expect(updateUser).toHaveBeenCalledWith(
-        'Robert',
-        'Cook',
-      )
+      expect(updateUser).toHaveBeenCalledWith('Robert', 'Cook')
     })
 
-    expect(
-      mockedUpdateRecruiterProfile,
-    ).toHaveBeenCalledWith({
+    expect(mockedUpdateRecruiterProfile).toHaveBeenCalledWith({
       jobTitle: 'Senior Technical Recruiter',
     })
   })
@@ -573,16 +516,11 @@ describe('ProfilePage', () => {
       }),
     )
 
-    fireEvent.change(
-      screen.getByDisplayValue(
-        'Technical Recruiter',
-      ),
-      {
-        target: {
-          value: 'Senior Technical Recruiter',
-        },
+    fireEvent.change(screen.getByDisplayValue('Technical Recruiter'), {
+      target: {
+        value: 'Senior Technical Recruiter',
       },
-    )
+    })
 
     fireEvent.click(
       screen.getByRole('button', {
@@ -591,9 +529,7 @@ describe('ProfilePage', () => {
     )
 
     expect(
-      await screen.findByText(
-        'Profile updated successfully.',
-      ),
+      await screen.findByText('Profile updated successfully.'),
     ).toBeInTheDocument()
   })
 
@@ -611,9 +547,7 @@ describe('ProfilePage', () => {
       demoLogin: vi.fn(),
     })
 
-    mockedGetRecruiterProfile.mockRejectedValue(
-      new Error('Request failed'),
-    )
+    mockedGetRecruiterProfile.mockRejectedValue(new Error('Request failed'))
 
     renderProfilePage()
 
@@ -623,9 +557,7 @@ describe('ProfilePage', () => {
       }),
     ).toBeInTheDocument()
 
-    expect(
-      screen.getByRole('alert'),
-    ).toHaveTextContent(
+    expect(screen.getByRole('alert')).toHaveTextContent(
       'Unable to load recruiter profile.',
     )
 
@@ -651,9 +583,7 @@ describe('ProfilePage', () => {
     })
 
     mockedGetRecruiterProfile
-      .mockRejectedValueOnce(
-        new Error('Request failed'),
-      )
+      .mockRejectedValueOnce(new Error('Request failed'))
       .mockResolvedValueOnce(recruiterProfile)
 
     renderProfilePage()
@@ -671,16 +601,9 @@ describe('ProfilePage', () => {
     )
 
     await waitFor(() => {
-      expect(
-        mockedGetRecruiterProfile,
-      ).toHaveBeenCalledTimes(2)
+      expect(mockedGetRecruiterProfile).toHaveBeenCalledTimes(2)
     })
 
-    expect(
-      await screen.findByText(
-        'Technical Recruiter',
-      ),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('Technical Recruiter')).toBeInTheDocument()
   })
-
 })

@@ -9,10 +9,7 @@ import {
 } from 'react-router-dom'
 import { useAuth } from '../features/auth/useAuth'
 import { useTranslation } from '../i18n/useTranslation'
-import {
-  getLocalizedPath,
-  getPathWithoutLocale,
-} from '../i18n/routing'
+import { getLocalizedPath, getPathWithoutLocale } from '../i18n/routing'
 import './Layout.css'
 
 type Translation = ReturnType<typeof useTranslation>
@@ -46,19 +43,13 @@ function NavLink(props: ComponentProps<typeof RouterNavLink>) {
   return <RouterNavLink {...props} to={to} />
 }
 
-function LanguageSwitcher({
-  language,
-  setLanguage,
-  t,
-}: LanguageSwitcherProps) {
+function LanguageSwitcher({ language, setLanguage, t }: LanguageSwitcherProps) {
   return (
     <div className="language-switcher">
       <select
         id="language-select"
         value={language}
-        onChange={(event) =>
-          setLanguage(event.target.value as typeof language)
-        }
+        onChange={(event) => setLanguage(event.target.value as typeof language)}
         aria-label={t('common.language')}
       >
         <option value="en">EN</option>
@@ -99,11 +90,11 @@ function UserActions({
           aria-controls="user-account-submenu"
           onClick={() => setIsUserMenuOpen((isOpen) => !isOpen)}
         >
-          <span className="main-nav__avatar" aria-hidden="true">👤</span>
+          <span className="main-nav__avatar" aria-hidden="true">
+            👤
+          </span>
           {user?.firstName} {user?.lastName}
-          {user?.isDemo && (
-            <span className="demo-badge">DEMO</span>
-          )}
+          {user?.isDemo && <span className="demo-badge">DEMO</span>}
           <span
             className="recruiter-candidate-nav__chevron"
             aria-hidden="true"
@@ -128,11 +119,7 @@ function UserActions({
       <div className="main-nav__account-controls">
         {languageSwitcher}
 
-        <button
-          className="main-nav__logout"
-          type="button"
-          onClick={onLogout}
-        >
+        <button className="main-nav__logout" type="button" onClick={onLogout}>
           {logoutLabel}
         </button>
       </div>
@@ -149,11 +136,8 @@ function Layout() {
   const [isAdminNavOpen, setIsAdminNavOpen] = useState(false)
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false)
 
-  const [isPagesMenuOpen, setIsPagesMenuOpen] = useState(
-    () =>
-      getPathWithoutLocale(location.pathname).startsWith(
-        '/admin/content',
-      ),
+  const [isPagesMenuOpen, setIsPagesMenuOpen] = useState(() =>
+    getPathWithoutLocale(location.pathname).startsWith('/admin/content'),
   )
 
   const [isRecruitmentMenuOpen, setIsRecruitmentMenuOpen] = useState(false)
@@ -187,19 +171,13 @@ function Layout() {
     currentPath === '/about-this-app' ||
     currentPath === '/over-deze-app'
 
-  const showAdminShell =
-    isAuthenticated && isAdmin && !isPublicPage
+  const showAdminShell = isAuthenticated && isAdmin && !isPublicPage
 
   useEffect(() => {
-    if (
-      getPathWithoutLocale(location.pathname).startsWith(
-        '/admin/content',
-      )
-    ) {
+    if (getPathWithoutLocale(location.pathname).startsWith('/admin/content')) {
       setIsPagesMenuOpen(true)
     }
   }, [location.pathname])
-
 
   useEffect(() => {
     setIsMobileNavOpen(false)
@@ -273,11 +251,7 @@ function Layout() {
     `main-nav__link${isActive ? ' active' : ''}`
 
   const languageSwitcher = (
-    <LanguageSwitcher
-      language={language}
-      setLanguage={setLanguage}
-      t={t}
-    />
+    <LanguageSwitcher language={language} setLanguage={setLanguage} t={t} />
   )
 
   const userActions = (
@@ -294,11 +268,7 @@ function Layout() {
   )
 
   const accountLinks = (onNavigate?: () => void) => (
-    <NavLink
-      to="/dashboard"
-      className={navLinkClass}
-      onClick={onNavigate}
-    >
+    <NavLink to="/dashboard" className={navLinkClass} onClick={onNavigate}>
       {t('common.dashboard')}
     </NavLink>
   )
@@ -358,9 +328,7 @@ function Layout() {
                     className="admin-sidebar__group-label"
                     aria-expanded={isPagesMenuOpen}
                     aria-controls="admin-pages-subnav"
-                    onClick={() =>
-                      setIsPagesMenuOpen((isOpen) => !isOpen)
-                    }
+                    onClick={() => setIsPagesMenuOpen((isOpen) => !isOpen)}
                   >
                     <span className="admin-sidebar__group-title">
                       <span aria-hidden="true">🖋️</span>
@@ -410,7 +378,6 @@ function Layout() {
                 {t('common.viewPublicWebsite')}
               </NavLink>
             </div>
-
           </aside>
 
           <div className="admin-sidebar__mobile-actions">
@@ -434,9 +401,7 @@ function Layout() {
                 aria-label={t('accessibility.toggleNavigation')}
                 aria-expanded={isAdminNavOpen}
                 aria-controls="admin-navigation"
-                onClick={() =>
-                  setIsAdminNavOpen((isOpen) => !isOpen)
-                }
+                onClick={() => setIsAdminNavOpen((isOpen) => !isOpen)}
               >
                 <span aria-hidden="true">☰</span>
               </button>
@@ -445,7 +410,6 @@ function Layout() {
                 {accountLinks()}
                 {userActions}
               </div>
-
             </header>
 
             <main id="main-content" className="app-content">
@@ -460,11 +424,7 @@ function Layout() {
               className="main-nav"
               aria-label={t('accessibility.mainNavigation')}
             >
-              <Link
-                className="main-nav__brand"
-                to="/"
-                onClick={closeMobileNav}
-              >
+              <Link className="main-nav__brand" to="/" onClick={closeMobileNav}>
                 MatchIT
               </Link>
 
@@ -478,13 +438,9 @@ function Layout() {
                 }
                 aria-expanded={isMobileNavOpen}
                 aria-controls="main-mobile-navigation"
-                onClick={() =>
-                  setIsMobileNavOpen((isOpen) => !isOpen)
-                }
+                onClick={() => setIsMobileNavOpen((isOpen) => !isOpen)}
               >
-                <span aria-hidden="true">
-                  {isMobileNavOpen ? '×' : '☰'}
-                </span>
+                <span aria-hidden="true">{isMobileNavOpen ? '×' : '☰'}</span>
               </button>
 
               <div
@@ -560,7 +516,8 @@ function Layout() {
                             </NavLink>
                           </div>
                         </div>
-                      )}{isCandidate && (
+                      )}
+                      {isCandidate && (
                         <div className="recruiter-candidate-nav__group">
                           <button
                             type="button"
@@ -605,6 +562,14 @@ function Layout() {
                               onClick={() => setIsCareerMenuOpen(false)}
                             >
                               {t('common.applications')}
+                            </NavLink>
+
+                            <NavLink
+                              to="/profile?tab=candidate#candidate-cv"
+                              className={navLinkClass}
+                              onClick={() => setIsCareerMenuOpen(false)}
+                            >
+                              {t('common.myCv')}
                             </NavLink>
                           </div>
                         </div>
@@ -665,15 +630,12 @@ function Layout() {
           {showPublicFooter && (
             <footer className="site-footer">
               <div className="site-footer__inner">
-                <span>
-                  © {new Date().getFullYear()} MatchIT
-                </span>
+                <span>© {new Date().getFullYear()} MatchIT</span>
               </div>
             </footer>
           )}
         </div>
       )}
-
     </>
   )
 }

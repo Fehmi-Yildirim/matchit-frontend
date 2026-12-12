@@ -35,8 +35,8 @@ export function uploadCandidateCv(
   return apiClient.post<CandidateProfile>('/candidates/me/cv', formData)
 }
 
-export function deleteCandidateCv(): Promise<CandidateProfile> {
-  return apiClient.delete<CandidateProfile>('/candidates/me/cv')
+export function deleteCandidateCv(): Promise<{ message: string }> {
+  return apiClient.delete<{ message: string }>('/candidates/me/cv')
 }
 
 export function getCandidateSkills(): Promise<CandidateSkill[]> {
@@ -53,10 +53,7 @@ export function updateCandidateSkill(
   id: string,
   input: CandidateSkillUpdateInput,
 ): Promise<CandidateSkill> {
-  return apiClient.patch<CandidateSkill>(
-    `/candidates/me/skills/${id}`,
-    input,
-  )
+  return apiClient.patch<CandidateSkill>(`/candidates/me/skills/${id}`, input)
 }
 
 export function deleteCandidateSkill(id: string): Promise<void> {

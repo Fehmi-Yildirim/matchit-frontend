@@ -1,9 +1,10 @@
-
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import ErrorState from '../components/feedback/ErrorState'
 import LoadingState from '../components/feedback/LoadingState'
+import Tabs from '../components/Tabs/Tabs'
 import CandidateSkills from '../features/candidate/CandidateSkills'
+import CandidateCvUpload from '../features/candidate/CandidateCvUpload'
 import { useAuth } from '../features/auth/useAuth'
 import {
   createCandidateProfile,
@@ -32,10 +33,9 @@ import {
 import type { ValidationError } from '../validation/validationTypes'
 import './ProfilePage.css'
 
-function formatNullable(
-  value: string | null,
-  notSpecified: string,
-) {
+type ProfileTab = 'account' | 'candidate'
+
+function formatNullable(value: string | null, notSpecified: string) {
   return value || notSpecified
 }
 
@@ -89,32 +89,22 @@ function formatDate(
   }).format(new Date(value))
 }
 
-function toInput(
-  profile: CandidateProfile | null,
-): CandidateProfileInput {
+function toInput(profile: CandidateProfile | null): CandidateProfileInput {
   if (!profile) {
     return {}
   }
 
   return {
-    ...(profile.headline
-      ? { headline: profile.headline }
-      : {}),
-    ...(profile.summary
-      ? { summary: profile.summary }
-      : {}),
-    ...(profile.location
-      ? { location: profile.location }
-      : {}),
+    ...(profile.headline ? { headline: profile.headline } : {}),
+    ...(profile.summary ? { summary: profile.summary } : {}),
+    ...(profile.location ? { location: profile.location } : {}),
     ...(profile.salaryMin !== null
       ? { salaryMin: Number(profile.salaryMin) }
       : {}),
     ...(profile.salaryMax !== null
       ? { salaryMax: Number(profile.salaryMax) }
       : {}),
-    ...(profile.currency
-      ? { currency: profile.currency }
-      : {}),
+    ...(profile.currency ? { currency: profile.currency } : {}),
     ...(profile.availabilityDate
       ? { availabilityDate: profile.availabilityDate }
       : {}),
@@ -124,26 +114,13 @@ function toInput(
   }
 }
 
-type CandidateField =
-  | 'salaryMin'
-  | 'salaryMax'
-  | 'availabilityDate'
-
+type CandidateField = 'salaryMin' | 'salaryMax' | 'availabilityDate'
 type AccountField = 'firstName' | 'lastName'
-
 type RecruiterField = 'jobTitle'
 
-type CandidateFormErrors = Partial<
-  Record<CandidateField, ValidationError>
->
-
-type AccountFormErrors = Partial<
-  Record<AccountField, ValidationError>
->
-
-type RecruiterFormErrors = Partial<
-  Record<RecruiterField, ValidationError>
->
+type CandidateFormErrors = Partial<Record<CandidateField, ValidationError>>
+type AccountFormErrors = Partial<Record<AccountField, ValidationError>>
+type RecruiterFormErrors = Partial<Record<RecruiterField, ValidationError>>
 
 interface ProfileFormProps {
   value: CandidateProfileInput
@@ -160,30 +137,21 @@ interface ProfileFormProps {
 
 type Translate = ReturnType<typeof useTranslation>['t']
 
-function getValidationMessage(
-  error: ValidationError,
-  t: Translate,
-): string {
+function getValidationMessage(error: ValidationError, t: Translate): string {
   switch (error.code) {
     case 'required':
       return t('profile.validation.required')
-
     case 'minLength':
       return t('profile.validation.minLength')
-
     case 'maxLength':
       return t('profile.validation.maxLength')
-
     case 'negativeNumber':
     case 'invalidNumber':
       return t('profile.validation.invalidSalary')
-
     case 'invalidDate':
       return t('profile.validation.invalidDate')
-
     case 'salaryRange':
       return t('profile.validation.salaryRange')
-
     default:
       return t('profile.validation.invalidValue')
   }
@@ -258,9 +226,7 @@ function ProfileForm({
             min="0"
             value={value.salaryMin ?? ''}
             aria-invalid={Boolean(errors.salaryMin)}
-            aria-describedby={
-              errors.salaryMin ? 'salary-min-error' : undefined
-            }
+            aria-describedby={errors.salaryMin ? 'salary-min-error' : undefined}
             onChange={(event) => {
               onChange({
                 ...value,
@@ -274,10 +240,7 @@ function ProfileForm({
             }}
           />
           {errors.salaryMin && (
-            <span
-              id="salary-min-error"
-              className="profile-field-error"
-            >
+            <span id="salary-min-error" className="profile-field-error">
               {getValidationMessage(errors.salaryMin, t)}
             </span>
           )}
@@ -290,9 +253,7 @@ function ProfileForm({
             min="0"
             value={value.salaryMax ?? ''}
             aria-invalid={Boolean(errors.salaryMax)}
-            aria-describedby={
-              errors.salaryMax ? 'salary-max-error' : undefined
-            }
+            aria-describedby={errors.salaryMax ? 'salary-max-error' : undefined}
             onChange={(event) => {
               onChange({
                 ...value,
@@ -306,10 +267,7 @@ function ProfileForm({
             }}
           />
           {errors.salaryMax && (
-            <span
-              id="salary-max-error"
-              className="profile-field-error"
-            >
+            <span id="salary-max-error" className="profile-field-error">
               {getValidationMessage(errors.salaryMax, t)}
             </span>
           )}
@@ -337,24 +295,18 @@ function ProfileForm({
           value={value.availabilityDate?.slice(0, 10) ?? ''}
           aria-invalid={Boolean(errors.availabilityDate)}
           aria-describedby={
-            errors.availabilityDate
-              ? 'availability-date-error'
-              : undefined
+            errors.availabilityDate ? 'availability-date-error' : undefined
           }
           onChange={(event) => {
             onChange({
               ...value,
-              availabilityDate:
-                event.target.value || undefined,
+              availabilityDate: event.target.value || undefined,
             })
             onClearError('availabilityDate')
           }}
         />
         {errors.availabilityDate && (
-          <span
-            id="availability-date-error"
-            className="profile-field-error"
-          >
+          <span id="availability-date-error" className="profile-field-error">
             {getValidationMessage(errors.availabilityDate, t)}
           </span>
         )}
@@ -375,11 +327,7 @@ function ProfileForm({
       </label>
 
       <div className="profile-actions">
-        <button
-          type="submit"
-          className="btn btn-primary"
-          disabled={submitting}
-        >
+        <button type="submit" className="btn btn-primary" disabled={submitting}>
           {submitting ? savingLabel : submitLabel}
         </button>
 
@@ -407,10 +355,7 @@ interface RecruiterProfileFormProps {
   recruiterErrors: RecruiterFormErrors
   jobTitle: string
   submitting: boolean
-  onAccountChange: (value: {
-    firstName: string
-    lastName: string
-  }) => void
+  onAccountChange: (value: { firstName: string; lastName: string }) => void
   onJobTitleChange: (value: string) => void
   onClearAccountError: (field: AccountField) => void
   onClearRecruiterError: (field: RecruiterField) => void
@@ -443,13 +388,8 @@ function RecruiterProfileForm({
     >
       <div className="profile-form-section">
         <div>
-          <p className="profile-eyebrow">
-            {t('profile.account')}
-          </p>
-
-          <h2>
-            {t('profile.accountInformation')}
-          </h2>
+          <p className="profile-eyebrow">{t('profile.account')}</p>
+          <h2>{t('profile.accountInformation')}</h2>
         </div>
 
         <div className="profile-form-row">
@@ -491,9 +431,7 @@ function RecruiterProfileForm({
               required
               aria-invalid={Boolean(accountErrors.lastName)}
               aria-describedby={
-                accountErrors.lastName
-                  ? 'recruiter-last-name-error'
-                  : undefined
+                accountErrors.lastName ? 'recruiter-last-name-error' : undefined
               }
               onChange={(event) => {
                 onAccountChange({
@@ -517,13 +455,8 @@ function RecruiterProfileForm({
 
       <div className="profile-form-section">
         <div>
-          <p className="profile-eyebrow">
-            {t('common.recruiter')}
-          </p>
-
-          <h2>
-            {t('profile.recruiterInformation')}
-          </h2>
+          <p className="profile-eyebrow">{t('common.recruiter')}</p>
+          <h2>{t('profile.recruiterInformation')}</h2>
         </div>
 
         <label>
@@ -536,9 +469,7 @@ function RecruiterProfileForm({
             required
             aria-invalid={Boolean(recruiterErrors.jobTitle)}
             aria-describedby={
-              recruiterErrors.jobTitle
-                ? 'recruiter-job-title-error'
-                : undefined
+              recruiterErrors.jobTitle ? 'recruiter-job-title-error' : undefined
             }
             onChange={(event) => {
               onJobTitleChange(event.target.value)
@@ -558,14 +489,8 @@ function RecruiterProfileForm({
       </div>
 
       <div className="profile-actions">
-        <button
-          type="submit"
-          className="btn btn-primary"
-          disabled={submitting}
-        >
-          {submitting
-            ? t('common.saving')
-            : t('profile.saveProfile')}
+        <button type="submit" className="btn btn-primary" disabled={submitting}>
+          {submitting ? t('common.saving') : t('profile.saveProfile')}
         </button>
 
         <button
@@ -582,6 +507,7 @@ function RecruiterProfileForm({
 }
 
 function ProfilePage() {
+  const location = useLocation()
   const { user, updateUser } = useAuth()
   const isDemo = user?.isDemo === true
   const { language, t } = useTranslation()
@@ -594,36 +520,59 @@ function ProfilePage() {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
-  const [formValue, setFormValue] =
-    useState<CandidateProfileInput>({})
+  const [formValue, setFormValue] = useState<CandidateProfileInput>({})
   const [retryCount, setRetryCount] = useState(0)
-
-  const [editingProfile, setEditingProfile] =
-    useState(false)
-  const [profileSubmitting, setProfileSubmitting] =
-    useState(false)
-
+  const [editingProfile, setEditingProfile] = useState(false)
+  const [profileSubmitting, setProfileSubmitting] = useState(false)
   const [accountForm, setAccountForm] = useState({
     firstName: user?.firstName ?? '',
     lastName: user?.lastName ?? '',
   })
-
   const [jobTitle, setJobTitle] = useState('')
-  const [recruiterLoading, setRecruiterLoading] =
-    useState(false)
-  const [recruiterError, setRecruiterError] =
-    useState<string | null>(null)
-  const [recruiterRetryCount, setRecruiterRetryCount] =
-    useState(0)
+  const [recruiterLoading, setRecruiterLoading] = useState(false)
+  const [recruiterError, setRecruiterError] = useState<string | null>(null)
+  const [recruiterRetryCount, setRecruiterRetryCount] = useState(0)
+  const [candidateErrors, setCandidateErrors] = useState<CandidateFormErrors>(
+    {},
+  )
+  const [accountErrors, setAccountErrors] = useState<AccountFormErrors>({})
+  const [recruiterErrors, setRecruiterErrors] = useState<RecruiterFormErrors>(
+    {},
+  )
+  const [activeTab, setActiveTab] = useState<ProfileTab>(() => {
+    const params = new URLSearchParams(location.search)
 
-  const [candidateErrors, setCandidateErrors] =
-    useState<CandidateFormErrors>({})
+    return params.get('tab') === 'candidate' ? 'candidate' : 'account'
+  })
 
-  const [accountErrors, setAccountErrors] =
-    useState<AccountFormErrors>({})
+  useEffect(() => {
+    const params = new URLSearchParams(location.search)
 
-  const [recruiterErrors, setRecruiterErrors] =
-    useState<RecruiterFormErrors>({})
+    if (user?.role === 'CANDIDATE') {
+      setActiveTab(params.get('tab') === 'candidate' ? 'candidate' : 'account')
+    }
+  }, [location.search, user?.role])
+
+  useEffect(() => {
+    if (
+      user?.role !== 'CANDIDATE' ||
+      activeTab !== 'candidate' ||
+      location.hash !== '#candidate-cv' ||
+      loading ||
+      !candidateProfile
+    ) {
+      return
+    }
+
+    const frameId = requestAnimationFrame(() => {
+      document.getElementById('candidate-cv')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      })
+    })
+
+    return () => cancelAnimationFrame(frameId)
+  }, [activeTab, location.hash, user?.role, loading, candidateProfile])
 
   useEffect(() => {
     setAccountForm({
@@ -652,28 +601,18 @@ function ProfilePage() {
         }
       } catch (caught) {
         if (!cancelled) {
-          if (
-            caught instanceof ApiError &&
-            caught.status === 404
-          ) {
+          if (caught instanceof ApiError && caught.status === 404) {
             setCandidateProfile(null)
             setFormValue({})
             setError(null)
           } else if (
             caught instanceof ApiError &&
-            (caught.status === 401 ||
-              caught.status === 403)
+            (caught.status === 401 || caught.status === 403)
           ) {
             setError(t('profile.unauthorizedAccess'))
-          } else if (
-            caught instanceof ApiError &&
-            caught.status === 500
-          ) {
+          } else if (caught instanceof ApiError && caught.status === 500) {
             setError(t('profile.serverLoadError'))
-          } else if (
-            caught instanceof ApiError &&
-            caught.status === 0
-          ) {
+          } else if (caught instanceof ApiError && caught.status === 0) {
             setError(t('profile.connectionError'))
           } else {
             setError(t('profile.loadError'))
@@ -712,9 +651,7 @@ function ProfilePage() {
         }
       } catch {
         if (!cancelled) {
-          setRecruiterError(
-            t('profile.recruiterLoadError'),
-          )
+          setRecruiterError(t('profile.recruiterLoadError'))
         }
       } finally {
         if (!cancelled) {
@@ -758,23 +695,18 @@ function ProfilePage() {
     const nextErrors: CandidateFormErrors = {}
 
     const minError = validate(
-      formValue.salaryMin === undefined
-        ? ''
-        : String(formValue.salaryMin),
+      formValue.salaryMin === undefined ? '' : String(formValue.salaryMin),
       [optional(nonNegativeNumber)],
     )
 
     const maxError = validate(
-      formValue.salaryMax === undefined
-        ? ''
-        : String(formValue.salaryMax),
+      formValue.salaryMax === undefined ? '' : String(formValue.salaryMax),
       [optional(nonNegativeNumber)],
     )
 
-    const dateError = validate(
-      formValue.availabilityDate?.slice(0, 10) ?? '',
-      [optional(validDate)],
-    )
+    const dateError = validate(formValue.availabilityDate?.slice(0, 10) ?? '', [
+      optional(validDate),
+    ])
 
     if (minError) {
       nextErrors.salaryMin = minError
@@ -831,10 +763,7 @@ function ProfilePage() {
   function validateRecruiterForm(): boolean {
     const nextErrors: RecruiterFormErrors = {}
 
-    const jobTitleError = validate(
-      jobTitle,
-      [required, maxLength(150)],
-    )
+    const jobTitleError = validate(jobTitle, [required, maxLength(150)])
 
     if (jobTitleError) {
       nextErrors.jobTitle = jobTitleError
@@ -874,34 +803,18 @@ function ProfilePage() {
     } catch (caught) {
       if (
         caught instanceof ApiError &&
-        (caught.status === 401 ||
-          caught.status === 403)
+        (caught.status === 401 || caught.status === 403)
       ) {
         setError(t('profile.unauthorizedModify'))
-      } else if (
-        caught instanceof ApiError &&
-        caught.status === 400
-      ) {
+      } else if (caught instanceof ApiError && caught.status === 400) {
         setError(t('profile.invalidInformation'))
-      } else if (
-        caught instanceof ApiError &&
-        caught.status === 409
-      ) {
+      } else if (caught instanceof ApiError && caught.status === 409) {
         setError(t('profile.profileAlreadyExists'))
-      } else if (
-        caught instanceof ApiError &&
-        caught.status === 422
-      ) {
+      } else if (caught instanceof ApiError && caught.status === 422) {
         setError(t('profile.processingError'))
-      } else if (
-        caught instanceof ApiError &&
-        caught.status === 500
-      ) {
+      } else if (caught instanceof ApiError && caught.status === 500) {
         setError(t('profile.serverError'))
-      } else if (
-        caught instanceof ApiError &&
-        caught.status === 0
-      ) {
+      } else if (caught instanceof ApiError && caught.status === 0) {
         setError(t('profile.connectionError'))
       } else {
         setError(
@@ -939,14 +852,10 @@ function ProfilePage() {
     } catch (caught) {
       if (
         caught instanceof ApiError &&
-        (caught.status === 401 ||
-          caught.status === 403)
+        (caught.status === 401 || caught.status === 403)
       ) {
         setError(t('profile.unauthorizedModify'))
-      } else if (
-        caught instanceof ApiError &&
-        caught.status === 400
-      ) {
+      } else if (caught instanceof ApiError && caught.status === 400) {
         setError(t('profile.invalidAccountInformation'))
       } else {
         setError(t('profile.accountUpdateError'))
@@ -966,14 +875,10 @@ function ProfilePage() {
       } catch (caught) {
         if (
           caught instanceof ApiError &&
-          (caught.status === 401 ||
-            caught.status === 403)
+          (caught.status === 401 || caught.status === 403)
         ) {
           setError(t('profile.unauthorizedModify'))
-        } else if (
-          caught instanceof ApiError &&
-          caught.status === 400
-        ) {
+        } else if (caught instanceof ApiError && caught.status === 400) {
           setError(t('profile.invalidAccountInformation'))
         } else {
           setError(t('profile.recruiterUpdateError'))
@@ -1039,10 +944,6 @@ function ProfilePage() {
 
   return (
     <section className="profile-page">
-      <Link to="/dashboard" className="back-link">
-        {t('common.backToDashboard')}
-      </Link>
-
       <div className="profile-header">
         <div>
           <p className="profile-eyebrow">MatchIT</p>
@@ -1050,54 +951,58 @@ function ProfilePage() {
         </div>
       </div>
 
-      {success && (
-        <p role="status">{success}</p>
+      {success && <p role="status">{success}</p>}
+
+      {user?.role === 'CANDIDATE' && (
+        <Tabs
+          tabs={[
+            {
+              id: 'account',
+              label: t('profile.accountInformation'),
+            },
+            {
+              id: 'candidate',
+              label: t('profile.candidateProfile'),
+            },
+          ]}
+          activeTab={activeTab}
+          onChange={(tabId) => setActiveTab(tabId as ProfileTab)}
+          ariaLabel={t('profile.title')}
+        />
       )}
 
       {user?.role === 'RECRUITER' ? (
-        <section
-          className="profile-section"
-          aria-labelledby="account-heading"
-        >
-          {!editingProfile && (
-            <div className="profile-section-header">
-              <div>
-                <p className="profile-eyebrow">
-                  {t('profile.account')}
-                </p>
-
-                <h2 id="account-heading">
-                  {t('profile.accountInformation')}
-                </h2>
-              </div>
-
-              {!recruiterLoading &&
-                !recruiterError &&
-                (isDemo ? (
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    disabled
-                    title={t('demo.profileEditDisabled')}
-                  >
-                    {t('profile.editProfile')}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    onClick={startProfileEditing}
-                  >
-                    {t('profile.editProfile')}
-                  </button>
-                ))}
+        <section className="profile-section" aria-labelledby="account-heading">
+          <div className="profile-section-header">
+            <div>
+              <p className="profile-eyebrow">{t('profile.account')}</p>
+              <h2 id="account-heading">{t('profile.accountInformation')}</h2>
             </div>
-          )}
+
+            {!recruiterLoading &&
+              !recruiterError &&
+              (isDemo ? (
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  disabled
+                  title={t('demo.profileEditDisabled')}
+                >
+                  {t('profile.editProfile')}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={startProfileEditing}
+                >
+                  {t('profile.editProfile')}
+                </button>
+              ))}
+          </div>
 
           {recruiterLoading && (
-            <LoadingState
-              message={t('profile.recruiterLoading')}
-            />
+            <LoadingState message={t('profile.recruiterLoading')} />
           )}
 
           {recruiterError && !recruiterLoading && (
@@ -1106,9 +1011,7 @@ function ProfilePage() {
               message={recruiterError}
               onRetry={() => {
                 setRecruiterError(null)
-                setRecruiterRetryCount(
-                  (current) => current + 1,
-                )
+                setRecruiterRetryCount((current) => current + 1)
               }}
             />
           )}
@@ -1132,96 +1035,80 @@ function ProfilePage() {
               />
             )}
 
-          {!editingProfile &&
-            !recruiterLoading &&
-            !recruiterError && (
-              <>
+          {!editingProfile && !recruiterLoading && !recruiterError && (
+            <>
+              <dl className="profile-details">
+                <div>
+                  <dt>{t('profile.firstName')}</dt>
+                  <dd>{user?.firstName}</dd>
+                </div>
+
+                <div>
+                  <dt>{t('profile.lastName')}</dt>
+                  <dd>{user?.lastName}</dd>
+                </div>
+
+                <div>
+                  <dt>{t('common.email')}</dt>
+                  <dd>{user?.email}</dd>
+                </div>
+
+                <div>
+                  <dt>{t('common.role')}</dt>
+                  <dd>{user?.role}</dd>
+                </div>
+
+                <div>
+                  <dt>{t('common.status')}</dt>
+                  <dd>{user?.status}</dd>
+                </div>
+              </dl>
+
+              <div className="profile-subsection">
+                <div>
+                  <p className="profile-eyebrow">{t('common.recruiter')}</p>
+                  <h2>{t('profile.recruiterInformation')}</h2>
+                </div>
+
                 <dl className="profile-details">
                   <div>
-                    <dt>{t('profile.firstName')}</dt>
-                    <dd>{user?.firstName}</dd>
-                  </div>
-
-                  <div>
-                    <dt>{t('profile.lastName')}</dt>
-                    <dd>{user?.lastName}</dd>
-                  </div>
-
-                  <div>
-                    <dt>{t('common.email')}</dt>
-                    <dd>{user?.email}</dd>
-                  </div>
-
-                  <div>
-                    <dt>{t('common.role')}</dt>
-                    <dd>{user?.role}</dd>
-                  </div>
-
-                  <div>
-                    <dt>{t('common.status')}</dt>
-                    <dd>{user?.status}</dd>
+                    <dt>{t('profile.jobTitle')}</dt>
+                    <dd>
+                      {formatNullable(
+                        jobTitle || null,
+                        t('common.notSpecified'),
+                      )}
+                    </dd>
                   </div>
                 </dl>
+              </div>
 
-                <div className="profile-subsection">
-                  <div>
-                    <p className="profile-eyebrow">
-                      {t('common.recruiter')}
-                    </p>
-
-                    <h2>
-                      {t('profile.recruiterInformation')}
-                    </h2>
-                  </div>
-
-                  <dl className="profile-details">
-                    <div>
-                      <dt>{t('profile.jobTitle')}</dt>
-                      <dd>
-                        {formatNullable(
-                          jobTitle || null,
-                          t('common.notSpecified'),
-                        )}
-                      </dd>
-                    </div>
-                  </dl>
+              <div className="profile-subsection">
+                <div>
+                  <p className="profile-eyebrow">
+                    {t('dashboard.recruiter.company')}
+                  </p>
+                  <h2>{t('dashboard.recruiter.manageCompany')}</h2>
                 </div>
 
-                <div className="profile-subsection">
-                  <div>
-                    <p className="profile-eyebrow">
-                      {t('dashboard.recruiter.company')}
-                    </p>
-
-                    <h2>
-                      {t('dashboard.recruiter.manageCompany')}
-                    </h2>
-                  </div>
-
-                  <Link
-                    to="/recruiter/company"
-                    className="btn btn-secondary"
-                  >
-                    {t('dashboard.recruiter.manageCompany')}
-                  </Link>
-                </div>
-              </>
-            )}
+                <Link to="/recruiter/company" className="btn btn-secondary">
+                  {t('dashboard.recruiter.manageCompany')}
+                </Link>
+              </div>
+            </>
+          )}
         </section>
-      ) : (
+      ) : activeTab === 'account' ? (
         <section
+          id="panel-account"
           className="profile-section"
-          aria-labelledby="account-heading"
+          role="tabpanel"
+          aria-labelledby="tab-account"
         >
           <div className="profile-section-header">
             <div>
-              <p className="profile-eyebrow">
-                {t('profile.account')}
-              </p>
-
-              <h2 id="account-heading">
-                {t('profile.accountInformation')}
-              </h2>
+              <p className="profile-eyebrow">{t('profile.account')}</p>
+              <h2 id="account-heading">{t('profile.accountInformation')}</h2>
             </div>
 
             {!editingProfile &&
@@ -1369,85 +1256,79 @@ function ProfilePage() {
             />
           )}
         </section>
-      )}
+      ) : (
+        user?.role === 'CANDIDATE' &&
+        activeTab === 'candidate' && (
+          <section
+            id="panel-candidate"
+            className="profile-section"
+            role="tabpanel"
+            aria-labelledby="tab-candidate"
+          >
+            <div className="profile-section-header">
+              <div>
+                <p className="profile-eyebrow">{t('common.candidate')}</p>
 
-      {user?.role === 'CANDIDATE' && (
-        <section
-          className="profile-section"
-          aria-labelledby="candidate-heading"
-        >
-          <div className="profile-section-header">
-            <div>
-              <p className="profile-eyebrow">
-                {t('common.candidate')}
-              </p>
+                <h2 id="candidate-heading">
+                  {candidateProfile
+                    ? t('profile.candidateProfile')
+                    : t('profile.createCandidateProfile')}
+                </h2>
+              </div>
 
-              <h2 id="candidate-heading">
-                {candidateProfile
-                  ? t('profile.candidateProfile')
-                  : t('profile.createCandidateProfile')}
-              </h2>
-            </div>
-
-            {!loading &&
-              !editing &&
-              (isDemo ? (
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  disabled
-                  title={t('demo.profileEditDisabled')}
-                >
-                  {t('profile.editProfile')}
-                </button>
-              ) : (
-                candidateProfile && (
+              {!loading &&
+                !editing &&
+                (isDemo ? (
                   <button
                     type="button"
                     className="btn btn-secondary"
-                    onClick={startEditing}
+                    disabled
+                    title={t('demo.profileEditDisabled')}
                   >
                     {t('profile.editProfile')}
                   </button>
-                )
-              ))}
-          </div>
+                ) : (
+                  candidateProfile && (
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={startEditing}
+                    >
+                      {t('profile.editProfile')}
+                    </button>
+                  )
+                ))}
+            </div>
 
-          {loading && (
-            <LoadingState message={t('profile.loading')} />
-          )}
+            {loading && <LoadingState message={t('profile.loading')} />}
 
-          {error && !loading && (
-            <ErrorState
-              title={t('profile.profileUnavailable')}
-              message={error}
-              onRetry={() => {
-                setError(null)
-                setRetryCount(
-                  (current) => current + 1,
-                )
-              }}
-            />
-          )}
+            {error && !loading && (
+              <ErrorState
+                title={t('profile.profileUnavailable')}
+                message={error}
+                onRetry={() => {
+                  setError(null)
+                  setRetryCount((current) => current + 1)
+                }}
+              />
+            )}
 
-          {!loading && !isDemo && editing && (
-            <ProfileForm
-              value={formValue}
-              errors={candidateErrors}
-              submitting={submitting}
-              submitLabel={t('profile.saveProfile')}
-              savingLabel={t('common.saving')}
-              cancelLabel={t('common.cancel')}
-              onChange={setFormValue}
-              onClearError={clearCandidateError}
-              onSubmit={() => void handleSubmit()}
-              onCancel={cancelEditing}
-            />
-          )}
+            {!loading && !isDemo && editing && (
+              <ProfileForm
+                value={formValue}
+                errors={candidateErrors}
+                submitting={submitting}
+                submitLabel={t('profile.saveProfile')}
+                savingLabel={t('common.saving')}
+                cancelLabel={t('common.cancel')}
+                onChange={setFormValue}
+                onClearError={clearCandidateError}
+                onSubmit={() => void handleSubmit()}
+                onCancel={cancelEditing}
+              />
+            )}
 
-          {!loading &&
-            !editing &&
-            candidateProfile && (
+            {!loading && !editing && candidateProfile && (
               <>
                 <dl className="profile-details">
                   <div>
@@ -1518,14 +1399,17 @@ function ProfilePage() {
                 </dl>
 
                 <CandidateSkills />
+                <div id="candidate-cv">
+                  <CandidateCvUpload
+                    candidateProfile={candidateProfile}
+                    isDemo={isDemo}
+                    onUploaded={setCandidateProfile}
+                  />
+                </div>
               </>
             )}
 
-          {!isDemo &&
-            !loading &&
-            !editing &&
-            !candidateProfile &&
-            !error && (
+            {!isDemo && !loading && !editing && !candidateProfile && !error && (
               <ProfileForm
                 value={formValue}
                 errors={candidateErrors}
@@ -1538,7 +1422,8 @@ function ProfilePage() {
                 onSubmit={() => void handleSubmit()}
               />
             )}
-        </section>
+          </section>
+        )
       )}
     </section>
   )
