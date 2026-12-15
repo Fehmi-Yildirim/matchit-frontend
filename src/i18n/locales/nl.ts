@@ -996,6 +996,75 @@ export const nl: DeepString<typeof en> = {
     },
   },
 
+  professionalProfile: {
+    eyebrow: 'Professioneel profiel',
+    title: 'Professionele ervaring',
+    loading: 'Professioneel profiel laden...',
+    demoNotice:
+      'Demo-accounts kunnen deze informatie bekijken, maar niet wijzigen.',
+    add: 'Toevoegen',
+    save: 'Opslaan',
+    saving: 'Opslaan...',
+    update: 'Bijwerken',
+    cancel: 'Annuleren',
+    edit: 'Bewerken',
+    delete: 'Verwijderen',
+    empty: 'Er is nog geen informatie toegevoegd.',
+    present: 'Heden',
+    confirmDelete: 'Weet je zeker dat je dit onderdeel wilt verwijderen?',
+
+    sections: {
+      workExperiences: 'Werkervaring',
+      educations: 'Opleidingen',
+      certifications: 'Certificaten',
+      languages: 'Talen',
+    },
+
+    fields: {
+      jobTitle: 'Functietitel',
+      companyName: 'Bedrijf',
+      employmentType: 'Dienstverband',
+      startDate: 'Begindatum',
+      endDate: 'Einddatum',
+      currentlyWorking: 'Ik werk hier momenteel',
+      institutionName: 'Onderwijsinstelling',
+      degree: 'Diploma',
+      fieldOfStudy: 'Studierichting',
+      description: 'Beschrijving',
+      certificationName: 'Naam certificaat',
+      issuingOrganization: 'Uitgevende organisatie',
+      issueDate: 'Uitgiftedatum',
+      expirationDate: 'Vervaldatum',
+      credentialId: 'Certificaat-ID',
+      credentialUrl: 'Certificaat-URL',
+      viewCredential: 'Certificaat bekijken',
+      language: 'Taal',
+      proficiency: 'Beheersingsniveau',
+    },
+
+    employmentTypes: {
+      FULL_TIME: 'Fulltime',
+      PART_TIME: 'Parttime',
+      CONTRACT: 'Contract',
+      FREELANCE: 'Freelance',
+      INTERNSHIP: 'Stage',
+    },
+
+    proficiencyLevels: {
+      BASIC: 'Basis',
+      CONVERSATIONAL: 'Gespreksvaardig',
+      PROFESSIONAL: 'Professioneel',
+      FLUENT: 'Vloeiend',
+      NATIVE: 'Moedertaal',
+    },
+
+    errors: {
+      load: 'Je professionele profiel kan niet worden geladen.',
+      save: 'Deze informatie kan niet worden opgeslagen.',
+      delete: 'Deze informatie kan niet worden verwijderd.',
+    },
+  },
+
   recruiterJobs: {
     noJobDescription: 'Geen vacatureomschrijving beschikbaar',
     applicationDetails: 'Sollicitatiedetails',

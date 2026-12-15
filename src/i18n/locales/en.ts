@@ -962,6 +962,75 @@ export const en = {
     },
   },
 
+  professionalProfile: {
+    eyebrow: 'Professional profile',
+    title: 'Professional experience',
+    loading: 'Loading professional profile...',
+    demoNotice:
+      'Demo accounts can view this information but cannot make changes.',
+    add: 'Add',
+    save: 'Save',
+    saving: 'Saving...',
+    update: 'Update',
+    cancel: 'Cancel',
+    edit: 'Edit',
+    delete: 'Delete',
+    empty: 'No information added yet.',
+    present: 'Present',
+    confirmDelete: 'Are you sure you want to delete this item?',
+
+    sections: {
+      workExperiences: 'Work experience',
+      educations: 'Education',
+      certifications: 'Certifications',
+      languages: 'Languages',
+    },
+
+    fields: {
+      jobTitle: 'Job title',
+      companyName: 'Company',
+      employmentType: 'Employment type',
+      startDate: 'Start date',
+      endDate: 'End date',
+      currentlyWorking: 'I currently work here',
+      institutionName: 'Institution',
+      degree: 'Degree',
+      fieldOfStudy: 'Field of study',
+      description: 'Description',
+      certificationName: 'Certification name',
+      issuingOrganization: 'Issuing organization',
+      issueDate: 'Issue date',
+      expirationDate: 'Expiration date',
+      credentialId: 'Credential ID',
+      credentialUrl: 'Credential URL',
+      viewCredential: 'View credential',
+      language: 'Language',
+      proficiency: 'Proficiency',
+    },
+
+    employmentTypes: {
+      FULL_TIME: 'Full-time',
+      PART_TIME: 'Part-time',
+      CONTRACT: 'Contract',
+      FREELANCE: 'Freelance',
+      INTERNSHIP: 'Internship',
+    },
+
+    proficiencyLevels: {
+      BASIC: 'Basic',
+      CONVERSATIONAL: 'Conversational',
+      PROFESSIONAL: 'Professional',
+      FLUENT: 'Fluent',
+      NATIVE: 'Native',
+    },
+
+    errors: {
+      load: 'Unable to load your professional profile.',
+      save: 'Unable to save this information.',
+      delete: 'Unable to delete this information.',
+    },
+  },
+
   recruiterJobs: {
     title: 'Jobs',
     description: "Manage your company's job vacancies.",

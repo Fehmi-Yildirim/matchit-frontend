@@ -6,6 +6,15 @@ import type {
   CandidateSkillInput,
   CandidateSkillUpdateInput,
   Skill,
+  CandidateProfessionalProfile,
+  WorkExperience,
+  WorkExperienceInput,
+  Education,
+  EducationInput,
+  Certification,
+  CertificationInput,
+  CandidateLanguage,
+  CandidateLanguageInput,
 } from '../../types/candidate'
 
 export function getCandidateProfile(): Promise<CandidateProfile> {
@@ -62,6 +71,107 @@ export function deleteCandidateSkill(id: string): Promise<void> {
 
 export function getSkills(search?: string): Promise<Skill[]> {
   const query = search ? `?search=${encodeURIComponent(search)}` : ''
-
   return apiClient.get<Skill[]>(`/skills${query}`)
+}
+
+// Professional profile
+
+export function getCandidateProfessionalProfile(): Promise<CandidateProfessionalProfile> {
+  return apiClient.get<CandidateProfessionalProfile>(
+    '/candidates/me/professional-profile',
+  )
+}
+
+// Work experience
+
+export function createWorkExperience(
+  input: WorkExperienceInput,
+): Promise<WorkExperience> {
+  return apiClient.post<WorkExperience>(
+    '/candidates/me/work-experiences',
+    input,
+  )
+}
+
+export function updateWorkExperience(
+  id: string,
+  input: Partial<WorkExperienceInput>,
+): Promise<WorkExperience> {
+  return apiClient.patch<WorkExperience>(
+    `/candidates/me/work-experiences/${id}`,
+    input,
+  )
+}
+
+export function deleteWorkExperience(id: string): Promise<{ message: string }> {
+  return apiClient.delete<{ message: string }>(
+    `/candidates/me/work-experiences/${id}`,
+  )
+}
+
+// Education
+
+export function createEducation(input: EducationInput): Promise<Education> {
+  return apiClient.post<Education>('/candidates/me/educations', input)
+}
+
+export function updateEducation(
+  id: string,
+  input: Partial<EducationInput>,
+): Promise<Education> {
+  return apiClient.patch<Education>(`/candidates/me/educations/${id}`, input)
+}
+
+export function deleteEducation(id: string): Promise<{ message: string }> {
+  return apiClient.delete<{ message: string }>(
+    `/candidates/me/educations/${id}`,
+  )
+}
+
+// Certifications
+
+export function createCertification(
+  input: CertificationInput,
+): Promise<Certification> {
+  return apiClient.post<Certification>('/candidates/me/certifications', input)
+}
+
+export function updateCertification(
+  id: string,
+  input: Partial<CertificationInput>,
+): Promise<Certification> {
+  return apiClient.patch<Certification>(
+    `/candidates/me/certifications/${id}`,
+    input,
+  )
+}
+
+export function deleteCertification(id: string): Promise<{ message: string }> {
+  return apiClient.delete<{ message: string }>(
+    `/candidates/me/certifications/${id}`,
+  )
+}
+
+// Languages
+
+export function createCandidateLanguage(
+  input: CandidateLanguageInput,
+): Promise<CandidateLanguage> {
+  return apiClient.post<CandidateLanguage>('/candidates/me/languages', input)
+}
+
+export function updateCandidateLanguage(
+  id: string,
+  input: Partial<CandidateLanguageInput>,
+): Promise<CandidateLanguage> {
+  return apiClient.patch<CandidateLanguage>(
+    `/candidates/me/languages/${id}`,
+    input,
+  )
+}
+
+export function deleteCandidateLanguage(
+  id: string,
+): Promise<{ message: string }> {
+  return apiClient.delete<{ message: string }>(`/candidates/me/languages/${id}`)
 }

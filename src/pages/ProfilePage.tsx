@@ -15,6 +15,7 @@ import {
   getRecruiterProfile,
   updateRecruiterProfile,
 } from '../features/recruiter/recruiter.api'
+import CandidateProfessionalProfile from '../features/candidate/CandidateProfessionalProfile'
 import { useTranslation } from '../i18n/useTranslation'
 import { ApiError } from '../services/api/apiError'
 import type {
@@ -1399,6 +1400,7 @@ function ProfilePage() {
                 </dl>
 
                 <CandidateSkills />
+                <CandidateProfessionalProfile />
                 <div id="candidate-cv">
                   <CandidateCvUpload
                     candidateProfile={candidateProfile}

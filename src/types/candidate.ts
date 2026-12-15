@@ -66,3 +66,94 @@ export interface Skill {
   createdAt: string
   updatedAt: string
 }
+
+export type EmploymentType =
+  'FULL_TIME' | 'PART_TIME' | 'CONTRACT' | 'FREELANCE' | 'INTERNSHIP'
+
+export type LanguageProficiency =
+  'BASIC' | 'CONVERSATIONAL' | 'PROFESSIONAL' | 'FLUENT' | 'NATIVE'
+
+export interface WorkExperience {
+  id: string
+  jobTitle: string
+  companyName: string
+  employmentType: EmploymentType | null
+  startDate: string
+  endDate: string | null
+  isCurrent: boolean
+  description: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface WorkExperienceInput {
+  jobTitle: string
+  companyName: string
+  employmentType?: EmploymentType
+  startDate: string
+  endDate?: string
+  isCurrent?: boolean
+  description?: string
+}
+
+export interface Education {
+  id: string
+  institutionName: string
+  degree: string | null
+  fieldOfStudy: string | null
+  startDate: string | null
+  endDate: string | null
+  description: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface EducationInput {
+  institutionName: string
+  degree?: string
+  fieldOfStudy?: string
+  startDate?: string
+  endDate?: string
+  description?: string
+}
+
+export interface Certification {
+  id: string
+  name: string
+  issuingOrganization: string
+  issueDate: string | null
+  expirationDate: string | null
+  credentialId: string | null
+  credentialUrl: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface CertificationInput {
+  name: string
+  issuingOrganization: string
+  issueDate?: string
+  expirationDate?: string
+  credentialId?: string
+  credentialUrl?: string
+}
+
+export interface CandidateLanguage {
+  id: string
+  language: string
+  proficiency: LanguageProficiency
+  createdAt: string
+  updatedAt: string
+}
+
+export interface CandidateLanguageInput {
+  language: string
+  proficiency: LanguageProficiency
+}
+
+export interface CandidateProfessionalProfile {
+  workExperiences: WorkExperience[]
+  educations: Education[]
+  certifications: Certification[]
+  languages: CandidateLanguage[]
+}
