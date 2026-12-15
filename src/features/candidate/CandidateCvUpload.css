@@ -1,0 +1,144 @@
+.candidate-cv {
+  gap: 24px;
+}
+
+/* Section header */
+
+.candidate-cv__header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Current CV */
+
+.candidate-cv__current {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-md);
+}
+
+.candidate-cv__current-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.candidate-cv__file-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.candidate-cv__label {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.candidate-cv__current strong,
+.candidate-cv__filename {
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.candidate-cv__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* CV preview */
+
+.candidate-cv__preview {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.candidate-cv__preview-frame {
+  display: block;
+  width: 100%;
+  height: 650px;
+  border: 0;
+}
+
+/* Upload section */
+
+.candidate-cv__upload {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-border);
+}
+
+.candidate-cv__upload h3 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 1.1rem;
+}
+
+.candidate-cv__filename {
+  margin: 0;
+}
+
+.candidate-cv__upload .btn-primary {
+  width: 100%;
+}
+
+/* Consent */
+
+.candidate-cv__consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--color-text);
+  font-size: 0.9rem;
+}
+
+.candidate-cv__consent input {
+  width: auto;
+  min-height: auto;
+  margin-top: 3px;
+}
+
+/* Feedback */
+
+.candidate-cv__error {
+  margin: 0;
+  color: #dc2626;
+}
+
+.candidate-cv__success {
+  margin: 0;
+  color: var(--color-primary);
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+  .candidate-cv__current-info {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .candidate-cv__actions {
+    width: 100%;
+  }
+
+  .candidate-cv__actions button {
+    flex: 1;
+  }
+
+  .candidate-cv__preview-frame {
+    height: 500px;
+  }
+}
