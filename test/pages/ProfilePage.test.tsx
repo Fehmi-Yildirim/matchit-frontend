@@ -225,7 +225,7 @@ describe('ProfilePage', () => {
   })
 
   it('handles a missing candidate profile as an empty state', async () => {
-    mockedGetCandidateProfile.mockRejectedValue(
+    mockedGetCandidateProfile.mockRejectedValueOnce(
       new ApiError(404, 'Profile not found'),
     )
 
@@ -250,7 +250,7 @@ describe('ProfilePage', () => {
   it('creates a candidate profile', async () => {
     const user = userEvent.setup()
 
-    mockedGetCandidateProfile.mockRejectedValue(
+    mockedGetCandidateProfile.mockRejectedValueOnce(
       new ApiError(404, 'Profile not found'),
     )
 
@@ -260,6 +260,7 @@ describe('ProfilePage', () => {
     }
 
     mockedCreateCandidateProfile.mockResolvedValue(createdProfile)
+    mockedGetCandidateProfile.mockResolvedValueOnce(createdProfile)
 
     renderProfilePage()
 
