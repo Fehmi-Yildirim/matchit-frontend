@@ -950,6 +950,17 @@ export const en = {
     cvDeleteSuccess: 'Your CV has been successfully deleted.',
     cvDeleteError: 'Something went wrong while deleting your CV.',
     cvDeleteTitle: 'Delete your CV?',
+    photoInvalidType: 'Please select a JPEG, PNG, or WebP image.',
+    photoTooLarge: 'The photo must not exceed 5 MB.',
+    photoUploaded: 'Profile photo uploaded successfully.',
+    photoUploadError: 'Failed to upload profile photo.',
+    photoDeleted: 'Profile photo deleted successfully.',
+    photoDeleteError: 'Failed to delete profile photo.',
+    profilePhoto: 'Profile photo',
+    noPhoto: 'No profile photo uploaded.',
+    uploadPhoto: 'Upload photo',
+    deletePhoto: 'Delete photo',
+    photoRequirements: 'JPEG, PNG, or WebP. Maximum file size: 5 MB.',
 
     validation: {
       required: 'This field is required.',

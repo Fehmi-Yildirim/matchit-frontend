@@ -9,6 +9,7 @@ export interface CandidateProfile {
   currency: string | null
   availabilityDate: string | null
   remotePreference: string | null
+  photoUrl: string | null
   cvOriginalName: string | null
   cvMimeType: string | null
   cvSize: number | null

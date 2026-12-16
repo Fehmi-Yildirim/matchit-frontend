@@ -1,0 +1,84 @@
+.candidate-photo {
+  margin-bottom: 2rem;
+}
+
+.candidate-photo-header {
+  margin-bottom: 1rem;
+}
+
+.candidate-photo-header h3 {
+  margin: 0;
+}
+
+.candidate-photo-content {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.candidate-photo-preview {
+  width: 120px;
+  height: 120px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--color-surface-secondary, #f1f3f5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.candidate-photo-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.candidate-photo-placeholder {
+  padding: 0.5rem;
+  text-align: center;
+  font-size: 0.8rem;
+}
+
+.candidate-photo-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.candidate-photo-upload {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.candidate-photo-upload input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.candidate-photo-hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-text-secondary, #666);
+}
+
+.candidate-photo-message {
+  margin-top: 0.75rem;
+}
+
+.candidate-photo-error {
+  color: var(--color-danger, #c62828);
+}
+
+@media (max-width: 480px) {
+  .candidate-photo-content {
+    align-items: flex-start;
+  }
+}

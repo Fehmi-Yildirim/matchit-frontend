@@ -33,6 +33,25 @@ export function updateCandidateProfile(
   return apiClient.patch<CandidateProfile>('/candidates/me', input)
 }
 
+// Profile photo
+
+export function uploadCandidatePhoto(file: File): Promise<CandidateProfile> {
+  const formData = new FormData()
+  formData.append('photo', file)
+
+  return apiClient.post<CandidateProfile>('/candidates/me/photo', formData)
+}
+
+export function getCandidatePhoto(): Promise<Blob> {
+  return apiClient.getBlob('/candidates/me/photo')
+}
+
+export function deleteCandidatePhoto(): Promise<{ message: string }> {
+  return apiClient.delete<{ message: string }>('/candidates/me/photo')
+}
+
+// CV
+
 export function uploadCandidateCv(
   file: File,
   retentionConsent: boolean,
@@ -47,6 +66,8 @@ export function uploadCandidateCv(
 export function deleteCandidateCv(): Promise<{ message: string }> {
   return apiClient.delete<{ message: string }>('/candidates/me/cv')
 }
+
+// Skills
 
 export function getCandidateSkills(): Promise<CandidateSkill[]> {
   return apiClient.get<CandidateSkill[]>('/candidates/me/skills')

@@ -16,6 +16,7 @@ import {
   updateRecruiterProfile,
 } from '../features/recruiter/recruiter.api'
 import CandidateProfessionalProfile from '../features/candidate/CandidateProfessionalProfile'
+import CandidatePhotoUpload from '../features/candidate/CandidatePhotoUpload'
 import { useTranslation } from '../i18n/useTranslation'
 import { ApiError } from '../services/api/apiError'
 import type {
@@ -1331,6 +1332,11 @@ function ProfilePage() {
 
             {!loading && !editing && candidateProfile && (
               <>
+                <CandidatePhotoUpload
+                  candidateProfile={candidateProfile}
+                  isDemo={isDemo}
+                  onUpdated={setCandidateProfile}
+                />
                 <dl className="profile-details">
                   <div>
                     <dt>{t('profile.headline')}</dt>

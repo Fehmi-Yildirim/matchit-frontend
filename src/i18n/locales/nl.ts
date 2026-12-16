@@ -982,6 +982,17 @@ export const nl: DeepString<typeof en> = {
     cvDeleteSuccess: 'Je cv is succesvol verwijderd.',
     cvDeleteError: 'Er is iets misgegaan bij het verwijderen van je cv.',
     cvDeleteTitle: 'Cv verwijderen?',
+    photoInvalidType: 'Selecteer een JPEG-, PNG- of WebP-afbeelding.',
+    photoTooLarge: 'De foto mag maximaal 5 MB groot zijn.',
+    photoUploaded: 'Profielfoto succesvol geüpload.',
+    photoUploadError: 'Het uploaden van de profielfoto is mislukt.',
+    photoDeleted: 'Profielfoto succesvol verwijderd.',
+    photoDeleteError: 'Het verwijderen van de profielfoto is mislukt.',
+    profilePhoto: 'Profielfoto',
+    noPhoto: 'Er is nog geen profielfoto geüpload.',
+    uploadPhoto: 'Foto uploaden',
+    deletePhoto: 'Foto verwijderen',
+    photoRequirements: 'JPEG, PNG of WebP. Maximale bestandsgrootte: 5 MB.',
 
     validation: {
       required: 'Dit veld is verplicht.',
