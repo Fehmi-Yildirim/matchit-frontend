@@ -1,5 +1,9 @@
-import { useRef, useState } from 'react'
-import { deleteCandidatePhoto, uploadCandidatePhoto } from './candidate.api'
+import { useEffect, useRef, useState } from 'react'
+import {
+  deleteCandidatePhoto,
+  getCandidatePhoto,
+  uploadCandidatePhoto,
+} from './candidate.api'
 import type { CandidateProfile } from '../../types/candidate'
 import { useTranslation } from '../../i18n/useTranslation'
 import { ApiError } from '../../services/api/apiError'
@@ -21,8 +25,45 @@ function CandidatePhotoUpload({
 
   const [uploading, setUploading] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [photoSrc, setPhotoSrc] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    let objectUrl: string | null = null
+
+    setPhotoSrc(null)
+
+    if (!candidateProfile.photoUrl) {
+      return
+    }
+
+    async function loadPhoto() {
+      try {
+        const blob = await getCandidatePhoto()
+
+        if (cancelled) return
+
+        objectUrl = URL.createObjectURL(blob)
+        setPhotoSrc(objectUrl)
+      } catch {
+        if (!cancelled) {
+          setPhotoSrc(null)
+        }
+      }
+    }
+
+    void loadPhoto()
+
+    return () => {
+      cancelled = true
+
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl)
+      }
+    }
+  }, [candidateProfile.photoUrl])
 
   async function handleUpload(file?: File) {
     if (!file || isDemo) return
@@ -45,8 +86,13 @@ function CandidatePhotoUpload({
     setUploading(true)
 
     try {
-      const updatedProfile = await uploadCandidatePhoto(file)
-      onUpdated(updatedProfile)
+      const result = await uploadCandidatePhoto(file)
+
+      onUpdated({
+        ...candidateProfile,
+        photoUrl: result.photoUrl,
+      })
+
       setSuccess(t('profile.photoUploaded'))
     } catch (caught) {
       if (caught instanceof ApiError && caught.status === 400) {
@@ -72,10 +118,12 @@ function CandidatePhotoUpload({
 
     try {
       await deleteCandidatePhoto()
+
       onUpdated({
         ...candidateProfile,
         photoUrl: null,
       })
+
       setSuccess(t('profile.photoDeleted'))
     } catch {
       setError(t('profile.photoDeleteError'))
@@ -95,9 +143,9 @@ function CandidatePhotoUpload({
 
       <div className="candidate-photo-content">
         <div className="candidate-photo-preview">
-          {candidateProfile.photoUrl ? (
+          {photoSrc ? (
             <img
-              src={candidateProfile.photoUrl}
+              src={photoSrc}
               alt={t('profile.profilePhoto')}
               className="candidate-photo-image"
             />

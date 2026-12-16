@@ -35,11 +35,16 @@ export function updateCandidateProfile(
 
 // Profile photo
 
-export function uploadCandidatePhoto(file: File): Promise<CandidateProfile> {
+export function uploadCandidatePhoto(
+  file: File,
+): Promise<{ message: string; photoUrl: string | null }> {
   const formData = new FormData()
   formData.append('photo', file)
 
-  return apiClient.post<CandidateProfile>('/candidates/me/photo', formData)
+  return apiClient.post<{ message: string; photoUrl: string | null }>(
+    '/candidates/me/photo',
+    formData,
+  )
 }
 
 export function getCandidatePhoto(): Promise<Blob> {

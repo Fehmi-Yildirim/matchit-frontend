@@ -35,6 +35,15 @@ vi.mock('../../src/features/recruiter/recruiter.api', () => ({
   updateRecruiterProfile: vi.fn(),
 }))
 
+vi.mock('../../src/features/candidate/candidate.api', () => ({
+  createCandidateProfile: vi.fn(),
+  getCandidateProfile: vi.fn(),
+  updateCandidateProfile: vi.fn(),
+  getCandidatePhoto: vi.fn().mockResolvedValue(new Blob()),
+  uploadCandidatePhoto: vi.fn(),
+  deleteCandidatePhoto: vi.fn(),
+}))
+
 const candidateUser = {
   id: 'user-1',
   email: 'candidate@example.com',
@@ -60,6 +69,7 @@ const candidateProfile = {
   currency: 'EUR',
   availabilityDate: '2026-02-01',
   remotePreference: 'HYBRID',
+  photoUrl: null,
   cvOriginalName: null,
   cvMimeType: null,
   cvSize: null,
