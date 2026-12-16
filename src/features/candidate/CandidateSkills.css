@@ -1,0 +1,142 @@
+.candidate-skills-add {
+  margin-bottom: 1.5rem;
+}
+
+.candidate-skills-add > .btn {
+  min-width: 150px;
+}
+
+.candidate-skills-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 12px;
+  background: var(--surface-secondary, #f8fafc);
+}
+
+.candidate-skills-form label,
+.profile-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-weight: 500;
+}
+
+.candidate-skills-form input,
+.candidate-skills-form select,
+.profile-form input,
+.profile-form select {
+  width: 100%;
+  min-height: 42px;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--border-color, #cbd5e1);
+  border-radius: 8px;
+  background: var(--surface, #fff);
+  color: inherit;
+  font: inherit;
+}
+
+.candidate-skills-form input:focus,
+.candidate-skills-form select:focus,
+.profile-form input:focus,
+.profile-form select:focus {
+  outline: 2px solid var(--primary-color, #2563eb);
+  outline-offset: 2px;
+}
+
+.candidate-skills-form .profile-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.profile-details {
+  display: grid;
+  gap: 0.875rem;
+}
+
+.profile-details article {
+  min-width: 0;
+  padding: 1.125rem 1.25rem;
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 12px;
+  background: var(--surface, #fff);
+}
+
+.profile-skill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.profile-skill strong {
+  display: block;
+  margin-bottom: 0.625rem;
+  font-size: 1.05rem;
+}
+
+.profile-skill > div:first-child > div {
+  margin-top: 0.25rem;
+  color: var(--text-secondary, #64748b);
+  font-size: 0.9rem;
+}
+
+.profile-skill .profile-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.5rem;
+}
+
+.profile-details article .profile-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.profile-details article .profile-form h3,
+.profile-details article .profile-form .profile-actions {
+  grid-column: 1 / -1;
+}
+
+.profile-details article .profile-form h3 {
+  margin: 0;
+}
+
+@media (max-width: 700px) {
+  .candidate-skills-form,
+  .profile-details article .profile-form {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-details article .profile-form h3,
+  .profile-details article .profile-form .profile-actions {
+    grid-column: auto;
+  }
+
+  .profile-skill {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .profile-skill .profile-actions {
+    width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .candidate-skills-form .profile-actions,
+  .profile-skill .profile-actions {
+    flex-direction: column;
+  }
+
+  .candidate-skills-form .profile-actions button,
+  .profile-skill .profile-actions button {
+    width: 100%;
+  }
+}

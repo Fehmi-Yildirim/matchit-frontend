@@ -232,11 +232,7 @@ describe('ProfilePage', () => {
     renderProfilePage()
     fireEvent.click(screen.getByRole('tab', { name: 'Candidate profile' }))
 
-    expect(
-      await screen.findByRole('heading', {
-        name: 'Create candidate profile',
-      }),
-    ).toBeInTheDocument()
+    expect(await screen.findByLabelText('Headline')).toBeInTheDocument()
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 
@@ -298,15 +294,9 @@ describe('ProfilePage', () => {
 
     await openCandidateProfileTab(user)
 
-    const candidateHeading = await screen.findByRole('heading', {
+    const candidateSection = await screen.findByRole('tabpanel', {
       name: 'Candidate profile',
     })
-
-    const candidateSection = candidateHeading.closest('section')
-
-    if (!candidateSection) {
-      throw new Error('Candidate section not found')
-    }
 
     fireEvent.click(
       within(candidateSection).getByRole('button', {
@@ -359,9 +349,7 @@ describe('ProfilePage', () => {
 
     await openCandidateProfileTab(user)
 
-    await screen.findByRole('heading', {
-      name: 'Create candidate profile',
-    })
+    await screen.findByLabelText('Headline')
 
     fireEvent.click(
       screen.getByRole('button', {
@@ -383,15 +371,9 @@ describe('ProfilePage', () => {
 
     await openCandidateProfileTab(user)
 
-    const candidateHeading = await screen.findByRole('heading', {
+    const candidateSection = await screen.findByRole('tabpanel', {
       name: 'Candidate profile',
     })
-
-    const candidateSection = candidateHeading.closest('section')
-
-    if (!candidateSection) {
-      throw new Error('Candidate section not found')
-    }
 
     fireEvent.click(
       within(candidateSection).getByRole('button', {

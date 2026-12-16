@@ -33,9 +33,8 @@ function CandidatePhotoUpload({
     let cancelled = false
     let objectUrl: string | null = null
 
-    setPhotoSrc(null)
-
     if (!candidateProfile.photoUrl) {
+      setPhotoSrc(null)
       return
     }
 
@@ -46,11 +45,16 @@ function CandidatePhotoUpload({
         if (cancelled) return
 
         objectUrl = URL.createObjectURL(blob)
-        setPhotoSrc(objectUrl)
+
+        setPhotoSrc((previousUrl) => {
+          if (previousUrl) {
+            URL.revokeObjectURL(previousUrl)
+          }
+
+          return objectUrl
+        })
       } catch {
-        if (!cancelled) {
-          setPhotoSrc(null)
-        }
+        // Keep the previously loaded photo if loading fails temporarily.
       }
     }
 
@@ -66,7 +70,7 @@ function CandidatePhotoUpload({
   }, [candidateProfile.photoUrl])
 
   async function handleUpload(file?: File) {
-    if (!file || isDemo) return
+    if (!file || isDemo || uploading || deleting) return
 
     setError(null)
     setSuccess(null)
@@ -110,7 +114,7 @@ function CandidatePhotoUpload({
   }
 
   async function handleDelete() {
-    if (isDemo || !candidateProfile.photoUrl) return
+    if (isDemo || !candidateProfile.photoUrl || uploading || deleting) return
 
     setError(null)
     setSuccess(null)
@@ -124,6 +128,7 @@ function CandidatePhotoUpload({
         photoUrl: null,
       })
 
+      setPhotoSrc(null)
       setSuccess(t('profile.photoDeleted'))
     } catch {
       setError(t('profile.photoDeleteError'))
@@ -136,7 +141,6 @@ function CandidatePhotoUpload({
     <section className="candidate-photo">
       <div className="candidate-photo-header">
         <div>
-          <p className="profile-eyebrow">{t('common.candidate')}</p>
           <h3>{t('profile.profilePhoto')}</h3>
         </div>
       </div>

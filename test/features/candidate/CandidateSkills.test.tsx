@@ -69,6 +69,10 @@ function renderSkills() {
     return render(<CandidateSkills />)
 }
 
+async function openAddSkillForm() {
+    fireEvent.click(await screen.findByRole('button', { name: 'Add skill' }))
+}
+
 describe('CandidateSkills', () => {
     beforeEach(() => {
         vi.clearAllMocks()
@@ -126,6 +130,7 @@ describe('CandidateSkills', () => {
         mockedCreateCandidateSkill.mockResolvedValueOnce(createdSkill)
 
         renderSkills()
+        await openAddSkillForm()
 
         await waitFor(() => {
             expect(
@@ -145,7 +150,7 @@ describe('CandidateSkills', () => {
             target: { value: '2' },
         })
 
-        fireEvent.click(screen.getByRole('button', { name: 'Add skill' }))
+        fireEvent.click(screen.getByRole('button', { name: 'Save' }))
 
         await waitFor(() => {
             expect(mockedCreateCandidateSkill).toHaveBeenCalledWith({
@@ -176,14 +181,14 @@ describe('CandidateSkills', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
 
-        const proficiencyInputs = screen.getAllByLabelText('Proficiency level')
-        const experienceInputs = screen.getAllByLabelText('Years of experience')
+        const proficiencyInput = screen.getByLabelText('Proficiency level')
+        const experienceInput = screen.getByLabelText('Years of experience')
 
-        fireEvent.change(proficiencyInputs[1], {
+        fireEvent.change(proficiencyInput, {
             target: { value: '5' },
         })
 
-        fireEvent.change(experienceInputs[1], {
+        fireEvent.change(experienceInput, {
             target: { value: '4' },
         })
 
@@ -248,6 +253,7 @@ describe('CandidateSkills', () => {
         )
 
         renderSkills()
+        await openAddSkillForm()
 
         await waitFor(() => {
             expect(
@@ -259,7 +265,7 @@ describe('CandidateSkills', () => {
             target: { value: typescriptSkill.id },
         })
 
-        fireEvent.click(screen.getByRole('button', { name: 'Add skill' }))
+        fireEvent.click(screen.getByRole('button', { name: 'Save' }))
 
         await waitFor(() => {
             expect(screen.getByRole('alert')).toHaveTextContent(
@@ -274,6 +280,7 @@ describe('CandidateSkills', () => {
         )
 
         renderSkills()
+        await openAddSkillForm()
 
         await waitFor(() => {
             expect(
@@ -285,7 +292,7 @@ describe('CandidateSkills', () => {
             target: { value: typescriptSkill.id },
         })
 
-        fireEvent.click(screen.getByRole('button', { name: 'Add skill' }))
+        fireEvent.click(screen.getByRole('button', { name: 'Save' }))
 
         await waitFor(() => {
             expect(screen.getByRole('alert')).toHaveTextContent(
