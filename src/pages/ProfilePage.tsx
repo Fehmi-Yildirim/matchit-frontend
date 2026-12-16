@@ -24,6 +24,9 @@ import type {
   CandidateProfileInput,
 } from '../types/candidate'
 import type { Language } from '../i18n'
+import { WORK_MODE_TRANSLATION_KEYS } from '../i18n'
+import { DEFAULT_CURRENCY } from '../config/app'
+import { WORK_MODES } from '../types/job'
 import {
   maxLength,
   nonNegativeNumber,
@@ -50,7 +53,7 @@ function formatSalary(
   from: string,
   notSpecified: string,
 ) {
-  if ((min === null && max === null) || !currency) {
+  if (min === null && max === null) {
     return notSpecified
   }
 
@@ -58,7 +61,7 @@ function formatSalary(
 
   const formatter = new Intl.NumberFormat(locale, {
     style: 'currency',
-    currency,
+    currency: currency || DEFAULT_CURRENCY,
     maximumFractionDigits: 0,
   })
 
@@ -93,26 +96,22 @@ function formatDate(
 
 function toInput(profile: CandidateProfile | null): CandidateProfileInput {
   if (!profile) {
-    return {}
+    return { currency: DEFAULT_CURRENCY }
   }
 
   return {
-    ...(profile.headline ? { headline: profile.headline } : {}),
-    ...(profile.summary ? { summary: profile.summary } : {}),
-    ...(profile.location ? { location: profile.location } : {}),
+    headline: profile.headline ?? '',
+    summary: profile.summary ?? '',
+    location: profile.location ?? '',
     ...(profile.salaryMin !== null
       ? { salaryMin: Number(profile.salaryMin) }
       : {}),
     ...(profile.salaryMax !== null
       ? { salaryMax: Number(profile.salaryMax) }
       : {}),
-    ...(profile.currency ? { currency: profile.currency } : {}),
-    ...(profile.availabilityDate
-      ? { availabilityDate: profile.availabilityDate }
-      : {}),
-    ...(profile.remotePreference
-      ? { remotePreference: profile.remotePreference }
-      : {}),
+    currency: profile.currency || DEFAULT_CURRENCY,
+    availabilityDate: profile.availabilityDate ?? '',
+    remotePreference: profile.remotePreference ?? '',
   }
 }
 
@@ -316,7 +315,7 @@ function ProfileForm({
 
       <label>
         {t('profile.remotePreference')}
-        <input
+        <select
           value={value.remotePreference ?? ''}
           onChange={(event) =>
             onChange({
@@ -324,8 +323,15 @@ function ProfileForm({
               remotePreference: event.target.value,
             })
           }
-          placeholder="HYBRID"
-        />
+        >
+          <option value="">{t('common.notSpecified')}</option>
+
+          {WORK_MODES.map((mode) => (
+            <option key={mode} value={mode}>
+              {t(WORK_MODE_TRANSLATION_KEYS[mode])}
+            </option>
+          ))}
+        </select>
       </label>
 
       <div className="profile-actions">
@@ -788,12 +794,17 @@ function ProfilePage() {
     setSuccess(null)
 
     try {
-      const profile = candidateProfile
-        ? await updateCandidateProfile(formValue)
-        : await createCandidateProfile(formValue)
+      if (candidateProfile) {
+        await updateCandidateProfile(formValue)
+      } else {
+        await createCandidateProfile(formValue)
+      }
 
-      setCandidateProfile(profile)
-      setFormValue(toInput(profile))
+      const refreshedProfile = await getCandidateProfile()
+
+      setCandidateProfile(refreshedProfile)
+      setFormValue(toInput(refreshedProfile))
+
       setEditing(false)
       setCandidateErrors({})
 
