@@ -1135,6 +1135,8 @@ function ProfilePage() {
           aria-labelledby="tab-account"
         >
           <div className="profile-section-header profile-section-header-actions">
+            <h2>{t('profile.accountInformation')}</h2>
+
             {!editingProfile &&
               (isDemo ? (
                 <button
@@ -1328,6 +1330,8 @@ function ProfilePage() {
                 {showCandidateProfile && (
                   <>
                     <div className="profile-section-header profile-section-header-actions">
+                      <h2>{t('profile.candidateProfile')}</h2>
+
                       {isDemo ? (
                         <button
                           type="button"
@@ -1355,6 +1359,16 @@ function ProfilePage() {
                     />
 
                     <dl className="profile-details">
+                      <div>
+                        <dt>{t('profile.firstName')}</dt>
+                        <dd>{user?.firstName || t('common.notSpecified')}</dd>
+                      </div>
+
+                      <div>
+                        <dt>{t('profile.lastName')}</dt>
+                        <dd>{user?.lastName || t('common.notSpecified')}</dd>
+                      </div>
+
                       <div>
                         <dt>{t('profile.headline')}</dt>
                         <dd>

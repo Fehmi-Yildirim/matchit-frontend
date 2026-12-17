@@ -576,6 +576,7 @@ export const nl: DeepString<typeof en> = {
     unavailable: 'Vaardigheden niet beschikbaar',
     proficiencyShort: 'Beheersing',
     experienceShort: 'Ervaring',
+    skill: 'Vaardigheid',
   },
 
   companyManagement: {

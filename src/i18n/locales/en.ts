@@ -558,6 +558,7 @@ export const en = {
     unavailable: 'Skills unavailable',
     proficiencyShort: 'Proficiency',
     experienceShort: 'Experience',
+    skill: 'Skill',
   },
 
   companyManagement: {
