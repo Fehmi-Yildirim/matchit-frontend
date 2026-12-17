@@ -565,7 +565,7 @@ function Layout() {
                             </NavLink>
 
                             <NavLink
-                              to="/profile?tab=candidate#candidate-cv"
+                              to="/profile?tab=candidate"
                               className={navLinkClass}
                               onClick={() => setIsCareerMenuOpen(false)}
                             >
