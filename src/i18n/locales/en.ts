@@ -251,7 +251,6 @@ export const en = {
     logout: 'Logout',
     minimumLevel: 'Minimum level',
     myMatches: 'My matches',
-    myCv: 'My CV',
     name: 'Name',
     next: 'Next',
     notSpecified: 'Not specified',
@@ -559,6 +558,7 @@ export const en = {
     unavailable: 'Skills unavailable',
     proficiencyShort: 'Proficiency',
     experienceShort: 'Experience',
+    skill: 'Skill',
   },
 
   companyManagement: {
@@ -926,6 +926,7 @@ export const en = {
     jobTitlePlaceholder: 'e.g. Senior Recruiter',
     saveRecruiterProfile: 'Save profile',
     cvTitle: 'My CV / Resume',
+    myCv: 'My CV',
     cvDescription: 'Upload your professional CV to your candidate profile.',
     cvCurrent: 'Current CV',
     cvSelect: 'Select CV file',
@@ -950,6 +951,17 @@ export const en = {
     cvDeleteSuccess: 'Your CV has been successfully deleted.',
     cvDeleteError: 'Something went wrong while deleting your CV.',
     cvDeleteTitle: 'Delete your CV?',
+    photoInvalidType: 'Please select a JPEG, PNG, or WebP image.',
+    photoTooLarge: 'The photo must not exceed 5 MB.',
+    photoUploaded: 'Profile photo uploaded successfully.',
+    photoUploadError: 'Failed to upload profile photo.',
+    photoDeleted: 'Profile photo deleted successfully.',
+    photoDeleteError: 'Failed to delete profile photo.',
+    profilePhoto: 'Profile photo',
+    noPhoto: 'No profile photo uploaded.',
+    uploadPhoto: 'Upload photo',
+    deletePhoto: 'Delete photo',
+    photoRequirements: 'JPEG, PNG, or WebP. Maximum file size: 5 MB.',
 
     validation: {
       required: 'This field is required.',
@@ -959,6 +971,75 @@ export const en = {
       invalidDate: 'Enter a valid date.',
       salaryRange: 'The minimum salary cannot exceed the maximum salary.',
       invalidValue: 'The entered value is invalid.',
+    },
+  },
+
+  professionalProfile: {
+    eyebrow: 'Professional profile',
+    title: 'Professional experience',
+    loading: 'Loading professional profile...',
+    demoNotice:
+      'Demo accounts can view this information but cannot make changes.',
+    add: 'Add',
+    save: 'Save',
+    saving: 'Saving...',
+    update: 'Update',
+    cancel: 'Cancel',
+    edit: 'Edit',
+    delete: 'Delete',
+    empty: 'No information added yet.',
+    present: 'Present',
+    confirmDelete: 'Are you sure you want to delete this item?',
+
+    sections: {
+      workExperiences: 'Work experience',
+      educations: 'Education',
+      certifications: 'Certifications',
+      languages: 'Languages',
+    },
+
+    fields: {
+      jobTitle: 'Job title',
+      companyName: 'Company',
+      employmentType: 'Employment type',
+      startDate: 'Start date',
+      endDate: 'End date',
+      currentlyWorking: 'I currently work here',
+      institutionName: 'Institution',
+      degree: 'Degree',
+      fieldOfStudy: 'Field of study',
+      description: 'Description',
+      certificationName: 'Certification name',
+      issuingOrganization: 'Issuing organization',
+      issueDate: 'Issue date',
+      expirationDate: 'Expiration date',
+      credentialId: 'Credential ID',
+      credentialUrl: 'Credential URL',
+      viewCredential: 'View credential',
+      language: 'Language',
+      proficiency: 'Proficiency',
+    },
+
+    employmentTypes: {
+      FULL_TIME: 'Full-time',
+      PART_TIME: 'Part-time',
+      CONTRACT: 'Contract',
+      FREELANCE: 'Freelance',
+      INTERNSHIP: 'Internship',
+    },
+
+    proficiencyLevels: {
+      BASIC: 'Basic',
+      CONVERSATIONAL: 'Conversational',
+      PROFESSIONAL: 'Professional',
+      FLUENT: 'Fluent',
+      NATIVE: 'Native',
+    },
+
+    errors: {
+      load: 'Unable to load your professional profile.',
+      save: 'Unable to save this information.',
+      delete: 'Unable to delete this information.',
     },
   },
 

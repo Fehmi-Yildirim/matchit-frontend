@@ -15,6 +15,8 @@ import {
   getRecruiterProfile,
   updateRecruiterProfile,
 } from '../features/recruiter/recruiter.api'
+import CandidateProfessionalProfile from '../features/candidate/CandidateProfessionalProfile'
+import CandidatePhotoUpload from '../features/candidate/CandidatePhotoUpload'
 import { useTranslation } from '../i18n/useTranslation'
 import { ApiError } from '../services/api/apiError'
 import type {
@@ -22,6 +24,9 @@ import type {
   CandidateProfileInput,
 } from '../types/candidate'
 import type { Language } from '../i18n'
+import { WORK_MODE_TRANSLATION_KEYS } from '../i18n'
+import { DEFAULT_CURRENCY } from '../config/app'
+import { WORK_MODES } from '../types/job'
 import {
   maxLength,
   nonNegativeNumber,
@@ -34,6 +39,7 @@ import type { ValidationError } from '../validation/validationTypes'
 import './ProfilePage.css'
 
 type ProfileTab = 'account' | 'candidate'
+type CandidateSectionTab = 'skills' | 'professional' | 'cv'
 
 function formatNullable(value: string | null, notSpecified: string) {
   return value || notSpecified
@@ -48,7 +54,7 @@ function formatSalary(
   from: string,
   notSpecified: string,
 ) {
-  if ((min === null && max === null) || !currency) {
+  if (min === null && max === null) {
     return notSpecified
   }
 
@@ -56,7 +62,7 @@ function formatSalary(
 
   const formatter = new Intl.NumberFormat(locale, {
     style: 'currency',
-    currency,
+    currency: currency || DEFAULT_CURRENCY,
     maximumFractionDigits: 0,
   })
 
@@ -91,26 +97,22 @@ function formatDate(
 
 function toInput(profile: CandidateProfile | null): CandidateProfileInput {
   if (!profile) {
-    return {}
+    return { currency: DEFAULT_CURRENCY }
   }
 
   return {
-    ...(profile.headline ? { headline: profile.headline } : {}),
-    ...(profile.summary ? { summary: profile.summary } : {}),
-    ...(profile.location ? { location: profile.location } : {}),
+    headline: profile.headline ?? '',
+    summary: profile.summary ?? '',
+    location: profile.location ?? '',
     ...(profile.salaryMin !== null
       ? { salaryMin: Number(profile.salaryMin) }
       : {}),
     ...(profile.salaryMax !== null
       ? { salaryMax: Number(profile.salaryMax) }
       : {}),
-    ...(profile.currency ? { currency: profile.currency } : {}),
-    ...(profile.availabilityDate
-      ? { availabilityDate: profile.availabilityDate }
-      : {}),
-    ...(profile.remotePreference
-      ? { remotePreference: profile.remotePreference }
-      : {}),
+    currency: profile.currency || DEFAULT_CURRENCY,
+    availabilityDate: profile.availabilityDate ?? '',
+    remotePreference: profile.remotePreference ?? '',
   }
 }
 
@@ -314,7 +316,7 @@ function ProfileForm({
 
       <label>
         {t('profile.remotePreference')}
-        <input
+        <select
           value={value.remotePreference ?? ''}
           onChange={(event) =>
             onChange({
@@ -322,8 +324,15 @@ function ProfileForm({
               remotePreference: event.target.value,
             })
           }
-          placeholder="HYBRID"
-        />
+        >
+          <option value="">{t('common.notSpecified')}</option>
+
+          {WORK_MODES.map((mode) => (
+            <option key={mode} value={mode}>
+              {t(WORK_MODE_TRANSLATION_KEYS[mode])}
+            </option>
+          ))}
+        </select>
       </label>
 
       <div className="profile-actions">
@@ -388,7 +397,6 @@ function RecruiterProfileForm({
     >
       <div className="profile-form-section">
         <div>
-          <p className="profile-eyebrow">{t('profile.account')}</p>
           <h2>{t('profile.accountInformation')}</h2>
         </div>
 
@@ -455,7 +463,6 @@ function RecruiterProfileForm({
 
       <div className="profile-form-section">
         <div>
-          <p className="profile-eyebrow">{t('common.recruiter')}</p>
           <h2>{t('profile.recruiterInformation')}</h2>
         </div>
 
@@ -545,6 +552,11 @@ function ProfilePage() {
     return params.get('tab') === 'candidate' ? 'candidate' : 'account'
   })
 
+  const [activeCandidateSection, setActiveCandidateSection] =
+    useState<CandidateSectionTab>('skills')
+
+  const [showCandidateProfile, setShowCandidateProfile] = useState(true)
+
   useEffect(() => {
     const params = new URLSearchParams(location.search)
 
@@ -564,6 +576,11 @@ function ProfilePage() {
       return
     }
 
+    if (activeCandidateSection !== 'cv') {
+      setActiveCandidateSection('cv')
+      return
+    }
+
     const frameId = requestAnimationFrame(() => {
       document.getElementById('candidate-cv')?.scrollIntoView({
         behavior: 'smooth',
@@ -572,7 +589,14 @@ function ProfilePage() {
     })
 
     return () => cancelAnimationFrame(frameId)
-  }, [activeTab, location.hash, user?.role, loading, candidateProfile])
+  }, [
+    activeTab,
+    location.hash,
+    user?.role,
+    loading,
+    candidateProfile,
+    activeCandidateSection,
+  ])
 
   useEffect(() => {
     setAccountForm({
@@ -786,12 +810,17 @@ function ProfilePage() {
     setSuccess(null)
 
     try {
-      const profile = candidateProfile
-        ? await updateCandidateProfile(formValue)
-        : await createCandidateProfile(formValue)
+      if (candidateProfile) {
+        await updateCandidateProfile(formValue)
+      } else {
+        await createCandidateProfile(formValue)
+      }
 
-      setCandidateProfile(profile)
-      setFormValue(toInput(profile))
+      const refreshedProfile = await getCandidateProfile()
+
+      setCandidateProfile(refreshedProfile)
+      setFormValue(toInput(refreshedProfile))
+
       setEditing(false)
       setCandidateErrors({})
 
@@ -946,7 +975,6 @@ function ProfilePage() {
     <section className="profile-page">
       <div className="profile-header">
         <div>
-          <p className="profile-eyebrow">MatchIT</p>
           <h1>{t('profile.title')}</h1>
         </div>
       </div>
@@ -966,7 +994,13 @@ function ProfilePage() {
             },
           ]}
           activeTab={activeTab}
-          onChange={(tabId) => setActiveTab(tabId as ProfileTab)}
+          onChange={(tabId) => {
+            setActiveTab(tabId as ProfileTab)
+
+            if (tabId === 'candidate') {
+              setShowCandidateProfile(true)
+            }
+          }}
           ariaLabel={t('profile.title')}
         />
       )}
@@ -975,7 +1009,6 @@ function ProfilePage() {
         <section className="profile-section" aria-labelledby="account-heading">
           <div className="profile-section-header">
             <div>
-              <p className="profile-eyebrow">{t('profile.account')}</p>
               <h2 id="account-heading">{t('profile.accountInformation')}</h2>
             </div>
 
@@ -1066,7 +1099,6 @@ function ProfilePage() {
 
               <div className="profile-subsection">
                 <div>
-                  <p className="profile-eyebrow">{t('common.recruiter')}</p>
                   <h2>{t('profile.recruiterInformation')}</h2>
                 </div>
 
@@ -1085,9 +1117,6 @@ function ProfilePage() {
 
               <div className="profile-subsection">
                 <div>
-                  <p className="profile-eyebrow">
-                    {t('dashboard.recruiter.company')}
-                  </p>
                   <h2>{t('dashboard.recruiter.manageCompany')}</h2>
                 </div>
 
@@ -1105,11 +1134,8 @@ function ProfilePage() {
           role="tabpanel"
           aria-labelledby="tab-account"
         >
-          <div className="profile-section-header">
-            <div>
-              <p className="profile-eyebrow">{t('profile.account')}</p>
-              <h2 id="account-heading">{t('profile.accountInformation')}</h2>
-            </div>
+          <div className="profile-section-header profile-section-header-actions">
+            <h2>{t('profile.accountInformation')}</h2>
 
             {!editingProfile &&
               (isDemo ? (
@@ -1265,41 +1291,6 @@ function ProfilePage() {
             role="tabpanel"
             aria-labelledby="tab-candidate"
           >
-            <div className="profile-section-header">
-              <div>
-                <p className="profile-eyebrow">{t('common.candidate')}</p>
-
-                <h2 id="candidate-heading">
-                  {candidateProfile
-                    ? t('profile.candidateProfile')
-                    : t('profile.createCandidateProfile')}
-                </h2>
-              </div>
-
-              {!loading &&
-                !editing &&
-                (isDemo ? (
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    disabled
-                    title={t('demo.profileEditDisabled')}
-                  >
-                    {t('profile.editProfile')}
-                  </button>
-                ) : (
-                  candidateProfile && (
-                    <button
-                      type="button"
-                      className="btn btn-secondary"
-                      onClick={startEditing}
-                    >
-                      {t('profile.editProfile')}
-                    </button>
-                  )
-                ))}
-            </div>
-
             {loading && <LoadingState message={t('profile.loading')} />}
 
             {error && !loading && (
@@ -1314,98 +1305,179 @@ function ProfilePage() {
             )}
 
             {!loading && !isDemo && editing && (
-              <ProfileForm
-                value={formValue}
-                errors={candidateErrors}
-                submitting={submitting}
-                submitLabel={t('profile.saveProfile')}
-                savingLabel={t('common.saving')}
-                cancelLabel={t('common.cancel')}
-                onChange={setFormValue}
-                onClearError={clearCandidateError}
-                onSubmit={() => void handleSubmit()}
-                onCancel={cancelEditing}
-              />
+              <>
+                <div className="profile-section-header">
+                  <h2>{t('profile.candidateProfile')}</h2>
+                </div>
+
+                <ProfileForm
+                  value={formValue}
+                  errors={candidateErrors}
+                  submitting={submitting}
+                  submitLabel={t('profile.saveProfile')}
+                  savingLabel={t('common.saving')}
+                  cancelLabel={t('common.cancel')}
+                  onChange={setFormValue}
+                  onClearError={clearCandidateError}
+                  onSubmit={() => void handleSubmit()}
+                  onCancel={cancelEditing}
+                />
+              </>
             )}
 
             {!loading && !editing && candidateProfile && (
               <>
-                <dl className="profile-details">
-                  <div>
-                    <dt>{t('profile.headline')}</dt>
-                    <dd>
-                      {formatNullable(
-                        candidateProfile.headline,
-                        t('common.notSpecified'),
-                      )}
-                    </dd>
-                  </div>
+                {showCandidateProfile && (
+                  <>
+                    <div className="profile-section-header profile-section-header-actions">
+                      <h2>{t('profile.candidateProfile')}</h2>
 
-                  <div>
-                    <dt>{t('profile.summary')}</dt>
-                    <dd>
-                      {formatNullable(
-                        candidateProfile.summary,
-                        t('common.notSpecified'),
+                      {isDemo ? (
+                        <button
+                          type="button"
+                          className="btn btn-secondary"
+                          disabled
+                          title={t('demo.profileEditDisabled')}
+                        >
+                          {t('profile.editProfile')}
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn btn-secondary"
+                          onClick={startEditing}
+                        >
+                          {t('profile.editProfile')}
+                        </button>
                       )}
-                    </dd>
-                  </div>
+                    </div>
 
-                  <div>
-                    <dt>{t('common.location')}</dt>
-                    <dd>
-                      {formatNullable(
-                        candidateProfile.location,
-                        t('common.notSpecified'),
-                      )}
-                    </dd>
-                  </div>
+                    <CandidatePhotoUpload
+                      candidateProfile={candidateProfile}
+                      isDemo={isDemo}
+                      onUpdated={setCandidateProfile}
+                    />
 
-                  <div>
-                    <dt>{t('common.salary')}</dt>
-                    <dd>
-                      {formatSalary(
-                        candidateProfile.salaryMin,
-                        candidateProfile.salaryMax,
-                        candidateProfile.currency,
-                        language,
-                        t('common.upTo'),
-                        t('common.from'),
-                        t('common.notSpecified'),
-                      )}
-                    </dd>
-                  </div>
+                    <dl className="profile-details">
+                      <div>
+                        <dt>{t('profile.firstName')}</dt>
+                        <dd>{user?.firstName || t('common.notSpecified')}</dd>
+                      </div>
 
-                  <div>
-                    <dt>{t('profile.remotePreference')}</dt>
-                    <dd>
-                      {formatNullable(
-                        candidateProfile.remotePreference,
-                        t('common.notSpecified'),
-                      )}
-                    </dd>
-                  </div>
+                      <div>
+                        <dt>{t('profile.lastName')}</dt>
+                        <dd>{user?.lastName || t('common.notSpecified')}</dd>
+                      </div>
 
-                  <div>
-                    <dt>{t('profile.availability')}</dt>
-                    <dd>
-                      {formatDate(
-                        candidateProfile.availabilityDate,
-                        language,
-                        t('common.notSpecified'),
-                      )}
-                    </dd>
-                  </div>
-                </dl>
+                      <div>
+                        <dt>{t('profile.headline')}</dt>
+                        <dd>
+                          {formatNullable(
+                            candidateProfile.headline,
+                            t('common.notSpecified'),
+                          )}
+                        </dd>
+                      </div>
 
-                <CandidateSkills />
-                <div id="candidate-cv">
-                  <CandidateCvUpload
-                    candidateProfile={candidateProfile}
-                    isDemo={isDemo}
-                    onUploaded={setCandidateProfile}
+                      <div>
+                        <dt>{t('profile.summary')}</dt>
+                        <dd>
+                          {formatNullable(
+                            candidateProfile.summary,
+                            t('common.notSpecified'),
+                          )}
+                        </dd>
+                      </div>
+
+                      <div>
+                        <dt>{t('common.location')}</dt>
+                        <dd>
+                          {formatNullable(
+                            candidateProfile.location,
+                            t('common.notSpecified'),
+                          )}
+                        </dd>
+                      </div>
+
+                      <div>
+                        <dt>{t('common.salary')}</dt>
+                        <dd>
+                          {formatSalary(
+                            candidateProfile.salaryMin,
+                            candidateProfile.salaryMax,
+                            candidateProfile.currency,
+                            language,
+                            t('common.upTo'),
+                            t('common.from'),
+                            t('common.notSpecified'),
+                          )}
+                        </dd>
+                      </div>
+
+                      <div>
+                        <dt>{t('profile.remotePreference')}</dt>
+                        <dd>
+                          {formatNullable(
+                            candidateProfile.remotePreference,
+                            t('common.notSpecified'),
+                          )}
+                        </dd>
+                      </div>
+
+                      <div>
+                        <dt>{t('profile.availability')}</dt>
+                        <dd>
+                          {formatDate(
+                            candidateProfile.availabilityDate,
+                            language,
+                            t('common.notSpecified'),
+                          )}
+                        </dd>
+                      </div>
+                    </dl>
+                  </>
+                )}
+
+                <div className="candidate-section-tabs">
+                  <Tabs
+                    tabs={[
+                      {
+                        id: 'skills',
+                        label: t('candidateSkills.title'),
+                      },
+                      {
+                        id: 'professional',
+                        label: t('professionalProfile.title'),
+                      },
+                      {
+                        id: 'cv',
+                        label: t('profile.myCv'),
+                      },
+                    ]}
+                    activeTab={activeCandidateSection}
+                    onChange={(tabId) => {
+                      setActiveCandidateSection(tabId as CandidateSectionTab)
+                      setShowCandidateProfile(false)
+                    }}
+                    ariaLabel={t('profile.candidateProfile')}
                   />
                 </div>
+
+                {activeCandidateSection === 'skills' && <CandidateSkills />}
+
+                {activeCandidateSection === 'professional' && (
+                  <CandidateProfessionalProfile />
+                )}
+
+                {activeCandidateSection === 'cv' && (
+                  <div id="candidate-cv">
+                    <CandidateCvUpload
+                      candidateProfile={candidateProfile}
+                      isDemo={isDemo}
+                      onUploaded={setCandidateProfile}
+                    />
+                  </div>
+                )}
               </>
             )}
 

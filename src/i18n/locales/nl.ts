@@ -259,7 +259,6 @@ export const nl: DeepString<typeof en> = {
     logout: 'Uitloggen',
     minimumLevel: 'Minimaal niveau',
     myMatches: 'Mijn matches',
-    myCv: 'Mijn cv',
     name: 'Naam',
     next: 'Volgende',
     notSpecified: 'Niet gespecificeerd',
@@ -577,6 +576,7 @@ export const nl: DeepString<typeof en> = {
     unavailable: 'Vaardigheden niet beschikbaar',
     proficiencyShort: 'Beheersing',
     experienceShort: 'Ervaring',
+    skill: 'Vaardigheid',
   },
 
   companyManagement: {
@@ -957,6 +957,7 @@ export const nl: DeepString<typeof en> = {
     jobTitlePlaceholder: 'bijv. Senior Recruiter',
     saveRecruiterProfile: 'Profiel opslaan',
     cvTitle: 'Mijn cv',
+    myCv: 'Mijn cv',
     cvDescription: 'Upload je cv naar je kandidaatprofiel.',
     cvCurrent: 'Huidig cv',
     cvSelect: 'Selecteer een cv-bestand',
@@ -982,6 +983,17 @@ export const nl: DeepString<typeof en> = {
     cvDeleteSuccess: 'Je cv is succesvol verwijderd.',
     cvDeleteError: 'Er is iets misgegaan bij het verwijderen van je cv.',
     cvDeleteTitle: 'Cv verwijderen?',
+    photoInvalidType: 'Selecteer een JPEG-, PNG- of WebP-afbeelding.',
+    photoTooLarge: 'De foto mag maximaal 5 MB groot zijn.',
+    photoUploaded: 'Profielfoto succesvol geüpload.',
+    photoUploadError: 'Het uploaden van de profielfoto is mislukt.',
+    photoDeleted: 'Profielfoto succesvol verwijderd.',
+    photoDeleteError: 'Het verwijderen van de profielfoto is mislukt.',
+    profilePhoto: 'Profielfoto',
+    noPhoto: 'Er is nog geen profielfoto geüpload.',
+    uploadPhoto: 'Foto uploaden',
+    deletePhoto: 'Foto verwijderen',
+    photoRequirements: 'JPEG, PNG of WebP. Maximale bestandsgrootte: 5 MB.',
 
     validation: {
       required: 'Dit veld is verplicht.',
@@ -993,6 +1005,75 @@ export const nl: DeepString<typeof en> = {
       salaryRange:
         'Het minimumsalaris mag niet hoger zijn dan het maximumsalaris.',
       invalidValue: 'De ingevoerde waarde is ongeldig.',
+    },
+  },
+
+  professionalProfile: {
+    eyebrow: 'Professioneel profiel',
+    title: 'Professionele ervaring',
+    loading: 'Professioneel profiel laden...',
+    demoNotice:
+      'Demo-accounts kunnen deze informatie bekijken, maar niet wijzigen.',
+    add: 'Toevoegen',
+    save: 'Opslaan',
+    saving: 'Opslaan...',
+    update: 'Bijwerken',
+    cancel: 'Annuleren',
+    edit: 'Bewerken',
+    delete: 'Verwijderen',
+    empty: 'Er is nog geen informatie toegevoegd.',
+    present: 'Heden',
+    confirmDelete: 'Weet je zeker dat je dit onderdeel wilt verwijderen?',
+
+    sections: {
+      workExperiences: 'Werkervaring',
+      educations: 'Opleidingen',
+      certifications: 'Certificaten',
+      languages: 'Talen',
+    },
+
+    fields: {
+      jobTitle: 'Functietitel',
+      companyName: 'Bedrijf',
+      employmentType: 'Dienstverband',
+      startDate: 'Begindatum',
+      endDate: 'Einddatum',
+      currentlyWorking: 'Ik werk hier momenteel',
+      institutionName: 'Onderwijsinstelling',
+      degree: 'Diploma',
+      fieldOfStudy: 'Studierichting',
+      description: 'Beschrijving',
+      certificationName: 'Naam certificaat',
+      issuingOrganization: 'Uitgevende organisatie',
+      issueDate: 'Uitgiftedatum',
+      expirationDate: 'Vervaldatum',
+      credentialId: 'Certificaat-ID',
+      credentialUrl: 'Certificaat-URL',
+      viewCredential: 'Certificaat bekijken',
+      language: 'Taal',
+      proficiency: 'Beheersingsniveau',
+    },
+
+    employmentTypes: {
+      FULL_TIME: 'Fulltime',
+      PART_TIME: 'Parttime',
+      CONTRACT: 'Contract',
+      FREELANCE: 'Freelance',
+      INTERNSHIP: 'Stage',
+    },
+
+    proficiencyLevels: {
+      BASIC: 'Basis',
+      CONVERSATIONAL: 'Gespreksvaardig',
+      PROFESSIONAL: 'Professioneel',
+      FLUENT: 'Vloeiend',
+      NATIVE: 'Moedertaal',
+    },
+
+    errors: {
+      load: 'Je professionele profiel kan niet worden geladen.',
+      save: 'Deze informatie kan niet worden opgeslagen.',
+      delete: 'Deze informatie kan niet worden verwijderd.',
     },
   },
 

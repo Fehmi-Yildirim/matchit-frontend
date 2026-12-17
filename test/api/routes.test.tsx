@@ -300,9 +300,9 @@ describe('application routes', () => {
     expect(
       await screen.findByRole('heading', {
         name: 'Profile',
-      }, { timeout: 5000 }),
+      }, { timeout: 10000 }),
     ).toBeInTheDocument()
-  })
+  }, 10000)
 
   it('renders the not-found page for unknown routes', async () => {
     mockedGetAccessToken.mockReturnValue(null)

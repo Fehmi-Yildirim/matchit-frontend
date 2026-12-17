@@ -569,7 +569,7 @@ function Layout() {
                               className={navLinkClass}
                               onClick={() => setIsCareerMenuOpen(false)}
                             >
-                              {t('common.myCv')}
+                              {t('profile.myCv')}
                             </NavLink>
                           </div>
                         </div>

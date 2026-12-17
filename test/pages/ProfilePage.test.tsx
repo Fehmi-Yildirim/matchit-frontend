@@ -35,6 +35,15 @@ vi.mock('../../src/features/recruiter/recruiter.api', () => ({
   updateRecruiterProfile: vi.fn(),
 }))
 
+vi.mock('../../src/features/candidate/candidate.api', () => ({
+  createCandidateProfile: vi.fn(),
+  getCandidateProfile: vi.fn(),
+  updateCandidateProfile: vi.fn(),
+  getCandidatePhoto: vi.fn().mockResolvedValue(new Blob()),
+  uploadCandidatePhoto: vi.fn(),
+  deleteCandidatePhoto: vi.fn(),
+}))
+
 const candidateUser = {
   id: 'user-1',
   email: 'candidate@example.com',
@@ -60,6 +69,7 @@ const candidateProfile = {
   currency: 'EUR',
   availabilityDate: '2026-02-01',
   remotePreference: 'HYBRID',
+  photoUrl: null,
   cvOriginalName: null,
   cvMimeType: null,
   cvSize: null,
@@ -215,18 +225,14 @@ describe('ProfilePage', () => {
   })
 
   it('handles a missing candidate profile as an empty state', async () => {
-    mockedGetCandidateProfile.mockRejectedValue(
+    mockedGetCandidateProfile.mockRejectedValueOnce(
       new ApiError(404, 'Profile not found'),
     )
 
     renderProfilePage()
     fireEvent.click(screen.getByRole('tab', { name: 'Candidate profile' }))
 
-    expect(
-      await screen.findByRole('heading', {
-        name: 'Create candidate profile',
-      }),
-    ).toBeInTheDocument()
+    expect(await screen.findByLabelText('Headline')).toBeInTheDocument()
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 
@@ -240,7 +246,7 @@ describe('ProfilePage', () => {
   it('creates a candidate profile', async () => {
     const user = userEvent.setup()
 
-    mockedGetCandidateProfile.mockRejectedValue(
+    mockedGetCandidateProfile.mockRejectedValueOnce(
       new ApiError(404, 'Profile not found'),
     )
 
@@ -250,6 +256,7 @@ describe('ProfilePage', () => {
     }
 
     mockedCreateCandidateProfile.mockResolvedValue(createdProfile)
+    mockedGetCandidateProfile.mockResolvedValueOnce(createdProfile)
 
     renderProfilePage()
 
@@ -287,15 +294,9 @@ describe('ProfilePage', () => {
 
     await openCandidateProfileTab(user)
 
-    const candidateHeading = await screen.findByRole('heading', {
+    const candidateSection = await screen.findByRole('tabpanel', {
       name: 'Candidate profile',
     })
-
-    const candidateSection = candidateHeading.closest('section')
-
-    if (!candidateSection) {
-      throw new Error('Candidate section not found')
-    }
 
     fireEvent.click(
       within(candidateSection).getByRole('button', {
@@ -348,9 +349,7 @@ describe('ProfilePage', () => {
 
     await openCandidateProfileTab(user)
 
-    await screen.findByRole('heading', {
-      name: 'Create candidate profile',
-    })
+    await screen.findByLabelText('Headline')
 
     fireEvent.click(
       screen.getByRole('button', {
@@ -372,15 +371,9 @@ describe('ProfilePage', () => {
 
     await openCandidateProfileTab(user)
 
-    const candidateHeading = await screen.findByRole('heading', {
+    const candidateSection = await screen.findByRole('tabpanel', {
       name: 'Candidate profile',
     })
-
-    const candidateSection = candidateHeading.closest('section')
-
-    if (!candidateSection) {
-      throw new Error('Candidate section not found')
-    }
 
     fireEvent.click(
       within(candidateSection).getByRole('button', {
