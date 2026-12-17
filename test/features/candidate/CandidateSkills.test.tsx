@@ -92,9 +92,9 @@ describe('CandidateSkills', () => {
         )
 
         await waitFor(() => {
-            expect(screen.getByText('React')).toBeInTheDocument()
-            expect(screen.getByText('Proficiency: 4/5')).toBeInTheDocument()
-            expect(screen.getByText('Experience: 3 years')).toBeInTheDocument()
+            expect(screen.getByText(/^React\s*:/)).toBeInTheDocument()
+            expect(screen.getByText(/Proficiency\s*:\s*4\s*\/5/)).toBeInTheDocument()
+            expect(screen.getByText(/Experience\s*:\s*3\s*years/)).toBeInTheDocument()
         })
 
         expect(mockedGetCandidateSkills).toHaveBeenCalledTimes(1)
@@ -163,7 +163,7 @@ describe('CandidateSkills', () => {
         expect(
             screen.getByText('Skill added successfully.'),
         ).toBeInTheDocument()
-        expect(screen.getAllByText('TypeScript').length).toBeGreaterThan(0)
+        expect(screen.getByText(/^TypeScript\s*:/)).toBeInTheDocument()
     })
 
     it('updates a skill', async () => {
@@ -176,7 +176,7 @@ describe('CandidateSkills', () => {
         renderSkills()
 
         await waitFor(() => {
-            expect(screen.getByText('React')).toBeInTheDocument()
+            expect(screen.getByText(/^React\s*:/)).toBeInTheDocument()
         })
 
         fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
@@ -213,7 +213,7 @@ describe('CandidateSkills', () => {
         renderSkills()
 
         await waitFor(() => {
-            expect(screen.getByText('React')).toBeInTheDocument()
+            expect(screen.getByText(/^React\s*:/)).toBeInTheDocument()
         })
 
         fireEvent.click(screen.getByRole('button', { name: 'Remove' }))
@@ -226,7 +226,7 @@ describe('CandidateSkills', () => {
         })
 
         expect(
-            screen.queryByText('Proficiency: 4/5'),
+            screen.queryByText(/Proficiency\s*:\s*4\s*\/5/),
         ).not.toBeInTheDocument()
 
         expect(
@@ -238,7 +238,7 @@ describe('CandidateSkills', () => {
         renderSkills()
 
         await waitFor(() => {
-            expect(screen.getByText('React')).toBeInTheDocument()
+            expect(screen.getByText(/^React\s*:/)).toBeInTheDocument()
         })
 
         fireEvent.click(screen.getByRole('button', { name: 'Remove' }))
@@ -323,6 +323,6 @@ describe('CandidateSkills', () => {
             expect(mockedGetSkills).toHaveBeenCalledTimes(2)
         })
 
-        expect(screen.getByText('React')).toBeInTheDocument()
+        expect(screen.getByText(/^React\s*:/)).toBeInTheDocument()
     })
 })

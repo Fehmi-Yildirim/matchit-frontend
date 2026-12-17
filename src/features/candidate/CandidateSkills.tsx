@@ -422,7 +422,7 @@ function CandidateSkills({ onSuccess }: CandidateSkillsProps) {
                   ) : (
                     <div className="profile-skill">
                       <div>
-                        <strong>{candidateSkill.skill.name}</strong>
+                        <strong>{candidateSkill.skill.name}:</strong>
 
                         <div>
                           {t('candidateSkills.proficiencyShort')}:{' '}

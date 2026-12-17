@@ -106,12 +106,27 @@ function formatDate(value?: string | Date | null): string {
 }
 
 function cleanValues(values: FormValues): Record<string, string | boolean> {
-  return Object.fromEntries(
+  const cleaned = Object.fromEntries(
     Object.entries(values).map(([key, value]) => [
       key,
       typeof value === 'string' ? value.trim() : value,
     ]),
-  )
+  ) as Record<string, string | boolean>
+
+  const optionalDateFields = [
+    'startDate',
+    'endDate',
+    'issueDate',
+    'expirationDate',
+  ]
+
+  for (const field of optionalDateFields) {
+    if (cleaned[field] === '') {
+      delete cleaned[field]
+    }
+  }
+
+  return cleaned
 }
 
 export default function CandidateProfessionalProfile() {
@@ -203,7 +218,9 @@ export default function CandidateProfessionalProfile() {
 
     try {
       if (activeSection === 'workExperiences') {
-        if (values.isCurrent) values.endDate = ''
+        if (values.isCurrent) {
+          delete values.endDate
+        }
         if (editingId) {
           await updateWorkExperience(editingId, values as never)
         } else {
