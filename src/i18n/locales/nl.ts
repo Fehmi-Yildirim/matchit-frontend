@@ -1008,6 +1008,36 @@ export const nl: DeepString<typeof en> = {
     },
   },
 
+  cvBuilder: {
+    title: 'Cv samenstellen',
+    description:
+      'Maak een professioneel cv met de gegevens uit je MatchIT-profiel.',
+    loading: 'Je cv-gegevens laden...',
+    loadError: 'Je cv-gegevens konden niet worden geladen.',
+    template: 'Kies een sjabloon',
+    sections: 'Cv-onderdelen',
+    personalContent: 'Persoonlijke inhoud',
+    headline: 'Professionele functietitel',
+    summary: 'Professionele samenvatting',
+    preview: 'Voorbeeld maken',
+    previewLoading: 'Voorbeeld wordt gemaakt...',
+    previewError:
+      'Het cv-voorbeeld kon niet worden gemaakt. Probeer het opnieuw.',
+    previewTitle: 'Voorbeeld van je cv',
+    previewEmpty: 'Maak een voorbeeld om te zien hoe je cv eruit komt te zien.',
+    generateError: 'Je cv kon niet worden gegenereerd. Probeer het opnieuw.',
+    download: 'Download als pdf',
+    generating: 'Pdf wordt gegenereerd...',
+    sectionLabels: {
+      summary: 'Professionele samenvatting',
+      experience: 'Werkervaring',
+      education: 'Opleiding',
+      skills: 'Vaardigheden',
+      certifications: 'Certificaten',
+      languages: 'Talen',
+    },
+  },
+
   professionalProfile: {
     eyebrow: 'Professioneel profiel',
     title: 'Professionele ervaring',

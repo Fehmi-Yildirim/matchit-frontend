@@ -11,7 +11,12 @@ export type CvSectionId =
 export interface CvTemplate {
   id: CvTemplateId
   name: string
-  description: string
+  accentColor: string
+  fontSize: number
+  headerAlignment: 'left' | 'center'
+  headerFontSize: number
+  sectionHeadingStyle: 'uppercase' | 'title-case'
+  showSectionDivider: boolean
 }
 
 export interface CvPersonalInfo {
@@ -45,7 +50,7 @@ export interface CvSkill {
   yearsOfExperience?: number
   skill?: {
     name: string
-    category?: string
+    category: string
   }
   name?: string
 }
@@ -77,7 +82,7 @@ export interface CvProfile {
 
 export interface CvBuilderData {
   profile: CvProfile
-  templates: CvTemplateId[]
+  templates: CvTemplate[]
 }
 
 export interface CvContentOverrides {

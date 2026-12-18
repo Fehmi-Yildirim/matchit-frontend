@@ -36,6 +36,7 @@ import {
   validDate,
 } from '../validation/validators'
 import type { ValidationError } from '../validation/validationTypes'
+import CandidateCvBuilder from '../features/candidate/CandidateCvBuilder'
 import './ProfilePage.css'
 
 type ProfileTab = 'account' | 'candidate'
@@ -1471,6 +1472,8 @@ function ProfilePage() {
 
                 {activeCandidateSection === 'cv' && (
                   <div id="candidate-cv">
+                    <CandidateCvBuilder />
+
                     <CandidateCvUpload
                       candidateProfile={candidateProfile}
                       isDemo={isDemo}
