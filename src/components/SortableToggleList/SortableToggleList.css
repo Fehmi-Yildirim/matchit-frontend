@@ -1,0 +1,86 @@
+.sortable-toggle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sortable-toggle-list__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border-color, #d1d5db);
+  border-radius: 0.5rem;
+  background: var(--surface-color, #fff);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.sortable-toggle-list__item--enabled {
+  border-color: var(--primary-color, #2563eb);
+  background: var(--background-color, #f8fafc);
+}
+
+.sortable-toggle-list__toggle {
+  flex: 1;
+  min-width: 0;
+}
+
+.sortable-toggle-list__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.sortable-toggle-list__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--border-color, #d1d5db);
+  border-radius: 0.375rem;
+  background: var(--surface-color, #fff);
+  color: var(--text-color, #1f2937);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.sortable-toggle-list__button:hover:not(:disabled) {
+  border-color: var(--primary-color, #2563eb);
+  background: var(--background-color, #f8fafc);
+}
+
+.sortable-toggle-list__button:focus-visible {
+  outline: 2px solid var(--primary-color, #2563eb);
+  outline-offset: 2px;
+}
+
+.sortable-toggle-list__button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .sortable-toggle-list__item {
+    gap: 0.5rem;
+    padding: 0.6rem;
+  }
+
+  .sortable-toggle-list__button {
+    width: 1.8rem;
+    height: 1.8rem;
+  }
+}

@@ -993,6 +993,9 @@ export const en = {
     generateError: 'Your CV could not be generated. Try again.',
     download: 'Download PDF',
     generating: 'Generating PDF...',
+    sectionOrder: 'Section order',
+    moveUp: 'Move up',
+    moveDown: 'Move down',
     sectionLabels: {
       summary: 'Professional summary',
       experience: 'Work experience',

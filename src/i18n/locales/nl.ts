@@ -1028,6 +1028,9 @@ export const nl: DeepString<typeof en> = {
     generateError: 'Je cv kon niet worden gegenereerd. Probeer het opnieuw.',
     download: 'Download als pdf',
     generating: 'Pdf wordt gegenereerd...',
+    sectionOrder: 'Volgorde van onderdelen',
+    moveUp: 'Omhoog verplaatsen',
+    moveDown: 'Omlaag verplaatsen',
     sectionLabels: {
       summary: 'Professionele samenvatting',
       experience: 'Werkervaring',

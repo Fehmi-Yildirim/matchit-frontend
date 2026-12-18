@@ -12,7 +12,7 @@ import type {
   CvSectionId,
   CvTemplateId,
 } from '../../types/candidateCvBuilder'
-import Toggle from '../../components/Toggle/Toggle'
+import SortableToggleList from '../../components/SortableToggleList/SortableToggleList'
 import './CandidateCvBuilder.css'
 
 const DEFAULT_SECTIONS: CvSectionId[] = [
@@ -24,15 +24,6 @@ const DEFAULT_SECTIONS: CvSectionId[] = [
   'languages',
 ]
 
-const SECTION_LABELS: Record<CvSectionId, string> = {
-  summary: 'Samenvatting',
-  experience: 'Werkervaring',
-  education: 'Opleiding',
-  skills: 'Vaardigheden',
-  certifications: 'Certificeringen',
-  languages: 'Talen',
-}
-
 function CandidateCvBuilder() {
   const { t } = useTranslation()
   const [builderData, setBuilderData] = useState<CvBuilderData | null>(null)
@@ -40,6 +31,7 @@ function CandidateCvBuilder() {
   const [sections, setSections] = useState<CvSectionId[]>(DEFAULT_SECTIONS)
   const [headline, setHeadline] = useState('')
   const [summary, setSummary] = useState('')
+  const [summaryTitle, setSummaryTitle] = useState('')
   const [preview, setPreview] = useState<CvPreview | null>(null)
   const [loading, setLoading] = useState(true)
   const [previewLoading, setPreviewLoading] = useState(false)
@@ -76,23 +68,23 @@ function CandidateCvBuilder() {
     }
   }, [t])
 
+  const defaultSummaryTitle = t('cvBuilder.sectionLabels.summary')
+  const displayedSummaryTitle = summaryTitle.trim() || defaultSummaryTitle
+
   function getOptions(): CvBuilderOptions {
     return {
       template,
       sections,
       content: {
         headline,
+        summaryTitle: displayedSummaryTitle,
         summary,
       },
     }
   }
 
-  function toggleSection(section: CvSectionId) {
-    setSections((current) =>
-      current.includes(section)
-        ? current.filter((item) => item !== section)
-        : [...current, section],
-    )
+  function handleSectionsChange(nextSections: CvSectionId[]) {
+    setSections(nextSections)
     setPreview(null)
   }
 
@@ -188,19 +180,16 @@ function CandidateCvBuilder() {
           <section className="cv-builder-panel">
             <h3>{t('cvBuilder.sections')}</h3>
 
-            <div className="cv-builder-section-list">
-              {DEFAULT_SECTIONS.map((section) => (
-                <Toggle
-                  key={section}
-                  label={
-                    t(`cvBuilder.sectionLabels.${section}`) ||
-                    SECTION_LABELS[section]
-                  }
-                  checked={sections.includes(section)}
-                  onChange={() => toggleSection(section)}
-                />
-              ))}
-            </div>
+            <SortableToggleList<CvSectionId>
+              items={DEFAULT_SECTIONS}
+              enabledItems={sections}
+              getItemId={(section) => section}
+              renderItem={(section) => t(`cvBuilder.sectionLabels.${section}`)}
+              onChange={handleSectionsChange}
+              ariaLabel={t('cvBuilder.sections')}
+              moveUpLabel={t('cvBuilder.moveUp')}
+              moveDownLabel={t('cvBuilder.moveDown')}
+            />
           </section>
 
           <section className="cv-builder-panel">
@@ -219,7 +208,15 @@ function CandidateCvBuilder() {
             </label>
 
             <label>
-              {t('cvBuilder.summary')}
+              {t('cvBuilder.sectionLabels.summary')}
+              <input
+                value={summaryTitle || defaultSummaryTitle}
+                maxLength={80}
+                onChange={(event) => {
+                  setSummaryTitle(event.target.value)
+                  setPreview(null)
+                }}
+              />
               <textarea
                 value={summary}
                 rows={5}
@@ -282,7 +279,7 @@ function CandidateCvBuilder() {
                 if (section === 'summary') {
                   return preview.summary ? (
                     <section key={section}>
-                      <h4>{t('cvBuilder.sectionLabels.summary')}</h4>
+                      <h4>{preview.summaryTitle}</h4>
                       <p>{preview.summary}</p>
                     </section>
                   ) : null

@@ -87,6 +87,7 @@ export interface CvBuilderData {
 
 export interface CvContentOverrides {
   headline?: string
+  summaryTitle?: string
   summary?: string
   experience?: Partial<CvWorkExperience>[]
   education?: Partial<CvEducation>[]
@@ -106,6 +107,7 @@ export interface CvPreview {
   sections: CvSectionId[]
   personalInfo: CvPersonalInfo
   headline: string | null
+  summaryTitle: string
   summary: string | null
   workExperiences: CvWorkExperience[]
   educations: CvEducation[]
