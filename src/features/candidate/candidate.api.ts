@@ -16,6 +16,11 @@ import type {
   CandidateLanguage,
   CandidateLanguageInput,
 } from '../../types/candidate'
+import type {
+  CvBuilderData,
+  CvBuilderOptions,
+  CvPreview,
+} from '../../types/candidateCvBuilder'
 
 export function getCandidateProfile(): Promise<CandidateProfile> {
   return apiClient.get<CandidateProfile>('/candidates/me')
@@ -200,4 +205,18 @@ export function deleteCandidateLanguage(
   id: string,
 ): Promise<{ message: string }> {
   return apiClient.delete<{ message: string }>(`/candidates/me/languages/${id}`)
+}
+
+export function getCandidateCvBuilder(): Promise<CvBuilderData> {
+  return apiClient.get<CvBuilderData>('/candidates/me/cv-builder')
+}
+
+export function previewCandidateCv(
+  options: CvBuilderOptions,
+): Promise<CvPreview> {
+  return apiClient.post<CvPreview>('/candidates/me/cv-builder/preview', options)
+}
+
+export function generateCandidateCv(options: CvBuilderOptions): Promise<Blob> {
+  return apiClient.postBlob('/candidates/me/cv-builder/generate', options)
 }

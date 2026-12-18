@@ -974,6 +974,38 @@ export const en = {
     },
   },
 
+  cvBuilder: {
+    title: 'CV Builder',
+    description:
+      'Create a polished CV using the information in your MatchIT profile.',
+    loading: 'Loading your CV information...',
+    loadError: 'Your CV information could not be loaded.',
+    template: 'Choose a template',
+    sections: 'CV sections',
+    personalContent: 'Personal content',
+    headline: 'Professional headline',
+    summary: 'Professional summary',
+    preview: 'Generate preview',
+    previewLoading: 'Generating preview...',
+    previewError: 'The CV preview could not be generated. Try again.',
+    previewTitle: 'CV preview',
+    previewEmpty: 'Generate a preview to see how your CV will look.',
+    generateError: 'Your CV could not be generated. Try again.',
+    download: 'Download PDF',
+    generating: 'Generating PDF...',
+    sectionOrder: 'Section order',
+    moveUp: 'Move up',
+    moveDown: 'Move down',
+    sectionLabels: {
+      summary: 'Professional summary',
+      experience: 'Work experience',
+      education: 'Education',
+      skills: 'Skills',
+      certifications: 'Certifications',
+      languages: 'Languages',
+    },
+  },
+
   professionalProfile: {
     eyebrow: 'Professional profile',
     title: 'Professional experience',

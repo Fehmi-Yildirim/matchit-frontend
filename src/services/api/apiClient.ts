@@ -65,8 +65,8 @@ async function request<T>(
     }
 
     return responseType === 'blob'
-      ? (await response.blob()) as T
-      : (await response.json()) as T
+      ? ((await response.blob()) as T)
+      : ((await response.json()) as T)
   } finally {
     if (loadingScope === 'app') {
       apiLoading.finish()
@@ -87,6 +87,22 @@ export const apiClient = {
 
   getBlob(endpoint: string): Promise<Blob> {
     return request<Blob>(endpoint, undefined, 'blob')
+  },
+
+  postBlob(endpoint: string, body?: unknown): Promise<Blob> {
+    const isFormData =
+      typeof FormData !== 'undefined' && body instanceof FormData
+
+    return request<Blob>(
+      endpoint,
+      {
+        method: 'POST',
+        ...(body !== undefined
+          ? { body: isFormData ? body : JSON.stringify(body) }
+          : {}),
+      },
+      'blob',
+    )
   },
 
   getPublic<T>(endpoint: string) {
