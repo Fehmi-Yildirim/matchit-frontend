@@ -12,6 +12,7 @@ import type {
   CvSectionId,
   CvTemplateId,
 } from '../../types/candidateCvBuilder'
+import Toggle from '../../components/Toggle/Toggle'
 import './CandidateCvBuilder.css'
 
 const DEFAULT_SECTIONS: CvSectionId[] = [
@@ -189,15 +190,15 @@ function CandidateCvBuilder() {
 
             <div className="cv-builder-section-list">
               {DEFAULT_SECTIONS.map((section) => (
-                <label key={section}>
-                  <input
-                    type="checkbox"
-                    checked={sections.includes(section)}
-                    onChange={() => toggleSection(section)}
-                  />
-                  {t(`cvBuilder.sectionLabels.${section}`) ||
-                    SECTION_LABELS[section]}
-                </label>
+                <Toggle
+                  key={section}
+                  label={
+                    t(`cvBuilder.sectionLabels.${section}`) ||
+                    SECTION_LABELS[section]
+                  }
+                  checked={sections.includes(section)}
+                  onChange={() => toggleSection(section)}
+                />
               ))}
             </div>
           </section>
