@@ -1,0 +1,110 @@
+export type CvTemplateId = 'modern' | 'professional' | 'minimal'
+
+export type CvSectionId =
+  | 'summary'
+  | 'experience'
+  | 'education'
+  | 'skills'
+  | 'certifications'
+  | 'languages'
+
+export interface CvTemplate {
+  id: CvTemplateId
+  name: string
+  description: string
+}
+
+export interface CvPersonalInfo {
+  firstName: string
+  lastName: string
+  email: string
+  location: string | null
+}
+
+export interface CvWorkExperience {
+  jobTitle: string
+  companyName: string
+  employmentType: string | null
+  startDate: string
+  endDate: string | null
+  isCurrent: boolean
+  description: string | null
+}
+
+export interface CvEducation {
+  institutionName: string
+  degree: string | null
+  fieldOfStudy: string | null
+  startDate: string
+  endDate: string | null
+  description: string | null
+}
+
+export interface CvSkill {
+  proficiencyLevel?: string
+  yearsOfExperience?: number
+  skill?: {
+    name: string
+    category?: string
+  }
+  name?: string
+}
+
+export interface CvCertification {
+  name: string
+  issuingOrganization: string
+  issueDate: string | null
+  expirationDate: string | null
+  credentialId: string | null
+  credentialUrl: string | null
+}
+
+export interface CvLanguage {
+  language: string
+  proficiency: string
+}
+
+export interface CvProfile {
+  personalInfo: CvPersonalInfo
+  headline: string | null
+  summary: string | null
+  workExperiences: CvWorkExperience[]
+  educations: CvEducation[]
+  certifications: CvCertification[]
+  languages: CvLanguage[]
+  skills: CvSkill[]
+}
+
+export interface CvBuilderData {
+  profile: CvProfile
+  templates: CvTemplateId[]
+}
+
+export interface CvContentOverrides {
+  headline?: string
+  summary?: string
+  experience?: Partial<CvWorkExperience>[]
+  education?: Partial<CvEducation>[]
+  skills?: { name: string }[]
+  certifications?: Partial<CvCertification>[]
+  languages?: Partial<CvLanguage>[]
+}
+
+export interface CvBuilderOptions {
+  template?: CvTemplateId
+  sections?: CvSectionId[]
+  content?: CvContentOverrides
+}
+
+export interface CvPreview {
+  template: CvTemplate
+  sections: CvSectionId[]
+  personalInfo: CvPersonalInfo
+  headline: string | null
+  summary: string | null
+  workExperiences: CvWorkExperience[]
+  educations: CvEducation[]
+  skills: { name: string }[]
+  certifications: CvCertification[]
+  languages: CvLanguage[]
+}
