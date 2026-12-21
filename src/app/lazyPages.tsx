@@ -2,92 +2,90 @@ import { lazy } from 'react'
 
 export const RegisterPage = lazy(() => import('../pages/RegisterPage'))
 
-export const CandidateJobsPage = lazy(
-    () => import('../pages/CandidateJobsPage').then((module) => ({
-        default: module.CandidateJobsPage,
-    })),
+export const CandidateJobsPage = lazy(() =>
+  import('../pages/CandidateJobsPage').then((module) => ({
+    default: module.CandidateJobsPage,
+  })),
 )
 
 export const CandidateJobDetailsPage = lazy(
-    () => import('../pages/CandidateJobDetailsPage'),
+  () => import('../pages/CandidateJobDetailsPage'),
 )
 
 export const CandidateJobApplicationPage = lazy(
-    () => import('../pages/CandidateJobApplicationPage'),
+  () => import('../pages/CandidateJobApplicationPage'),
 )
 
 export const CandidateApplicationsPage = lazy(
-    () => import('../pages/CandidateApplicationsPage'),
+  () => import('../pages/CandidateApplicationsPage'),
 )
 
 export const CandidateApplicationDetailsPage = lazy(
-    () => import('../pages/CandidateApplicationDetailsPage'),
+  () => import('../pages/CandidateApplicationDetailsPage'),
 )
 
-export const DashboardPage = lazy(
-    () => import('../pages/DashboardPage'),
+export const DashboardPage = lazy(() => import('../pages/DashboardPage'))
+
+export const ProfilePage = lazy(() => import('../pages/ProfilePage'))
+
+export const CandidateMyCvPage = lazy(
+  () => import('../pages/CandidateMyCvPage'),
 )
 
-export const ProfilePage = lazy(
-    () => import('../pages/ProfilePage'),
+export const CandidateCareerToolsPage = lazy(
+  () => import('../pages/CandidateCareerToolsPage'),
 )
 
 export const CompanyManagement = lazy(
-    () => import('../pages/CompanyManagement'),
+  () => import('../pages/CompanyManagement'),
 )
 
 export const RecruiterJobsPage = lazy(
-    () => import('../pages/RecruiterJobsPage'),
+  () => import('../pages/RecruiterJobsPage'),
 )
 
 export const RecruiterJobFormPage = lazy(
-    () => import('../pages/RecruiterJobFormPage'),
+  () => import('../pages/RecruiterJobFormPage'),
 )
 
 export const RecruiterJobDetailsPage = lazy(
-    () => import('../pages/RecruiterJobDetailsPage'),
+  () => import('../pages/RecruiterJobDetailsPage'),
 )
 
 export const RecruiterMatchesPage = lazy(
-    () => import('../pages/RecruiterMatchesPage'),
+  () => import('../pages/RecruiterMatchesPage'),
 )
 
 export const RecruiterApplicationsPage = lazy(
-    () => import('../pages/RecruiterApplicationsPage'),
+  () => import('../pages/RecruiterApplicationsPage'),
 )
 
 export const RecruiterApplicationDetailsPage = lazy(
-    () => import('../pages/RecruiterApplicationDetailsPage'),
+  () => import('../pages/RecruiterApplicationDetailsPage'),
 )
 
-export const AdminUsersPage = lazy(
-    () => import('../pages/AdminUsersPage'),
-)
+export const AdminUsersPage = lazy(() => import('../pages/AdminUsersPage'))
 
-export const AdminSkillsPage = lazy(
-    () => import('../pages/AdminSkillsPage'),
-)
+export const AdminSkillsPage = lazy(() => import('../pages/AdminSkillsPage'))
 
 export const AdminContentPage = lazy(
-    () => import('../features/admin/content/AdminContentPage'),
+  () => import('../features/admin/content/AdminContentPage'),
 )
 
 export const AdminContentNewPage = lazy(
-    () => import('../features/admin/content/AdminContentNewPage'),
+  () => import('../features/admin/content/AdminContentNewPage'),
 )
 
 export const AdminContentPreviewPage = lazy(
-    () => import('../features/admin/content/AdminContentPreviewPage'),
+  () => import('../features/admin/content/AdminContentPreviewPage'),
 )
 
-export const ContentPage = lazy(
-    () => import('../pages/ContentPage')
-)
+export const ContentPage = lazy(() => import('../pages/ContentPage'))
 
 export const AdminContentEditPage = lazy(
-    () => import('../features/admin/content/AdminContentEditPage'),
+  () => import('../features/admin/content/AdminContentEditPage'),
 )
 
 export const CandidateMatchesPage = lazy(
-    () => import('../pages/CandidateMatchesPage'),
+  () => import('../pages/CandidateMatchesPage'),
 )

@@ -2,9 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import ErrorState from '../components/feedback/ErrorState'
 import LoadingState from '../components/feedback/LoadingState'
-import Tabs from '../components/Tabs/Tabs'
 import CandidateSkills from '../features/candidate/CandidateSkills'
-import CandidateCvUpload from '../features/candidate/CandidateCvUpload'
 import { useAuth } from '../features/auth/useAuth'
 import {
   createCandidateProfile,
@@ -36,11 +34,7 @@ import {
   validDate,
 } from '../validation/validators'
 import type { ValidationError } from '../validation/validationTypes'
-import CandidateCvBuilder from '../features/candidate/CandidateCvBuilder'
 import './ProfilePage.css'
-
-type ProfileTab = 'account' | 'candidate'
-type CandidateSectionTab = 'skills' | 'professional' | 'cv'
 
 function formatNullable(value: string | null, notSpecified: string) {
   return value || notSpecified
@@ -515,10 +509,13 @@ function RecruiterProfileForm({
 }
 
 function ProfilePage() {
-  const location = useLocation()
   const { user, updateUser } = useAuth()
+  const location = useLocation()
   const isDemo = user?.isDemo === true
   const { language, t } = useTranslation()
+
+  const requestedTab = new URLSearchParams(location.search).get('tab')
+  const activeTab = requestedTab === 'candidate' ? 'candidate' : 'account'
 
   const [candidateProfile, setCandidateProfile] =
     useState<CandidateProfile | null>(null)
@@ -532,14 +529,17 @@ function ProfilePage() {
   const [retryCount, setRetryCount] = useState(0)
   const [editingProfile, setEditingProfile] = useState(false)
   const [profileSubmitting, setProfileSubmitting] = useState(false)
+
   const [accountForm, setAccountForm] = useState({
     firstName: user?.firstName ?? '',
     lastName: user?.lastName ?? '',
   })
+
   const [jobTitle, setJobTitle] = useState('')
   const [recruiterLoading, setRecruiterLoading] = useState(false)
   const [recruiterError, setRecruiterError] = useState<string | null>(null)
   const [recruiterRetryCount, setRecruiterRetryCount] = useState(0)
+
   const [candidateErrors, setCandidateErrors] = useState<CandidateFormErrors>(
     {},
   )
@@ -547,57 +547,9 @@ function ProfilePage() {
   const [recruiterErrors, setRecruiterErrors] = useState<RecruiterFormErrors>(
     {},
   )
-  const [activeTab, setActiveTab] = useState<ProfileTab>(() => {
-    const params = new URLSearchParams(location.search)
 
-    return params.get('tab') === 'candidate' ? 'candidate' : 'account'
-  })
-
-  const [activeCandidateSection, setActiveCandidateSection] =
-    useState<CandidateSectionTab>('skills')
-
-  const [showCandidateProfile, setShowCandidateProfile] = useState(true)
-
-  useEffect(() => {
-    const params = new URLSearchParams(location.search)
-
-    if (user?.role === 'CANDIDATE') {
-      setActiveTab(params.get('tab') === 'candidate' ? 'candidate' : 'account')
-    }
-  }, [location.search, user?.role])
-
-  useEffect(() => {
-    if (
-      user?.role !== 'CANDIDATE' ||
-      activeTab !== 'candidate' ||
-      location.hash !== '#candidate-cv' ||
-      loading ||
-      !candidateProfile
-    ) {
-      return
-    }
-
-    if (activeCandidateSection !== 'cv') {
-      setActiveCandidateSection('cv')
-      return
-    }
-
-    const frameId = requestAnimationFrame(() => {
-      document.getElementById('candidate-cv')?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start',
-      })
-    })
-
-    return () => cancelAnimationFrame(frameId)
-  }, [
-    activeTab,
-    location.hash,
-    user?.role,
-    loading,
-    candidateProfile,
-    activeCandidateSection,
-  ])
+  const isCandidate = user?.role === 'CANDIDATE'
+  const isRecruiter = user?.role === 'RECRUITER'
 
   useEffect(() => {
     setAccountForm({
@@ -607,7 +559,7 @@ function ProfilePage() {
   }, [user])
 
   useEffect(() => {
-    if (!user || user.role !== 'CANDIDATE') {
+    if (!isCandidate) {
       return
     }
 
@@ -655,10 +607,10 @@ function ProfilePage() {
     return () => {
       cancelled = true
     }
-  }, [user, retryCount, t])
+  }, [isCandidate, retryCount, t])
 
   useEffect(() => {
-    if (!user || user.role !== 'RECRUITER') {
+    if (!isRecruiter) {
       return
     }
 
@@ -690,7 +642,7 @@ function ProfilePage() {
     return () => {
       cancelled = true
     }
-  }, [user, recruiterRetryCount, t])
+  }, [isRecruiter, recruiterRetryCount, t])
 
   function clearCandidateError(field: CandidateField) {
     setCandidateErrors((current) => {
@@ -821,7 +773,6 @@ function ProfilePage() {
 
       setCandidateProfile(refreshedProfile)
       setFormValue(toInput(refreshedProfile))
-
       setEditing(false)
       setCandidateErrors({})
 
@@ -862,7 +813,6 @@ function ProfilePage() {
     if (isDemo) return
 
     const accountIsValid = validateAccountForm()
-
     const recruiterIsValid =
       user?.role !== 'RECRUITER' || validateRecruiterForm()
 
@@ -976,37 +926,19 @@ function ProfilePage() {
     <section className="profile-page">
       <div className="profile-header">
         <div>
-          <h1>{t('profile.title')}</h1>
+          <h1>
+            {isCandidate
+              ? activeTab === 'candidate'
+                ? t('profile.candidateProfile')
+                : t('profile.myAccount')
+              : t('profile.title')}
+          </h1>
         </div>
       </div>
 
       {success && <p role="status">{success}</p>}
 
-      {user?.role === 'CANDIDATE' && (
-        <Tabs
-          tabs={[
-            {
-              id: 'account',
-              label: t('profile.accountInformation'),
-            },
-            {
-              id: 'candidate',
-              label: t('profile.candidateProfile'),
-            },
-          ]}
-          activeTab={activeTab}
-          onChange={(tabId) => {
-            setActiveTab(tabId as ProfileTab)
-
-            if (tabId === 'candidate') {
-              setShowCandidateProfile(true)
-            }
-          }}
-          ariaLabel={t('profile.title')}
-        />
-      )}
-
-      {user?.role === 'RECRUITER' ? (
+      {isRecruiter && (
         <section className="profile-section" aria-labelledby="account-heading">
           <div className="profile-section-header">
             <div>
@@ -1128,15 +1060,12 @@ function ProfilePage() {
             </>
           )}
         </section>
-      ) : activeTab === 'account' ? (
-        <section
-          id="panel-account"
-          className="profile-section"
-          role="tabpanel"
-          aria-labelledby="tab-account"
-        >
+      )}
+
+      {isCandidate && activeTab === 'account' && (
+        <section className="profile-section" aria-labelledby="account-heading">
           <div className="profile-section-header profile-section-header-actions">
-            <h2>{t('profile.accountInformation')}</h2>
+            <h2 id="account-heading">{t('profile.accountInformation')}</h2>
 
             {!editingProfile &&
               (isDemo ? (
@@ -1274,24 +1203,44 @@ function ProfilePage() {
               </div>
             </dl>
           )}
-
-          {user?.role !== 'CANDIDATE' && error && (
-            <ErrorState
-              title={t('profile.profileUnavailable')}
-              message={error}
-              onRetry={() => setError(null)}
-            />
-          )}
         </section>
-      ) : (
-        user?.role === 'CANDIDATE' &&
-        activeTab === 'candidate' && (
+      )}
+
+      {isCandidate && activeTab === 'candidate' && (
+        <>
           <section
-            id="panel-candidate"
             className="profile-section"
-            role="tabpanel"
-            aria-labelledby="tab-candidate"
+            aria-labelledby="candidate-profile-heading"
           >
+            <div className="profile-section-header profile-section-header-actions">
+              <h2 id="candidate-profile-heading">
+                {t('profile.candidateProfile')}
+              </h2>
+
+              {!loading &&
+                !error &&
+                !editing &&
+                candidateProfile &&
+                (isDemo ? (
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    disabled
+                    title={t('demo.profileEditDisabled')}
+                  >
+                    {t('profile.editProfile')}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={startEditing}
+                  >
+                    {t('profile.editProfile')}
+                  </button>
+                ))}
+            </div>
+
             {loading && <LoadingState message={t('profile.loading')} />}
 
             {error && !loading && (
@@ -1305,186 +1254,100 @@ function ProfilePage() {
               />
             )}
 
-            {!loading && !isDemo && editing && (
-              <>
-                <div className="profile-section-header">
-                  <h2>{t('profile.candidateProfile')}</h2>
-                </div>
+            {!loading && !error && editing && (
+              <ProfileForm
+                value={formValue}
+                errors={candidateErrors}
+                submitting={submitting}
+                submitLabel={t('profile.saveProfile')}
+                savingLabel={t('common.saving')}
+                cancelLabel={t('common.cancel')}
+                onChange={setFormValue}
+                onClearError={clearCandidateError}
+                onSubmit={() => void handleSubmit()}
+                onCancel={cancelEditing}
+              />
+            )}
 
-                <ProfileForm
-                  value={formValue}
-                  errors={candidateErrors}
-                  submitting={submitting}
-                  submitLabel={t('profile.saveProfile')}
-                  savingLabel={t('common.saving')}
-                  cancelLabel={t('common.cancel')}
-                  onChange={setFormValue}
-                  onClearError={clearCandidateError}
-                  onSubmit={() => void handleSubmit()}
-                  onCancel={cancelEditing}
+            {!loading && !error && !editing && candidateProfile && (
+              <>
+                <CandidatePhotoUpload
+                  candidateProfile={candidateProfile}
+                  isDemo={isDemo}
+                  onUpdated={setCandidateProfile}
                 />
-              </>
-            )}
 
-            {!loading && !editing && candidateProfile && (
-              <>
-                {showCandidateProfile && (
-                  <>
-                    <div className="profile-section-header profile-section-header-actions">
-                      <h2>{t('profile.candidateProfile')}</h2>
-
-                      {isDemo ? (
-                        <button
-                          type="button"
-                          className="btn btn-secondary"
-                          disabled
-                          title={t('demo.profileEditDisabled')}
-                        >
-                          {t('profile.editProfile')}
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          className="btn btn-secondary"
-                          onClick={startEditing}
-                        >
-                          {t('profile.editProfile')}
-                        </button>
+                <dl className="profile-details">
+                  <div>
+                    <dt>{t('profile.headline')}</dt>
+                    <dd>
+                      {formatNullable(
+                        candidateProfile.headline,
+                        t('common.notSpecified'),
                       )}
-                    </div>
-
-                    <CandidatePhotoUpload
-                      candidateProfile={candidateProfile}
-                      isDemo={isDemo}
-                      onUpdated={setCandidateProfile}
-                    />
-
-                    <dl className="profile-details">
-                      <div>
-                        <dt>{t('profile.firstName')}</dt>
-                        <dd>{user?.firstName || t('common.notSpecified')}</dd>
-                      </div>
-
-                      <div>
-                        <dt>{t('profile.lastName')}</dt>
-                        <dd>{user?.lastName || t('common.notSpecified')}</dd>
-                      </div>
-
-                      <div>
-                        <dt>{t('profile.headline')}</dt>
-                        <dd>
-                          {formatNullable(
-                            candidateProfile.headline,
-                            t('common.notSpecified'),
-                          )}
-                        </dd>
-                      </div>
-
-                      <div>
-                        <dt>{t('profile.summary')}</dt>
-                        <dd>
-                          {formatNullable(
-                            candidateProfile.summary,
-                            t('common.notSpecified'),
-                          )}
-                        </dd>
-                      </div>
-
-                      <div>
-                        <dt>{t('common.location')}</dt>
-                        <dd>
-                          {formatNullable(
-                            candidateProfile.location,
-                            t('common.notSpecified'),
-                          )}
-                        </dd>
-                      </div>
-
-                      <div>
-                        <dt>{t('common.salary')}</dt>
-                        <dd>
-                          {formatSalary(
-                            candidateProfile.salaryMin,
-                            candidateProfile.salaryMax,
-                            candidateProfile.currency,
-                            language,
-                            t('common.upTo'),
-                            t('common.from'),
-                            t('common.notSpecified'),
-                          )}
-                        </dd>
-                      </div>
-
-                      <div>
-                        <dt>{t('profile.remotePreference')}</dt>
-                        <dd>
-                          {formatNullable(
-                            candidateProfile.remotePreference,
-                            t('common.notSpecified'),
-                          )}
-                        </dd>
-                      </div>
-
-                      <div>
-                        <dt>{t('profile.availability')}</dt>
-                        <dd>
-                          {formatDate(
-                            candidateProfile.availabilityDate,
-                            language,
-                            t('common.notSpecified'),
-                          )}
-                        </dd>
-                      </div>
-                    </dl>
-                  </>
-                )}
-
-                <div className="candidate-section-tabs">
-                  <Tabs
-                    tabs={[
-                      {
-                        id: 'skills',
-                        label: t('candidateSkills.title'),
-                      },
-                      {
-                        id: 'professional',
-                        label: t('professionalProfile.title'),
-                      },
-                      {
-                        id: 'cv',
-                        label: t('profile.myCv'),
-                      },
-                    ]}
-                    activeTab={activeCandidateSection}
-                    onChange={(tabId) => {
-                      setActiveCandidateSection(tabId as CandidateSectionTab)
-                      setShowCandidateProfile(false)
-                    }}
-                    ariaLabel={t('profile.candidateProfile')}
-                  />
-                </div>
-
-                {activeCandidateSection === 'skills' && <CandidateSkills />}
-
-                {activeCandidateSection === 'professional' && (
-                  <CandidateProfessionalProfile />
-                )}
-
-                {activeCandidateSection === 'cv' && (
-                  <div id="candidate-cv">
-                    <CandidateCvBuilder />
-
-                    <CandidateCvUpload
-                      candidateProfile={candidateProfile}
-                      isDemo={isDemo}
-                      onUploaded={setCandidateProfile}
-                    />
+                    </dd>
                   </div>
-                )}
+
+                  <div>
+                    <dt>{t('profile.summary')}</dt>
+                    <dd>
+                      {formatNullable(
+                        candidateProfile.summary,
+                        t('common.notSpecified'),
+                      )}
+                    </dd>
+                  </div>
+
+                  <div>
+                    <dt>{t('common.location')}</dt>
+                    <dd>
+                      {formatNullable(
+                        candidateProfile.location,
+                        t('common.notSpecified'),
+                      )}
+                    </dd>
+                  </div>
+
+                  <div>
+                    <dt>{t('common.salary')}</dt>
+                    <dd>
+                      {formatSalary(
+                        candidateProfile.salaryMin,
+                        candidateProfile.salaryMax,
+                        candidateProfile.currency,
+                        language,
+                        t('common.upTo'),
+                        t('common.from'),
+                        t('common.notSpecified'),
+                      )}
+                    </dd>
+                  </div>
+
+                  <div>
+                    <dt>{t('profile.remotePreference')}</dt>
+                    <dd>
+                      {formatNullable(
+                        candidateProfile.remotePreference,
+                        t('common.notSpecified'),
+                      )}
+                    </dd>
+                  </div>
+
+                  <div>
+                    <dt>{t('profile.availability')}</dt>
+                    <dd>
+                      {formatDate(
+                        candidateProfile.availabilityDate,
+                        language,
+                        t('common.notSpecified'),
+                      )}
+                    </dd>
+                  </div>
+                </dl>
               </>
             )}
 
-            {!isDemo && !loading && !editing && !candidateProfile && !error && (
+            {!loading && !error && !editing && !candidateProfile && !isDemo && (
               <ProfileForm
                 value={formValue}
                 errors={candidateErrors}
@@ -1497,8 +1360,65 @@ function ProfilePage() {
                 onSubmit={() => void handleSubmit()}
               />
             )}
+
+            {!loading && !error && !candidateProfile && isDemo && (
+              <p>{t('profile.profileUnavailable')}</p>
+            )}
           </section>
-        )
+
+          {!loading && !error && candidateProfile && (
+            <>
+              <section className="profile-section">
+                <div className="profile-section-header">
+                  <h2>{t('candidateSkills.title')}</h2>
+                </div>
+
+                <CandidateSkills />
+              </section>
+
+              <section className="profile-section">
+                <div className="profile-section-header">
+                  <h2>{t('professionalProfile.title')}</h2>
+                </div>
+
+                <CandidateProfessionalProfile />
+              </section>
+            </>
+          )}
+        </>
+      )}
+
+      {!isCandidate && !isRecruiter && (
+        <section className="profile-section">
+          <h2>{t('profile.accountInformation')}</h2>
+
+          <dl className="profile-details">
+            <div>
+              <dt>{t('profile.firstName')}</dt>
+              <dd>{user?.firstName}</dd>
+            </div>
+
+            <div>
+              <dt>{t('profile.lastName')}</dt>
+              <dd>{user?.lastName}</dd>
+            </div>
+
+            <div>
+              <dt>{t('common.email')}</dt>
+              <dd>{user?.email}</dd>
+            </div>
+
+            <div>
+              <dt>{t('common.role')}</dt>
+              <dd>{user?.role}</dd>
+            </div>
+
+            <div>
+              <dt>{t('common.status')}</dt>
+              <dd>{user?.status}</dd>
+            </div>
+          </dl>
+        </section>
       )}
     </section>
   )

@@ -66,8 +66,13 @@ type UserActionsProps = {
   languageSwitcher: ReactNode
   isUserMenuOpen: boolean
   setIsUserMenuOpen: React.Dispatch<React.SetStateAction<boolean>>
-  profileLabel: string
-  onProfileClick: () => void
+  myAccountLabel: string
+  myProfileLabel: string
+  careerToolsLabel: string
+  showCandidateMenu: boolean
+  onUserMenuLinkClick: () => void
+  currentProfileTab: string
+  currentPath: string
 }
 
 function UserActions({
@@ -77,8 +82,13 @@ function UserActions({
   languageSwitcher,
   isUserMenuOpen,
   setIsUserMenuOpen,
-  profileLabel,
-  onProfileClick,
+  myAccountLabel,
+  myProfileLabel,
+  careerToolsLabel,
+  showCandidateMenu,
+  onUserMenuLinkClick,
+  currentProfileTab,
+  currentPath,
 }: UserActionsProps) {
   return (
     <div className="main-nav__user-actions">
@@ -107,12 +117,38 @@ function UserActions({
           hidden={!isUserMenuOpen}
         >
           <NavLink
-            to="/profile"
-            className="main-nav__link"
-            onClick={onProfileClick}
+            to="/profile?tab=account"
+            className={() =>
+              `main-nav__link${currentProfileTab === 'account' ? ' active' : ''}`
+            }
+            onClick={onUserMenuLinkClick}
           >
-            {profileLabel}
+            {myAccountLabel}
           </NavLink>
+
+          {showCandidateMenu && (
+            <NavLink
+              to="/profile?tab=candidate"
+              className={() =>
+                `main-nav__link${currentProfileTab === 'candidate' ? ' active' : ''}`
+              }
+              onClick={onUserMenuLinkClick}
+            >
+              {myProfileLabel}
+            </NavLink>
+          )}
+
+          {showCandidateMenu && (
+            <NavLink
+              to="/career-tools"
+              className={() =>
+                `main-nav__link${currentPath === '/career-tools' ? ' active' : ''}`
+              }
+              onClick={onUserMenuLinkClick}
+            >
+              {careerToolsLabel}
+            </NavLink>
+          )}
         </div>
       </div>
 
@@ -141,7 +177,19 @@ function Layout() {
   )
 
   const [isRecruitmentMenuOpen, setIsRecruitmentMenuOpen] = useState(false)
-  const [isCareerMenuOpen, setIsCareerMenuOpen] = useState(false)
+
+  const careerPaths = ['/jobs', '/matches', '/applications', '/my-cv']
+  const currentPath = getPathWithoutLocale(location.pathname)
+  const isCareerRoute = careerPaths.includes(currentPath)
+
+  const currentProfileTab =
+    currentPath === '/profile'
+      ? new URLSearchParams(location.search).get('tab') === 'candidate'
+        ? 'candidate'
+        : 'account'
+      : ''
+
+  const [isCareerMenuOpen, setIsCareerMenuOpen] = useState(isCareerRoute)
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false)
 
   const [isMobileViewport, setIsMobileViewport] = useState(
@@ -151,8 +199,6 @@ function Layout() {
   const isAdmin = user?.role === 'ADMIN'
   const isCandidate = user?.role === 'CANDIDATE'
   const isRecruiter = user?.role === 'RECRUITER'
-
-  const currentPath = getPathWithoutLocale(location.pathname)
 
   const publicFooterPaths = [
     '/',
@@ -181,6 +227,8 @@ function Layout() {
 
   useEffect(() => {
     setIsMobileNavOpen(false)
+    setIsUserMenuOpen(false)
+    setIsRecruitmentMenuOpen(false)
   }, [location.pathname])
 
   useEffect(() => {
@@ -220,6 +268,9 @@ function Layout() {
       if (event.key === 'Escape') {
         setIsMobileNavOpen(false)
         setIsAdminNavOpen(false)
+        setIsCareerMenuOpen(false)
+        setIsRecruitmentMenuOpen(false)
+        setIsUserMenuOpen(false)
       }
     }
 
@@ -234,6 +285,8 @@ function Layout() {
     logout()
     setIsMobileNavOpen(false)
     setIsAdminNavOpen(false)
+    setIsCareerMenuOpen(false)
+    setIsUserMenuOpen(false)
     navigate(getLocalizedPath('/login', language), {
       replace: true,
     })
@@ -245,6 +298,16 @@ function Layout() {
 
   function closeMobileNav() {
     setIsMobileNavOpen(false)
+  }
+
+  function closeCareerMenu() {
+    setIsCareerMenuOpen(false)
+    closeMobileNav()
+  }
+
+  function closeUserMenu() {
+    setIsUserMenuOpen(false)
+    closeMobileNav()
   }
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -262,8 +325,13 @@ function Layout() {
       languageSwitcher={languageSwitcher}
       isUserMenuOpen={isUserMenuOpen}
       setIsUserMenuOpen={setIsUserMenuOpen}
-      profileLabel={t('common.profile')}
-      onProfileClick={() => setIsUserMenuOpen(false)}
+      myAccountLabel={t('profile.myAccount')}
+      myProfileLabel={t('common.profile')}
+      careerToolsLabel={t('profile.careerTools')}
+      showCandidateMenu={isCandidate}
+      onUserMenuLinkClick={closeUserMenu}
+      currentProfileTab={currentProfileTab}
+      currentPath={currentPath}
     />
   )
 
@@ -384,6 +452,7 @@ function Layout() {
             {accountLinks(closeAdminNav)}
             {userActions}
           </div>
+
           {isAdminNavOpen && (
             <button
               className="admin-sidebar__overlay"
@@ -475,9 +544,9 @@ function Layout() {
                             className="main-nav__link recruiter-candidate-nav__trigger"
                             aria-expanded={isRecruitmentMenuOpen}
                             aria-controls="recruiter-subnav"
-                            onClick={() => {
+                            onClick={() =>
                               setIsRecruitmentMenuOpen((isOpen) => !isOpen)
-                            }}
+                            }
                           >
                             {t('dashboard.recruiter.recruitment')}
                             <span
@@ -494,7 +563,10 @@ function Layout() {
                             <NavLink
                               to="/recruiter/jobs"
                               className={navLinkClass}
-                              onClick={() => setIsRecruitmentMenuOpen(false)}
+                              onClick={() => {
+                                setIsRecruitmentMenuOpen(false)
+                                closeMobileNav()
+                              }}
                             >
                               {t('dashboard.recruiter.jobs')}
                             </NavLink>
@@ -502,7 +574,10 @@ function Layout() {
                             <NavLink
                               to="/recruiter/matches"
                               className={navLinkClass}
-                              onClick={() => setIsRecruitmentMenuOpen(false)}
+                              onClick={() => {
+                                setIsRecruitmentMenuOpen(false)
+                                closeMobileNav()
+                              }}
                             >
                               {t('common.myMatches')}
                             </NavLink>
@@ -510,23 +585,27 @@ function Layout() {
                             <NavLink
                               to="/recruiter/applications"
                               className={navLinkClass}
-                              onClick={() => setIsRecruitmentMenuOpen(false)}
+                              onClick={() => {
+                                setIsRecruitmentMenuOpen(false)
+                                closeMobileNav()
+                              }}
                             >
                               {t('common.applications')}
                             </NavLink>
                           </div>
                         </div>
                       )}
+
                       {isCandidate && (
                         <div className="recruiter-candidate-nav__group">
                           <button
                             type="button"
-                            className="main-nav__link recruiter-candidate-nav__trigger"
+                            className={`main-nav__link recruiter-candidate-nav__trigger${isCareerRoute ? ' active' : ''}`}
                             aria-expanded={isCareerMenuOpen}
-                            aria-controls="candidate-subnav"
-                            onClick={() => {
+                            aria-controls="candidate-career-subnav"
+                            onClick={() =>
                               setIsCareerMenuOpen((isOpen) => !isOpen)
-                            }}
+                            }
                           >
                             {t('dashboard.candidate.myCareer')}
                             <span
@@ -536,14 +615,14 @@ function Layout() {
                           </button>
 
                           <div
-                            id="candidate-subnav"
+                            id="candidate-career-subnav"
                             className="recruiter-candidate-nav__submenu"
                             hidden={!isCareerMenuOpen}
                           >
                             <NavLink
                               to="/jobs"
                               className={navLinkClass}
-                              onClick={() => setIsCareerMenuOpen(false)}
+                              onClick={closeCareerMenu}
                             >
                               {t('common.findJobs')}
                             </NavLink>
@@ -551,7 +630,7 @@ function Layout() {
                             <NavLink
                               to="/matches"
                               className={navLinkClass}
-                              onClick={() => setIsCareerMenuOpen(false)}
+                              onClick={closeCareerMenu}
                             >
                               {t('common.myMatches')}
                             </NavLink>
@@ -559,15 +638,15 @@ function Layout() {
                             <NavLink
                               to="/applications"
                               className={navLinkClass}
-                              onClick={() => setIsCareerMenuOpen(false)}
+                              onClick={closeCareerMenu}
                             >
                               {t('common.applications')}
                             </NavLink>
 
                             <NavLink
-                              to="/profile?tab=candidate"
+                              to="/my-cv"
                               className={navLinkClass}
-                              onClick={() => setIsCareerMenuOpen(false)}
+                              onClick={closeCareerMenu}
                             >
                               {t('profile.myCv')}
                             </NavLink>
@@ -627,6 +706,7 @@ function Layout() {
           <main id="main-content" className="app-content">
             <Outlet />
           </main>
+
           {showPublicFooter && (
             <footer className="site-footer">
               <div className="site-footer__inner">

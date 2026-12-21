@@ -1,6 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from '../test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 
 import ProfilePage from '../../src/pages/ProfilePage'
@@ -111,21 +110,11 @@ const mockedUpdateCandidateProfile = vi.mocked(updateCandidateProfile)
 const mockedGetRecruiterProfile = vi.mocked(getRecruiterProfile)
 const mockedUpdateRecruiterProfile = vi.mocked(updateRecruiterProfile)
 
-function renderProfilePage() {
+function renderProfilePage(tab: 'account' | 'candidate' = 'account') {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[`/profile?tab=${tab}`]}>
       <ProfilePage />
     </MemoryRouter>,
-  )
-}
-
-async function openCandidateProfileTab(
-  user: ReturnType<typeof userEvent.setup>,
-) {
-  await user.click(
-    screen.getByRole('tab', {
-      name: 'Candidate profile',
-    }),
   )
 }
 
@@ -157,8 +146,7 @@ describe('ProfilePage', () => {
   it('shows loading state', () => {
     mockedGetCandidateProfile.mockReturnValue(new Promise(() => undefined))
 
-    renderProfilePage()
-    fireEvent.click(screen.getByRole('tab', { name: 'Candidate profile' }))
+    renderProfilePage('candidate')
 
     expect(screen.getByRole('status')).toHaveTextContent(
       'Loading candidate profile...',
@@ -166,8 +154,7 @@ describe('ProfilePage', () => {
   })
 
   it('loads and displays the candidate profile', async () => {
-    renderProfilePage()
-    fireEvent.click(screen.getByRole('tab', { name: 'Candidate profile' }))
+    renderProfilePage('candidate')
 
     expect(await screen.findByText('Frontend Developer')).toBeInTheDocument()
     expect(screen.getByText('Experienced developer')).toBeInTheDocument()
@@ -177,8 +164,7 @@ describe('ProfilePage', () => {
   it('shows an error when loading the profile fails', async () => {
     mockedGetCandidateProfile.mockRejectedValue(new Error('Request failed'))
 
-    renderProfilePage()
-    fireEvent.click(screen.getByRole('tab', { name: 'Candidate profile' }))
+    renderProfilePage('candidate')
 
     expect(
       await screen.findByRole('heading', {
@@ -202,8 +188,7 @@ describe('ProfilePage', () => {
       .mockRejectedValueOnce(new Error('Request failed'))
       .mockResolvedValueOnce(candidateProfile)
 
-    renderProfilePage()
-    fireEvent.click(screen.getByRole('tab', { name: 'Candidate profile' }))
+    renderProfilePage('candidate')
 
     expect(
       await screen.findByRole('heading', {
@@ -229,8 +214,7 @@ describe('ProfilePage', () => {
       new ApiError(404, 'Profile not found'),
     )
 
-    renderProfilePage()
-    fireEvent.click(screen.getByRole('tab', { name: 'Candidate profile' }))
+    renderProfilePage('candidate')
 
     expect(await screen.findByLabelText('Headline')).toBeInTheDocument()
 
@@ -244,8 +228,6 @@ describe('ProfilePage', () => {
   })
 
   it('creates a candidate profile', async () => {
-    const user = userEvent.setup()
-
     mockedGetCandidateProfile.mockRejectedValueOnce(
       new ApiError(404, 'Profile not found'),
     )
@@ -258,9 +240,7 @@ describe('ProfilePage', () => {
     mockedCreateCandidateProfile.mockResolvedValue(createdProfile)
     mockedGetCandidateProfile.mockResolvedValueOnce(createdProfile)
 
-    renderProfilePage()
-
-    await openCandidateProfileTab(user)
+    renderProfilePage('candidate')
 
     const headline = await screen.findByLabelText('Headline')
 
@@ -288,13 +268,9 @@ describe('ProfilePage', () => {
   })
 
   it('updates the candidate profile', async () => {
-    const user = userEvent.setup()
+    renderProfilePage('candidate')
 
-    renderProfilePage()
-
-    await openCandidateProfileTab(user)
-
-    const candidateSection = await screen.findByRole('tabpanel', {
+    const candidateSection = await screen.findByRole('region', {
       name: 'Candidate profile',
     })
 
@@ -337,17 +313,13 @@ describe('ProfilePage', () => {
   })
 
   it('shows an error when creating the profile fails', async () => {
-    const user = userEvent.setup()
-
     mockedGetCandidateProfile.mockRejectedValue(
       new ApiError(404, 'Profile not found'),
     )
 
     mockedCreateCandidateProfile.mockRejectedValue(new Error('Request failed'))
 
-    renderProfilePage()
-
-    await openCandidateProfileTab(user)
+    renderProfilePage('candidate')
 
     await screen.findByLabelText('Headline')
 
@@ -363,15 +335,11 @@ describe('ProfilePage', () => {
   })
 
   it('shows an error when updating the profile fails', async () => {
-    const user = userEvent.setup()
-
     mockedUpdateCandidateProfile.mockRejectedValue(new Error('Request failed'))
 
-    renderProfilePage()
+    renderProfilePage('candidate')
 
-    await openCandidateProfileTab(user)
-
-    const candidateSection = await screen.findByRole('tabpanel', {
+    const candidateSection = await screen.findByRole('region', {
       name: 'Candidate profile',
     })
 

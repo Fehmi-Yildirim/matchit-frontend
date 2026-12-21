@@ -299,7 +299,7 @@ describe('application routes', () => {
 
     expect(
       await screen.findByRole('heading', {
-        name: 'Profile',
+        name: 'My Account',
       }, { timeout: 10000 }),
     ).toBeInTheDocument()
   }, 10000)

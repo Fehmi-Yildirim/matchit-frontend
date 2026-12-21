@@ -927,6 +927,8 @@ export const en = {
     saveRecruiterProfile: 'Save profile',
     cvTitle: 'My CV / Resume',
     myCv: 'My CV',
+    myAccount: 'My Account',
+    careerTools: 'Career Tools',
     cvDescription: 'Upload your professional CV to your candidate profile.',
     cvCurrent: 'Current CV',
     cvSelect: 'Select CV file',

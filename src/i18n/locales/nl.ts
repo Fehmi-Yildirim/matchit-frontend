@@ -958,6 +958,8 @@ export const nl: DeepString<typeof en> = {
     saveRecruiterProfile: 'Profiel opslaan',
     cvTitle: 'Mijn cv',
     myCv: 'Mijn cv',
+    myAccount: 'Mijn account',
+    careerTools: 'Carrièretools',
     cvDescription: 'Upload je cv naar je kandidaatprofiel.',
     cvCurrent: 'Huidig cv',
     cvSelect: 'Selecteer een cv-bestand',
