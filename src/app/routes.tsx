@@ -13,6 +13,8 @@ import {
   AdminContentPreviewPage,
   AdminUsersPage,
   ContentPage,
+  CandidateCareerToolsPage,
+  CandidateMyCvPage,
   CandidateApplicationDetailsPage,
   CandidateApplicationsPage,
   CandidateJobDetailsPage,
@@ -36,11 +38,9 @@ import NotFoundPage from '../pages/NotFoundPage'
 import { getLocalizedPath, type Language } from '../i18n/routing'
 
 function createAppRoute(path: '/' | '/nl', language: Language) {
-  const aboutSlug =
-    language === 'nl' ? 'over-deze-app' : 'about-this-app'
+  const aboutSlug = language === 'nl' ? 'over-deze-app' : 'about-this-app'
 
-  const registerSlug =
-    language === 'nl' ? 'registreren' : 'register'
+  const registerSlug = language === 'nl' ? 'registreren' : 'register'
 
   return {
     path,
@@ -138,6 +138,22 @@ function createAppRoute(path: '/' | '/nl', language: Language) {
                   </LazyPage>
                 ),
               },
+              {
+                path: 'my-cv',
+                element: (
+                  <LazyPage>
+                    <CandidateMyCvPage />
+                  </LazyPage>
+                ),
+              },
+              {
+                path: 'career-tools',
+                element: (
+                  <LazyPage>
+                    <CandidateCareerToolsPage />
+                  </LazyPage>
+                ),
+              },
             ],
           },
           {
@@ -159,10 +175,7 @@ function createAppRoute(path: '/' | '/nl', language: Language) {
           {
             path: 'recruiter/profile',
             element: (
-              <Navigate
-                to={getLocalizedPath('/profile', language)}
-                replace
-              />
+              <Navigate to={getLocalizedPath('/profile', language)} replace />
             ),
           },
           {
