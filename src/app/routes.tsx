@@ -32,6 +32,7 @@ import {
   RecruiterJobsPage,
   RecruiterMatchesPage,
   RegisterPage,
+  ResetPasswordPage,
 } from './lazyPages'
 import LandingPage from '../pages/LandingPage'
 import LoginPage from '../pages/LoginPage'
@@ -41,6 +42,8 @@ import { getLocalizedPath, type Language } from '../i18n/routing'
 function createAppRoute(path: '/' | '/nl', language: Language) {
   const aboutSlug = language === 'nl' ? 'over-deze-app' : 'about-this-app'
   const registerSlug = language === 'nl' ? 'registreren' : 'register'
+  const resetPasswordSlug =
+    language === 'nl' ? 'wachtwoord-resetten' : 'reset-password'
   const forgotPasswordSlug =
     language === 'nl' ? 'wachtwoord-vergeten' : 'forgot-password'
 
@@ -81,6 +84,10 @@ function createAppRoute(path: '/' | '/nl', language: Language) {
       {
         path: forgotPasswordSlug,
         element: <ForgotPasswordPage />,
+      },
+      {
+        path: resetPasswordSlug,
+        element: <ResetPasswordPage />,
       },
       {
         path: registerSlug,

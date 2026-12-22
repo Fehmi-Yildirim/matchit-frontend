@@ -35,6 +35,14 @@ const localizedPaths: Record<string, Record<Language, string>> = {
     en: '/forgot-password',
     nl: '/wachtwoord-vergeten',
   },
+  '/reset-password': {
+    en: '/reset-password',
+    nl: '/wachtwoord-resetten',
+  },
+  '/wachtwoord-resetten': {
+    en: '/reset-password',
+    nl: '/wachtwoord-resetten',
+  },
 }
 
 export function getLanguageFromPath(pathname: string): Language {

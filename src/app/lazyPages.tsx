@@ -93,3 +93,7 @@ export const CandidateMatchesPage = lazy(
 export const ForgotPasswordPage = lazy(
   () => import('../pages/ForgotPasswordPage'),
 )
+
+export const ResetPasswordPage = lazy(
+  () => import('../pages/ResetPasswordPage'),
+)
