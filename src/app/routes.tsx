@@ -23,6 +23,7 @@ import {
   CandidateJobApplicationPage,
   CompanyManagement,
   DashboardPage,
+  ForgotPasswordPage,
   ProfilePage,
   RecruiterApplicationDetailsPage,
   RecruiterApplicationsPage,
@@ -39,8 +40,9 @@ import { getLocalizedPath, type Language } from '../i18n/routing'
 
 function createAppRoute(path: '/' | '/nl', language: Language) {
   const aboutSlug = language === 'nl' ? 'over-deze-app' : 'about-this-app'
-
   const registerSlug = language === 'nl' ? 'registreren' : 'register'
+  const forgotPasswordSlug =
+    language === 'nl' ? 'wachtwoord-vergeten' : 'forgot-password'
 
   return {
     path,
@@ -75,6 +77,10 @@ function createAppRoute(path: '/' | '/nl', language: Language) {
       {
         path: 'login',
         element: <LoginPage />,
+      },
+      {
+        path: forgotPasswordSlug,
+        element: <ForgotPasswordPage />,
       },
       {
         path: registerSlug,

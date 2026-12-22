@@ -189,6 +189,15 @@ export const en = {
   },
 
   auth: {
+    forgotPasswordTitle: 'Forgot your password?',
+    forgotPasswordDescription:
+      'Enter your email address and we will send you a password reset link if an account exists.',
+    sendResetLink: 'Send reset link',
+    sendingResetLink: 'Sending...',
+    forgotPasswordSuccess:
+      'If an account exists for this email address, a password reset link has been sent.',
+    forgotPasswordFailed:
+      'Unable to request a password reset. Please try again.',
     password: 'Password',
     accountType: 'Account type',
     emailRequired: 'Email is required.',

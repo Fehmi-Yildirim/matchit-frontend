@@ -1,8 +1,12 @@
 import type {
   AuthResponse,
+  ForgotPasswordRequest,
+  ForgotPasswordResponse,
   LoginRequest,
   RegisterRequest,
   RegisterResponse,
+  ResetPasswordRequest,
+  ResetPasswordResponse,
   UpdateUserRequest,
 } from '@matchit/shared-core'
 import { apiClient } from '../../services/api/apiClient'
@@ -35,4 +39,22 @@ export function updateCurrentUser(
 
 export function demoLogin(role: DemoLoginRole): Promise<AuthResponse> {
   return apiClient.postPublic<AuthResponse>('/auth/demo-login', { role })
+}
+
+export function forgotPassword(
+  data: ForgotPasswordRequest,
+): Promise<ForgotPasswordResponse> {
+  return apiClient.postPublic<ForgotPasswordResponse>(
+    '/auth/forgot-password',
+    data,
+  )
+}
+
+export function resetPassword(
+  data: ResetPasswordRequest,
+): Promise<ResetPasswordResponse> {
+  return apiClient.postPublic<ResetPasswordResponse>(
+    '/auth/reset-password',
+    data,
+  )
 }

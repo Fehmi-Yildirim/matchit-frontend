@@ -89,3 +89,7 @@ export const AdminContentEditPage = lazy(
 export const CandidateMatchesPage = lazy(
   () => import('../pages/CandidateMatchesPage'),
 )
+
+export const ForgotPasswordPage = lazy(
+  () => import('../pages/ForgotPasswordPage'),
+)

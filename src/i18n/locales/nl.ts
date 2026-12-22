@@ -197,6 +197,15 @@ export const nl: DeepString<typeof en> = {
   },
 
   auth: {
+    forgotPasswordTitle: 'Wachtwoord vergeten?',
+    forgotPasswordDescription:
+      'Vul je e-mailadres in. Als er een account bestaat, ontvang je een link om je wachtwoord opnieuw in te stellen.',
+    sendResetLink: 'Verstuur resetlink',
+    sendingResetLink: 'Bezig met versturen...',
+    forgotPasswordSuccess:
+      'Als er een account bestaat voor dit e-mailadres, is er een link verstuurd om je wachtwoord opnieuw in te stellen.',
+    forgotPasswordFailed:
+      'Het aanvragen van een wachtwoordreset is niet gelukt. Probeer het opnieuw.',
     password: 'Wachtwoord',
     accountType: 'Accounttype',
     emailRequired: 'E-mail is verplicht.',

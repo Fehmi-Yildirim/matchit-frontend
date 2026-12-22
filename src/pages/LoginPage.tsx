@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation, Link } from 'react-router-dom'
+import { getLanguageFromPath, getLocalizedPath } from '../i18n/routing'
 import { useAuth } from '../features/auth/useAuth'
 import { useTranslation } from '../i18n/useTranslation'
 import './LoginPage.css'
@@ -12,6 +13,9 @@ function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
+
+  const location = useLocation()
+  const language = getLanguageFromPath(location.pathname)
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -82,6 +86,9 @@ function LoginPage() {
             autoComplete="current-password"
             aria-describedby={error ? 'login-error' : undefined}
           />
+          <Link to={getLocalizedPath('/forgot-password', language)}>
+            {t('auth.forgotPasswordTitle')}
+          </Link>
         </div>
 
         {error && (
