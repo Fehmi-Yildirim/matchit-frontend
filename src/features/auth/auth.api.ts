@@ -3,6 +3,7 @@ import type {
   LoginRequest,
   RegisterRequest,
   RegisterResponse,
+  UpdateUserRequest,
 } from '@matchit/shared-core'
 import { apiClient } from '../../services/api/apiClient'
 import type { DemoLoginRole } from '../../types/auth'
@@ -24,11 +25,6 @@ export function getCurrentUser(options?: {
   }
 
   return apiClient.get<CurrentUser>('/users/me')
-}
-
-export interface UpdateUserRequest {
-  firstName: string
-  lastName: string
 }
 
 export function updateCurrentUser(
