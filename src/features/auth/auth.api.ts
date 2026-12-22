@@ -1,29 +1,24 @@
-import { apiClient } from '../../services/api/apiClient'
 import type {
   AuthResponse,
   LoginRequest,
   RegisterRequest,
   RegisterResponse,
-  DemoLoginRole,
-} from '../../types/auth'
+} from '@matchit/shared-core'
+import { apiClient } from '../../services/api/apiClient'
+import type { DemoLoginRole } from '../../types/auth'
 import type { CurrentUser } from '../../types/user'
 
-export function register(
-  data: RegisterRequest,
-): Promise<RegisterResponse> {
-  return apiClient.postPublic<RegisterResponse>(
-    '/auth/register',
-    data,
-  )
+export function register(data: RegisterRequest): Promise<RegisterResponse> {
+  return apiClient.postPublic<RegisterResponse>('/auth/register', data)
 }
 
 export function login(data: LoginRequest): Promise<AuthResponse> {
   return apiClient.postPublic<AuthResponse>('/auth/login', data)
 }
 
-export function getCurrentUser(
-  options?: { trackLoading?: boolean },
-): Promise<CurrentUser> {
+export function getCurrentUser(options?: {
+  trackLoading?: boolean
+}): Promise<CurrentUser> {
   if (options?.trackLoading === false) {
     return apiClient.getQuietly<CurrentUser>('/users/me')
   }
@@ -43,8 +38,5 @@ export function updateCurrentUser(
 }
 
 export function demoLogin(role: DemoLoginRole): Promise<AuthResponse> {
-  return apiClient.postPublic<AuthResponse>(
-    '/auth/demo-login',
-    { role },
-  )
+  return apiClient.postPublic<AuthResponse>('/auth/demo-login', { role })
 }
