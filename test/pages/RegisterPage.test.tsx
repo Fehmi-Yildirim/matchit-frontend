@@ -1,9 +1,4 @@
-
-import {
-  render,
-  screen,
-  waitFor,
-} from '../test-utils'
+import { render, screen, waitFor } from '../test-utils'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
@@ -25,7 +20,6 @@ const registrationResponse = {
     lastName: 'User',
     role: 'CANDIDATE' as const,
     status: 'PENDING' as const,
-    isDemo: false,
     createdAt: '2026-12-23T00:00:00.000Z',
   },
   message: 'Registration received',
@@ -77,12 +71,8 @@ describe('RegisterPage', () => {
     expect(screen.getByLabelText('Last name')).toBeInTheDocument()
     expect(screen.getByLabelText('Email')).toBeInTheDocument()
     expect(screen.getByLabelText('Password')).toBeInTheDocument()
-    expect(
-      screen.getByLabelText('Account type'),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('button', { name: 'Register' }),
-    ).toBeInTheDocument()
+    expect(screen.getByLabelText('Account type')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Register' })).toBeInTheDocument()
   })
 
   it('submits recruiter registration data', async () => {
@@ -105,14 +95,9 @@ describe('RegisterPage', () => {
       email: 'recruiter@example.com',
     })
 
-    await user.selectOptions(
-      screen.getByLabelText('Account type'),
-      'RECRUITER',
-    )
+    await user.selectOptions(screen.getByLabelText('Account type'), 'RECRUITER')
 
-    await user.click(
-      screen.getByRole('button', { name: 'Register' }),
-    )
+    await user.click(screen.getByRole('button', { name: 'Register' }))
 
     await waitFor(() => {
       expect(mockedRegister).toHaveBeenCalledWith({
@@ -141,9 +126,7 @@ describe('RegisterPage', () => {
       email: '  test@example.com  ',
     })
 
-    await user.click(
-      screen.getByRole('button', { name: 'Register' }),
-    )
+    await user.click(screen.getByRole('button', { name: 'Register' }))
 
     await waitFor(() => {
       expect(mockedRegister).toHaveBeenCalledWith({
@@ -171,9 +154,7 @@ describe('RegisterPage', () => {
       firstName: '',
     })
 
-    await user.click(
-      screen.getByRole('button', { name: 'Register' }),
-    )
+    await user.click(screen.getByRole('button', { name: 'Register' }))
 
     expect(screen.getByRole('alert')).toHaveTextContent(
       'First name is required.',
@@ -194,9 +175,7 @@ describe('RegisterPage', () => {
       email: 'invalid-email',
     })
 
-    await user.click(
-      screen.getByRole('button', { name: 'Register' }),
-    )
+    await user.click(screen.getByRole('button', { name: 'Register' }))
 
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Enter a valid email address.',
@@ -217,9 +196,7 @@ describe('RegisterPage', () => {
       password: 'short',
     })
 
-    await user.click(
-      screen.getByRole('button', { name: 'Register' }),
-    )
+    await user.click(screen.getByRole('button', { name: 'Register' }))
 
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Password must be at least 8 characters.',
@@ -239,9 +216,7 @@ describe('RegisterPage', () => {
 
     await fillRegistrationForm(user)
 
-    await user.click(
-      screen.getByRole('button', { name: 'Register' }),
-    )
+    await user.click(screen.getByRole('button', { name: 'Register' }))
 
     expect(
       await screen.findByRole('heading', {
@@ -253,9 +228,10 @@ describe('RegisterPage', () => {
       screen.getByText(/awaiting administrator approval/i),
     ).toBeInTheDocument()
 
-    expect(
-      screen.getByRole('link', { name: 'Back to login' }),
-    ).toHaveAttribute('href', '/login')
+    expect(screen.getByRole('link', { name: 'Back to login' })).toHaveAttribute(
+      'href',
+      '/login',
+    )
 
     expect(
       screen.queryByRole('heading', { name: 'Register' }),
@@ -267,9 +243,7 @@ describe('RegisterPage', () => {
   it('shows an API error when registration fails', async () => {
     const user = userEvent.setup()
 
-    mockedRegister.mockRejectedValue(
-      new Error('Unable to create account'),
-    )
+    mockedRegister.mockRejectedValue(new Error('Unable to create account'))
 
     render(
       <MemoryRouter>
@@ -279,12 +253,10 @@ describe('RegisterPage', () => {
 
     await fillRegistrationForm(user)
 
-    await user.click(
-      screen.getByRole('button', { name: 'Register' }),
-    )
+    await user.click(screen.getByRole('button', { name: 'Register' }))
 
-    expect(
-      await screen.findByRole('alert'),
-    ).toHaveTextContent('Registration failed.')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Registration failed.',
+    )
   })
 })

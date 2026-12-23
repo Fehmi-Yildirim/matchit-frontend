@@ -61,7 +61,6 @@ describe('application routes', () => {
     ).toBeInTheDocument()
   })
 
-
   it('renders the Dutch landing page at /nl/', async () => {
     mockedGetAccessToken.mockReturnValue(null)
 
@@ -152,9 +151,13 @@ describe('application routes', () => {
     )
 
     expect(
-      await screen.findByRole('heading', {
-        name: 'Register',
-      }, { timeout: 5000 }),
+      await screen.findByRole(
+        'heading',
+        {
+          name: 'Register',
+        },
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument()
   })
 
@@ -205,8 +208,6 @@ describe('application routes', () => {
       role: 'CANDIDATE',
       status: 'ACTIVE',
       isDemo: false,
-      candidate: null,
-      recruiter: null,
       createdAt: '2026-01-01T00:00:00.000Z',
       updatedAt: '2026-01-01T00:00:00.000Z',
     })
@@ -255,18 +256,18 @@ describe('application routes', () => {
     )
 
     expect(
-      await screen.findByRole('heading', {
-        name: 'Dashboard',
-      }, { timeout: 5000 }),
+      await screen.findByRole(
+        'heading',
+        {
+          name: 'Dashboard',
+        },
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument()
 
-    expect(
-      await screen.findByText('75% complete'),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('75% complete')).toBeInTheDocument()
 
-    expect(
-      await screen.findByText('Total applications'),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('Total applications')).toBeInTheDocument()
 
     expect(mockedGetCandidateDashboard).toHaveBeenCalledTimes(1)
     expect(mockedGetRecruiterDashboard).not.toHaveBeenCalled()
@@ -283,8 +284,6 @@ describe('application routes', () => {
       role: 'CANDIDATE',
       status: 'ACTIVE',
       isDemo: false,
-      candidate: null,
-      recruiter: null,
       createdAt: '2026-01-01T00:00:00.000Z',
       updatedAt: '2026-01-01T00:00:00.000Z',
     })
@@ -298,9 +297,13 @@ describe('application routes', () => {
     )
 
     expect(
-      await screen.findByRole('heading', {
-        name: 'My Account',
-      }, { timeout: 10000 }),
+      await screen.findByRole(
+        'heading',
+        {
+          name: 'My Account',
+        },
+        { timeout: 10000 },
+      ),
     ).toBeInTheDocument()
   }, 10000)
 

@@ -169,8 +169,6 @@ describe('DashboardPage', () => {
       role: 'CANDIDATE',
       status: 'ACTIVE',
       isDemo: false,
-      candidate: null,
-      recruiter: null,
       createdAt: '2026-01-01T00:00:00.000Z',
       updatedAt: '2026-01-01T00:00:00.000Z',
     })
@@ -188,9 +186,7 @@ describe('DashboardPage', () => {
       }),
     ).toBeInTheDocument()
 
-    expect(
-      await screen.findByText('75% complete'),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('75% complete')).toBeInTheDocument()
   })
 
   it('loads the candidate dashboard endpoint for candidates', async () => {
@@ -205,9 +201,7 @@ describe('DashboardPage', () => {
   it('displays candidate dashboard statistics and recent data', async () => {
     renderDashboardPage()
 
-    expect(
-      await screen.findByText('Total applications'),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('Total applications')).toBeInTheDocument()
 
     expect(screen.getByText('Available jobs')).toBeInTheDocument()
     expect(screen.getByText('Skills')).toBeInTheDocument()
@@ -238,9 +232,7 @@ describe('DashboardPage', () => {
     renderDashboardPage()
 
     expect(
-      await screen.findByText(
-        'You have not submitted any applications yet.',
-      ),
+      await screen.findByText('You have not submitted any applications yet.'),
     ).toBeInTheDocument()
 
     expect(
@@ -262,9 +254,7 @@ describe('DashboardPage', () => {
     ).toBeInTheDocument()
 
     expect(
-      screen.getByText(
-        'Unable to load the dashboard. Try again.',
-      ),
+      screen.getByText('Unable to load the dashboard. Try again.'),
     ).toBeInTheDocument()
 
     screen.getByRole('button', { name: 'Retry' }).click()
@@ -273,9 +263,7 @@ describe('DashboardPage', () => {
       expect(mockedGetCandidateDashboard).toHaveBeenCalledTimes(2)
     })
 
-    expect(
-      await screen.findByText('75% complete'),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('75% complete')).toBeInTheDocument()
   })
 
   it('renders the recruiter dashboard for recruiters', async () => {
@@ -287,17 +275,13 @@ describe('DashboardPage', () => {
       role: 'RECRUITER',
       status: 'ACTIVE',
       isDemo: false,
-      candidate: null,
-      recruiter: null,
       createdAt: '2026-01-01T00:00:00.000Z',
       updatedAt: '2026-01-01T00:00:00.000Z',
     })
 
     renderDashboardPage()
 
-    expect(
-      await screen.findByText('Tech Company'),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('Tech Company')).toBeInTheDocument()
 
     expect(screen.getByText('Senior Recruiter')).toBeInTheDocument()
     expect(screen.getByText('4')).toBeInTheDocument()
@@ -314,8 +298,6 @@ describe('DashboardPage', () => {
       role: 'RECRUITER',
       status: 'ACTIVE',
       isDemo: false,
-      candidate: null,
-      recruiter: null,
       createdAt: '2026-01-01T00:00:00.000Z',
       updatedAt: '2026-01-01T00:00:00.000Z',
     })
@@ -337,8 +319,6 @@ describe('DashboardPage', () => {
       role: 'RECRUITER',
       status: 'ACTIVE',
       isDemo: false,
-      candidate: null,
-      recruiter: null,
       createdAt: '2026-01-01T00:00:00.000Z',
       updatedAt: '2026-01-01T00:00:00.000Z',
     })

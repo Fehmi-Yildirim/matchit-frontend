@@ -34,29 +34,4 @@ export interface UserProfile extends User {
   isDemo: boolean
 }
 
-export interface CurrentUser extends UserProfile {
-  candidate: CandidateSummary | null
-  recruiter: RecruiterSummary | null
-}
-
-export interface CandidateSummary {
-  id: string
-  headline: string | null
-  summary: string | null
-  location: string | null
-  salaryMin: string | null
-  salaryMax: string | null
-  currency: string | null
-  availabilityDate: string | null
-  remotePreference: string | null
-  createdAt: string
-  updatedAt: string
-}
-
-export interface RecruiterSummary {
-  id: string
-  companyId: string | null
-  jobTitle: string | null
-  createdAt: string
-  updatedAt: string
-}
+export type CurrentUser = UserProfile
