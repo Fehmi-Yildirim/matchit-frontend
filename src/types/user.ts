@@ -1,15 +1,10 @@
-import type {
-  User,
-  UserProfile,
-  UserRole,
-  UserStatus,
-} from '@matchit/shared-core'
-
 export const USER_ROLES = {
   CANDIDATE: 'CANDIDATE',
   RECRUITER: 'RECRUITER',
   ADMIN: 'ADMIN',
 } as const
+
+export type UserRole = (typeof USER_ROLES)[keyof typeof USER_ROLES]
 
 export const USER_STATUSES = {
   ACTIVE: 'ACTIVE',
@@ -19,7 +14,25 @@ export const USER_STATUSES = {
   DELETED: 'DELETED',
 } as const
 
-export type { User, UserRole, UserStatus }
+export type UserStatus = (typeof USER_STATUSES)[keyof typeof USER_STATUSES]
+
+export interface UserBase {
+  id: string
+  email: string
+  firstName: string
+  lastName: string
+  role: UserRole
+  status: UserStatus
+}
+
+export interface User extends UserBase {
+  createdAt: string
+  updatedAt: string
+}
+
+export interface UserProfile extends User {
+  isDemo: boolean
+}
 
 export interface CurrentUser extends UserProfile {
   candidate: CandidateSummary | null

@@ -15,7 +15,6 @@
     "test:ui": "vitest --ui"
   },
   "dependencies": {
-    "@matchit/shared-core": "github:Fehmi-Yildirim/matchit-shared-core#4914db43a6946e99add73bd84f4fa82876230bed",
     "@tiptap/extension-link": "^3.31.3",
     "@tiptap/extension-placeholder": "^3.31.3",
     "@tiptap/extension-underline": "^3.31.3",

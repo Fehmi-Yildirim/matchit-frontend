@@ -1,7 +1,10 @@
-import type { AdminUpdateUserRequest, User } from '@matchit/shared-core'
+import type { User, UserRole, UserStatus } from '../../types/user'
 import { apiClient } from '../../services/api/apiClient'
 
-export type UpdateUserRequest = AdminUpdateUserRequest
+export interface UpdateUserRequest {
+  role?: UserRole
+  status?: UserStatus
+}
 
 export async function getUsers(): Promise<User[]> {
   return apiClient.get<User[]>('/users')

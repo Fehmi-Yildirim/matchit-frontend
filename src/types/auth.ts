@@ -1,4 +1,4 @@
-import type { UserRole } from '@matchit/shared-core'
+import type { UserRole } from './user'
 
 export type {
   AuthUser,
@@ -6,6 +6,6 @@ export type {
   LoginRequest,
   RegisterRequest,
   RegisterResponse,
-} from '@matchit/shared-core'
+} from '../features/auth/auth.types'
 
 export type DemoLoginRole = Extract<UserRole, 'CANDIDATE' | 'RECRUITER'>

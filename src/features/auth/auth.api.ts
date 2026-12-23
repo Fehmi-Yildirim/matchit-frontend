@@ -8,7 +8,7 @@ import type {
   ResetPasswordRequest,
   ResetPasswordResponse,
   UpdateUserRequest,
-} from '@matchit/shared-core'
+} from './auth.types'
 import { apiClient } from '../../services/api/apiClient'
 import type { DemoLoginRole } from '../../types/auth'
 import type { CurrentUser } from '../../types/user'

@@ -26,6 +26,7 @@ const registrationResponse = {
     role: 'CANDIDATE' as const,
     status: 'PENDING' as const,
     isDemo: false,
+    createdAt: '2026-12-23T00:00:00.000Z',
   },
   message: 'Registration received',
 }
