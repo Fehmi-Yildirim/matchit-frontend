@@ -609,6 +609,22 @@
   width: min(100% - 72px, 1440px);
 }
 
+.main-nav__link--cta {
+  background-color: #e11179;
+  color: #fff;
+  border-radius: 6px;
+  padding: 0.5rem 0.875rem;
+}
+
+.main-nav__link--cta:hover {
+  filter: brightness(0.92);
+}
+
+.main-nav__link--cta:focus-visible {
+  outline: 2px solid #e11179;
+  outline-offset: 3px;
+}
+
 /* ========================================
    Footer
    ======================================== */
@@ -632,7 +648,7 @@
 }
 
 .site-footer__inner span {
-  color: var(--layout-text-muted, var(--layout-text));
+  color: var(--layout-muted);
   font-size: 0.875rem;
   line-height: 1.5;
 }
