@@ -1,0 +1,24 @@
+.contact-page {
+  width: 100%;
+  padding: 3rem 1.5rem;
+}
+
+.contact-page__container {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.contact-page__header {
+  margin-bottom: 2rem;
+}
+
+.contact-page__header h1 {
+  margin: 0 0 0.75rem;
+}
+
+.contact-page__header p {
+  margin: 0;
+  color: var(--color-text-secondary, #666);
+  line-height: 1.6;
+}

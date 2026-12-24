@@ -22,6 +22,7 @@ import {
   CandidateMatchesPage,
   CandidateJobApplicationPage,
   CompanyManagement,
+  ContactPage,
   DashboardPage,
   ForgotPasswordPage,
   ProfilePage,
@@ -75,6 +76,14 @@ function createAppRoute(path: '/' | '/nl', language: Language) {
             to={getLocalizedPath('/about-this-app', language)}
             replace
           />
+        ),
+      },
+      {
+        path: 'contact',
+        element: (
+          <LazyPage>
+            <ContactPage />
+          </LazyPage>
         ),
       },
       {

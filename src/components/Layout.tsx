@@ -59,6 +59,40 @@ function LanguageSwitcher({ language, setLanguage, t }: LanguageSwitcherProps) {
   )
 }
 
+type PublicNavigationProps = {
+  onNavigate: () => void
+}
+
+function PublicNavigation({ onNavigate }: PublicNavigationProps) {
+  const { t } = useTranslation()
+
+  const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+    `main-nav__link${isActive ? ' active' : ''}`
+
+  return (
+    <>
+      <NavLink to="/" end className={navLinkClass} onClick={onNavigate}>
+        {t('common.home')}
+      </NavLink>
+
+      <NavLink to="/about" end className={navLinkClass} onClick={onNavigate}>
+        {t('common.aboutThisApp')}
+      </NavLink>
+
+      <NavLink
+        to="/contact"
+        end
+        className={({ isActive }) =>
+          `main-nav__link main-nav__link--cta${isActive ? ' active' : ''}`
+        }
+        onClick={onNavigate}
+      >
+        {t('contact.title')}
+      </NavLink>
+    </>
+  )
+}
+
 type UserActionsProps = {
   user: AuthUser
   onLogout: () => void
@@ -205,6 +239,7 @@ function Layout() {
     '/about',
     '/about-this-app',
     '/over-deze-app',
+    '/contact',
     '/login',
     '/register',
     '/registreren',
@@ -215,7 +250,8 @@ function Layout() {
   const isPublicPage =
     currentPath === '/' ||
     currentPath === '/about-this-app' ||
-    currentPath === '/over-deze-app'
+    currentPath === '/over-deze-app' ||
+    currentPath === '/contact'
 
   const showAdminShell = isAuthenticated && isAdmin && !isPublicPage
 
@@ -519,23 +555,7 @@ function Layout() {
                 {isAuthenticated ? (
                   <>
                     <div className="main-nav__links">
-                      <NavLink
-                        to="/"
-                        end
-                        className={navLinkClass}
-                        onClick={closeMobileNav}
-                      >
-                        {t('common.home')}
-                      </NavLink>
-
-                      <NavLink
-                        to="/about"
-                        end
-                        className={navLinkClass}
-                        onClick={closeMobileNav}
-                      >
-                        {t('common.aboutThisApp')}
-                      </NavLink>
+                      <PublicNavigation onNavigate={closeMobileNav} />
 
                       {isRecruiter && (
                         <div className="recruiter-candidate-nav__group">
@@ -662,23 +682,7 @@ function Layout() {
                   </>
                 ) : (
                   <div className="main-nav__links">
-                    <NavLink
-                      to="/"
-                      end
-                      className={navLinkClass}
-                      onClick={closeMobileNav}
-                    >
-                      {t('common.home')}
-                    </NavLink>
-
-                    <NavLink
-                      to="/about"
-                      end
-                      className={navLinkClass}
-                      onClick={closeMobileNav}
-                    >
-                      {t('common.aboutThisApp')}
-                    </NavLink>
+                    <PublicNavigation onNavigate={closeMobileNav} />
 
                     <NavLink
                       to="/login"
