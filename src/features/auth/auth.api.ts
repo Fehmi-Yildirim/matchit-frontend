@@ -11,7 +11,7 @@ import type {
 } from './auth.types'
 import { apiClient } from '../../services/api/apiClient'
 import type { DemoLoginRole } from '../../types/auth'
-import type { CurrentUser } from '../../types/user'
+import type { CurrentUser, User } from '../../types/user'
 
 export function register(data: RegisterRequest): Promise<RegisterResponse> {
   return apiClient.postPublic<RegisterResponse>('/auth/register', data)
@@ -31,10 +31,8 @@ export function getCurrentUser(options?: {
   return apiClient.get<CurrentUser>('/users/me')
 }
 
-export function updateCurrentUser(
-  data: UpdateUserRequest,
-): Promise<CurrentUser> {
-  return apiClient.patch<CurrentUser>('/users/me', data)
+export function updateCurrentUser(data: UpdateUserRequest): Promise<User> {
+  return apiClient.patch<User>('/users/me', data)
 }
 
 export function demoLogin(role: DemoLoginRole): Promise<AuthResponse> {
