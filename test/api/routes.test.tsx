@@ -139,6 +139,28 @@ describe('application routes', () => {
     ).toBeInTheDocument()
   })
 
+  it('renders the contact page for unauthenticated users', async () => {
+    mockedGetAccessToken.mockReturnValue(null)
+
+    await router.navigate('/contact')
+
+    render(
+      <AuthProvider>
+        <RouterProvider router={router} />
+      </AuthProvider>,
+    )
+
+    expect(
+      await screen.findByRole(
+        'heading',
+        { name: 'Contact us' },
+        { timeout: 10000 },
+      ),
+    ).toBeInTheDocument()
+
+    expect(router.state.location.pathname).toBe('/contact')
+  })
+
   it('renders the register page at /register', async () => {
     mockedGetAccessToken.mockReturnValue(null)
 

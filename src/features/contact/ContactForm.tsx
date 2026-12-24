@@ -108,15 +108,20 @@ export default function ContactForm() {
       return
     }
 
+    const normalizedCompanyName = companyName.trim()
+
+    if (
+      requestType === 'COMMERCIAL' &&
+      (!normalizedCompanyName || !companySize || !desiredNextStep)
+    ) {
+      setError(t('contact.validation.companyFieldsRequired'))
+      return
+    }
+
     setIsLoading(true)
 
     try {
       if (requestType === 'COMMERCIAL') {
-        if (!companyName.trim() || !companySize || !desiredNextStep) {
-          setError(t('contact.validation.companyFieldsRequired'))
-          return
-        }
-
         await submitContactRequest({
           requestType: 'COMMERCIAL',
           category: category as CommercialContactCategory,
@@ -124,9 +129,9 @@ export default function ContactForm() {
           email: normalizedEmail,
           subject: normalizedSubject,
           message: normalizedMessage,
-          companyName: companyName.trim(),
-          companySize,
-          desiredNextStep,
+          companyName: normalizedCompanyName,
+          companySize: companySize as CompanySize,
+          desiredNextStep: desiredNextStep as DesiredNextStep,
         })
       } else {
         await submitContactRequest({

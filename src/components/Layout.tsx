@@ -216,7 +216,8 @@ function Layout() {
   const isPublicPage =
     currentPath === '/' ||
     currentPath === '/about-this-app' ||
-    currentPath === '/over-deze-app'
+    currentPath === '/over-deze-app' ||
+    currentPath === '/contact'
 
   const showAdminShell = isAuthenticated && isAdmin && !isPublicPage
 
