@@ -205,6 +205,7 @@ function Layout() {
     '/about',
     '/about-this-app',
     '/over-deze-app',
+    '/contact',
     '/login',
     '/register',
     '/registreren',
@@ -537,6 +538,15 @@ function Layout() {
                         {t('common.aboutThisApp')}
                       </NavLink>
 
+                      <NavLink
+                        to="/contact"
+                        end
+                        className={navLinkClass}
+                        onClick={closeMobileNav}
+                      >
+                        {t('contact.title')}
+                      </NavLink>
+
                       {isRecruiter && (
                         <div className="recruiter-candidate-nav__group">
                           <button
@@ -678,6 +688,15 @@ function Layout() {
                       onClick={closeMobileNav}
                     >
                       {t('common.aboutThisApp')}
+                    </NavLink>
+
+                    <NavLink
+                      to="/contact"
+                      end
+                      className={navLinkClass}
+                      onClick={closeMobileNav}
+                    >
+                      {t('contact.title')}
                     </NavLink>
 
                     <NavLink

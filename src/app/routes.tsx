@@ -99,10 +99,6 @@ function createAppRoute(path: '/' | '/nl', language: Language) {
         element: <ResetPasswordPage />,
       },
       {
-        path: 'contact',
-        element: <ContactPage />,
-      },
-      {
         path: registerSlug,
         element: (
           <LazyPage>
