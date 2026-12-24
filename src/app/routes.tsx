@@ -22,6 +22,7 @@ import {
   CandidateMatchesPage,
   CandidateJobApplicationPage,
   CompanyManagement,
+  ContactPage,
   DashboardPage,
   ForgotPasswordPage,
   ProfilePage,
@@ -78,6 +79,14 @@ function createAppRoute(path: '/' | '/nl', language: Language) {
         ),
       },
       {
+        path: 'contact',
+        element: (
+          <LazyPage>
+            <ContactPage />
+          </LazyPage>
+        ),
+      },
+      {
         path: 'login',
         element: <LoginPage />,
       },
@@ -88,6 +97,10 @@ function createAppRoute(path: '/' | '/nl', language: Language) {
       {
         path: resetPasswordSlug,
         element: <ResetPasswordPage />,
+      },
+      {
+        path: 'contact',
+        element: <ContactPage />,
       },
       {
         path: registerSlug,
