@@ -189,6 +189,25 @@ export const en = {
   },
 
   auth: {
+    resetPasswordTitle: 'Reset your password',
+    resetPasswordDescription: 'Enter your new password below.',
+    confirmPassword: 'Confirm password',
+    passwordsDoNotMatch: 'The passwords do not match.',
+    resetPasswordSubmit: 'Reset password',
+    resettingPassword: 'Resetting password...',
+    resetPasswordSuccess: 'Your password has been reset successfully.',
+    resetPasswordFailed:
+      'Unable to reset your password. The reset link may be invalid or expired.',
+    resetPasswordInvalidToken: 'The password reset link is invalid or missing.',
+    forgotPasswordTitle: 'Forgot your password?',
+    forgotPasswordDescription:
+      'Enter your email address and we will send you a password reset link if an account exists.',
+    sendResetLink: 'Send reset link',
+    sendingResetLink: 'Sending...',
+    forgotPasswordSuccess:
+      'If an account exists for this email address, a password reset link has been sent.',
+    forgotPasswordFailed:
+      'Unable to request a password reset. Please try again.',
     password: 'Password',
     accountType: 'Account type',
     emailRequired: 'Email is required.',

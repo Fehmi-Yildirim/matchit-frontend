@@ -1,8 +1,7 @@
-import { apiClient } from '../../services/api/apiClient'
 import type { User, UserRole, UserStatus } from '../../types/user'
+import { apiClient } from '../../services/api/apiClient'
 
 export interface UpdateUserRequest {
-  email?: string
   role?: UserRole
   status?: UserStatus
 }

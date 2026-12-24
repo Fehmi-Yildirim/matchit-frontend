@@ -1,10 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import {
-  getCurrentUser,
-  login,
-  demoLogin,
-  updateCurrentUser,
-} from './auth.api'
+import { getCurrentUser, login, demoLogin, updateCurrentUser } from './auth.api'
 import {
   getAccessToken,
   setAccessToken,
@@ -124,9 +119,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
   ): Promise<CurrentUser> => {
     const updatedUser = await updateCurrentUser({ firstName, lastName })
 
-    setUser(updatedUser)
+    const nextUser: CurrentUser = {
+      ...updatedUser,
+      isDemo: user?.isDemo ?? false,
+    }
 
-    return updatedUser
+    setUser(nextUser)
+
+    return nextUser
   }
 
   const logout = () => {
@@ -136,10 +136,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setCompanyStatus('not-required')
   }
 
-
-  const handleDemoLogin = async (
-    role: DemoLoginRole,
-  ): Promise<AuthUser> => {
+  const handleDemoLogin = async (role: DemoLoginRole): Promise<AuthUser> => {
     setIsLoading(true)
     publicApiLoading.start()
 
@@ -182,9 +179,5 @@ export function AuthProvider({ children }: AuthProviderProps) {
     demoLogin: handleDemoLogin,
   }
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  )
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
