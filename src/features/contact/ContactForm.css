@@ -86,6 +86,28 @@
   opacity: 0.65;
 }
 
+/* Field validation */
+.contact-form input[aria-invalid='true'],
+.contact-form select[aria-invalid='true'],
+.contact-form textarea[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.contact-form-field input[aria-invalid='true']:focus,
+.contact-form-field select[aria-invalid='true']:focus,
+.contact-form-field textarea[aria-invalid='true']:focus {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-danger) 12%, transparent);
+}
+
+.contact-form-field-error {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* General form feedback */
 .contact-form-error,
 .contact-form-success {
   margin: 0;
@@ -106,16 +128,17 @@
   border: 1px solid #bbf7d0;
 }
 
+/* Submit button */
 .contact-form > button[type='submit'] {
   align-self: flex-start;
-  min-height: 46px;
+  min-height: var(--button-height, 46px);
   padding: 0.75rem 1.75rem;
   font: inherit;
   font-weight: 600;
   color: #ffffff;
   background: var(--color-primary, #2563eb);
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--button-radius, 8px);
   cursor: pointer;
   transition:
     background-color 0.2s ease,
@@ -131,6 +154,7 @@
   opacity: 0.6;
 }
 
+/* Responsive layout */
 @media (max-width: 600px) {
   .contact-form {
     padding: 1.25rem;
