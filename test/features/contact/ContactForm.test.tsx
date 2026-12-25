@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import ContactForm from '../../../src/features/contact/ContactForm'
 import { submitContactRequest } from '../../../src/features/contact/contact.api'
-import { I18nProvider } from '../../../src/i18n/context'
+import { RouteI18nProvider } from '../../../src/i18n/context'
 
 vi.mock('../../../src/features/contact/contact.api', () => ({
   submitContactRequest: vi.fn(),
@@ -13,12 +13,12 @@ vi.mock('../../../src/features/contact/contact.api', () => ({
 
 const mockedSubmitContactRequest = vi.mocked(submitContactRequest)
 
-function renderContactForm() {
+function renderContactForm(path = '/en/contact') {
   return render(
-    <MemoryRouter>
-      <I18nProvider>
+    <MemoryRouter initialEntries={[path]}>
+      <RouteI18nProvider>
         <ContactForm />
-      </I18nProvider>
+      </RouteI18nProvider>
     </MemoryRouter>,
   )
 }
@@ -188,6 +188,29 @@ describe('ContactForm', () => {
     expect(await screen.findByRole('status')).toBeInTheDocument()
   })
 
+  it('submits the active Dutch language with a non-commercial request', async () => {
+    const user = userEvent.setup()
+
+    mockedSubmitContactRequest.mockResolvedValue({
+      message: 'Contact request received.',
+    })
+
+    renderContactForm('/nl/contact')
+
+    await fillBaseFields(user)
+
+    await user.click(screen.getByRole('button', { name: /bericht versturen/i }))
+
+    await waitFor(() => {
+      expect(mockedSubmitContactRequest).toHaveBeenCalledWith(
+        expect.objectContaining({
+          requestType: 'NON_COMMERCIAL',
+          language: 'nl',
+        }),
+      )
+    })
+  })
+
   it('submits a valid commercial request', async () => {
     const user = userEvent.setup()
 
@@ -282,7 +305,7 @@ describe('ContactForm', () => {
     expect(mockedSubmitContactRequest).toHaveBeenCalledTimes(1)
   })
 
-  it('resets the form after successful submission', async () => {
+  it('shows the success state after successful submission', async () => {
     const user = userEvent.setup()
 
     mockedSubmitContactRequest.mockResolvedValue({
@@ -297,16 +320,8 @@ describe('ContactForm', () => {
       screen.getByRole('button', { name: /contact|send|submit/i }),
     )
 
-    await screen.findByRole('status')
-
-    expect(getField<HTMLInputElement>('contact-name')).toHaveValue('')
-
-    expect(getField<HTMLInputElement>('contact-email')).toHaveValue('')
-
-    expect(getField<HTMLInputElement>('contact-subject')).toHaveValue('')
-
-    expect(getField<HTMLTextAreaElement>('contact-message')).toHaveValue('')
-
-    expect(getField<HTMLSelectElement>('contact-category')).toHaveValue('')
+    expect(await screen.findByRole('status')).toBeInTheDocument()
+    expect(document.querySelector('form.contact-form')).not.toBeInTheDocument()
+    expect(document.getElementById('contact-name')).not.toBeInTheDocument()
   })
 })

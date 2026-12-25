@@ -271,9 +271,17 @@ export default function ContactForm() {
     }
   }
 
+  if (success) {
+    return (
+      <p className="contact-form-success" role="status">
+        {t('contact.submitSuccess')}
+      </p>
+    )
+  }
+
   return (
     <form className="contact-form" onSubmit={handleSubmit} noValidate>
-      <fieldset disabled={isLoading || success}>
+      <fieldset disabled={isLoading}>
         <legend>{t('contact.requestType')}</legend>
 
         <label>
@@ -493,17 +501,9 @@ export default function ContactForm() {
         </p>
       )}
 
-      {success && (
-        <p className="contact-form-success" role="status">
-          {t('contact.submitSuccess')}
-        </p>
-      )}
-
-      {!success && (
-        <button type="submit" disabled={isLoading}>
-          {isLoading ? t('contact.submitting') : t('contact.submit')}
-        </button>
-      )}
+      <button type="submit" disabled={isLoading}>
+        {isLoading ? t('contact.submitting') : t('contact.submit')}
+      </button>
     </form>
   )
 }
