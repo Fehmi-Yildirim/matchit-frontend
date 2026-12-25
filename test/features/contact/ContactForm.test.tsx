@@ -174,6 +174,7 @@ describe('ContactForm', () => {
     await waitFor(() => {
       expect(mockedSubmitContactRequest).toHaveBeenCalledWith({
         requestType: 'NON_COMMERCIAL',
+        language: 'en',
         category: 'GENERAL',
         name: 'Test User',
         email: 'test@example.org',
@@ -246,6 +247,7 @@ describe('ContactForm', () => {
     await waitFor(() => {
       expect(mockedSubmitContactRequest).toHaveBeenCalledWith({
         requestType: 'COMMERCIAL',
+        language: 'en',
         category: 'PRODUCT_DEMO',
         name: 'Test User',
         email: 'test@example.org',
