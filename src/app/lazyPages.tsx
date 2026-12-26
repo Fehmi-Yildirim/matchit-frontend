@@ -98,4 +98,4 @@ export const ResetPasswordPage = lazy(
   () => import('../pages/ResetPasswordPage'),
 )
 
-export const ContactPage = lazy(() => import('../features/contact/ContactPage'))
+export const ContactPage = lazy(() => import('../pages/ContactPage'))

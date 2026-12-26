@@ -55,7 +55,11 @@ const nextSteps: DesiredNextStep[] = [
   'CONTACT',
 ]
 
-export default function ContactForm() {
+type ContactFormProps = {
+  onSuccess: () => void
+}
+
+export default function ContactForm({ onSuccess }: ContactFormProps) {
   const { t, language } = useTranslation()
 
   const [requestType, setRequestType] = useState<RequestType>('NON_COMMERCIAL')
@@ -255,6 +259,8 @@ export default function ContactForm() {
       }
 
       setSuccess(true)
+      onSuccess()
+
       setName('')
       setEmail('')
       setSubject('')
