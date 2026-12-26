@@ -56,7 +56,7 @@ const nextSteps: DesiredNextStep[] = [
 ]
 
 export default function ContactForm() {
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
 
   const [requestType, setRequestType] = useState<RequestType>('NON_COMMERCIAL')
   const [category, setCategory] = useState('')
@@ -232,6 +232,7 @@ export default function ContactForm() {
       if (requestType === 'COMMERCIAL') {
         await submitContactRequest({
           requestType: 'COMMERCIAL',
+          language,
           category: category as CommercialContactCategory,
           name: normalizedName,
           email: normalizedEmail,
@@ -244,6 +245,7 @@ export default function ContactForm() {
       } else {
         await submitContactRequest({
           requestType: 'NON_COMMERCIAL',
+          language,
           category: category as NonCommercialContactCategory,
           name: normalizedName,
           email: normalizedEmail,
@@ -269,9 +271,17 @@ export default function ContactForm() {
     }
   }
 
+  if (success) {
+    return (
+      <p className="contact-form-success" role="status">
+        {t('contact.submitSuccess')}
+      </p>
+    )
+  }
+
   return (
     <form className="contact-form" onSubmit={handleSubmit} noValidate>
-      <fieldset disabled={isLoading || success}>
+      <fieldset disabled={isLoading}>
         <legend>{t('contact.requestType')}</legend>
 
         <label>
@@ -491,17 +501,9 @@ export default function ContactForm() {
         </p>
       )}
 
-      {success && (
-        <p className="contact-form-success" role="status">
-          {t('contact.submitSuccess')}
-        </p>
-      )}
-
-      {!success && (
-        <button type="submit" disabled={isLoading}>
-          {isLoading ? t('contact.submitting') : t('contact.submit')}
-        </button>
-      )}
+      <button type="submit" disabled={isLoading}>
+        {isLoading ? t('contact.submitting') : t('contact.submit')}
+      </button>
     </form>
   )
 }

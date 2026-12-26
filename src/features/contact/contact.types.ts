@@ -1,3 +1,5 @@
+import type { Language } from '../../i18n'
+
 export type ContactRequestType = 'COMMERCIAL' | 'NON_COMMERCIAL'
 
 export type CommercialContactCategory =
@@ -11,6 +13,7 @@ export type CompanySize = '1-10' | '11-50' | '51-200' | '200+'
 export type DesiredNextStep = 'DEMO' | 'TRIAL' | 'PRICING_PROPOSAL' | 'CONTACT'
 
 interface ContactRequestBase {
+  language: Language
   name: string
   email: string
   subject: string
