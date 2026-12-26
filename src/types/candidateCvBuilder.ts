@@ -1,4 +1,18 @@
-export type CvTemplateId = 'modern' | 'professional' | 'minimal'
+export type CvTemplateId =
+  'modern' | 'executive' | 'minimal' | 'creative' | 'professional' | 'elegant'
+
+export interface CvTemplate {
+  id: CvTemplateId
+  name: string
+  accentColor: string
+  fontSize: number
+  fontFamily: 'Helvetica' | 'Times-Roman'
+  layout: 'single-column' | 'two-column'
+  headerAlignment: 'left' | 'center'
+  headerFontSize: number
+  sectionHeadingStyle: 'uppercase' | 'title-case'
+  showSectionDivider: boolean
+}
 
 export type CvSectionId =
   | 'summary'
@@ -7,17 +21,6 @@ export type CvSectionId =
   | 'skills'
   | 'certifications'
   | 'languages'
-
-export interface CvTemplate {
-  id: CvTemplateId
-  name: string
-  accentColor: string
-  fontSize: number
-  headerAlignment: 'left' | 'center'
-  headerFontSize: number
-  sectionHeadingStyle: 'uppercase' | 'title-case'
-  showSectionDivider: boolean
-}
 
 export interface CvPersonalInfo {
   firstName: string
