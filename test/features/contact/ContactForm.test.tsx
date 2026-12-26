@@ -17,7 +17,7 @@ function renderContactForm(path = '/en/contact') {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <RouteI18nProvider>
-        <ContactForm />
+        <ContactForm onSuccess={() => {}} />
       </RouteI18nProvider>
     </MemoryRouter>,
   )
