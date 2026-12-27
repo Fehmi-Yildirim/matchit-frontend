@@ -104,6 +104,7 @@ export interface CvBuilderOptions {
   template?: CvTemplateId
   sections?: CvSectionId[]
   includePhoto?: boolean
+  includeEmploymentType?: boolean
   content?: CvContentOverrides
 }
 
@@ -113,6 +114,7 @@ export interface CvPreview {
   personalInfo: CvPersonalInfo
   photoUrl: string | null
   includePhoto: boolean
+  includeEmploymentType: boolean
   headline: string | null
   summaryTitle: string
   summary: string | null

@@ -37,6 +37,7 @@ function CandidateCvBuilder() {
   const [summaryTitle, setSummaryTitle] = useState('')
   const [preview, setPreview] = useState<CvPreview | null>(null)
   const [includePhoto, setIncludePhoto] = useState(false)
+  const [includeEmploymentType, setIncludeEmploymentType] = useState(true)
   const [photoObjectUrl, setPhotoObjectUrl] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [previewLoading, setPreviewLoading] = useState(false)
@@ -116,6 +117,7 @@ function CandidateCvBuilder() {
       template,
       sections,
       includePhoto,
+      includeEmploymentType,
       content: {
         headline,
         summaryTitle: displayedSummaryTitle,
@@ -126,6 +128,7 @@ function CandidateCvBuilder() {
     template,
     sections,
     includePhoto,
+    includeEmploymentType,
     headline,
     displayedSummaryTitle,
     summary,
@@ -216,30 +219,41 @@ function CandidateCvBuilder() {
 
     if (section === 'experience') {
       return data.workExperiences.length
-        ? data.workExperiences.map((item, index) => (
-            <div
-              className="cv-preview-item"
-              key={`${item.companyName}-${index}`}
-            >
-              <strong>
-                {[item.jobTitle, item.companyName].filter(Boolean).join(' - ')}
-              </strong>
-              {item.employmentType && (
-                <p className="cv-preview-muted">
-                  {formatEmploymentType(item.employmentType)}
+        ? data.workExperiences.map((item, index) => {
+            const period = [
+              formatDate(item.startDate),
+              item.isCurrent ? 'Present' : formatDate(item.endDate),
+            ]
+              .filter(Boolean)
+              .join(' - ')
+
+            const details = [
+              data.includeEmploymentType !== false
+                ? formatEmploymentType(item.employmentType)
+                : '',
+              period,
+            ]
+              .filter(Boolean)
+              .join(' | ')
+
+            return (
+              <div
+                className="cv-preview-item"
+                key={`${item.companyName}-${index}`}
+              >
+                <p className="cv-experience-heading">
+                  <strong>
+                    {[item.jobTitle, item.companyName]
+                      .filter(Boolean)
+                      .join(' - ')}
+                  </strong>
+                  {details && <span> | {details}</span>}
                 </p>
-              )}
-              <p className="cv-preview-muted">
-                {[
-                  formatDate(item.startDate),
-                  item.isCurrent ? 'Present' : formatDate(item.endDate),
-                ]
-                  .filter(Boolean)
-                  .join(' - ')}
-              </p>
-              {item.description && <p>{item.description}</p>}
-            </div>
-          ))
+
+                {item.description && <p>{item.description}</p>}
+              </div>
+            )
+          })
         : null
     }
 
@@ -493,6 +507,17 @@ function CandidateCvBuilder() {
                 maxLength={5000}
                 onChange={(event) => setSummary(event.target.value)}
               />
+            </label>
+
+            <label className="cv-builder-photo-option">
+              <input
+                type="checkbox"
+                checked={includeEmploymentType}
+                onChange={(event) =>
+                  setIncludeEmploymentType(event.target.checked)
+                }
+              />
+              Include employment type in CV
             </label>
 
             {hasPhoto && (

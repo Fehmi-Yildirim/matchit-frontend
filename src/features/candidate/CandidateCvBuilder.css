@@ -71,7 +71,6 @@
 .cv-builder-panel > label {
   display: flex;
   gap: 0.6rem;
-  align-items: center;
   flex-direction: column;
   align-items: stretch;
   margin-top: 1rem;
@@ -368,8 +367,16 @@
   border-bottom: 1px solid var(--cv-accent, #2563eb);
 }
 
+/* Work experience and other CV items */
+
 .cv-preview-item {
   margin-bottom: 0.8rem;
+}
+
+.cv-preview-item strong {
+  display: block;
+  margin: 0 0 0.2rem;
+  line-height: 1.35;
 }
 
 .cv-preview-item h5 {
@@ -381,6 +388,11 @@
   margin: 0.2rem 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.cv-preview-item .cv-preview-muted {
+  margin: 0 0 0.3rem;
+  line-height: 1.35;
 }
 
 .cv-preview-sidebar h4 {
@@ -550,4 +562,13 @@
 .cv-preview-sidebar .cv-preview-contact p {
   align-items: flex-start;
   line-height: 1.4;
+}
+
+.cv-experience-heading {
+  margin: 0 0 0.3rem;
+  line-height: 1.4;
+}
+
+.cv-experience-heading strong {
+  display: inline;
 }
