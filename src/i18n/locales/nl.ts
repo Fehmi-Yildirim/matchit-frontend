@@ -1122,6 +1122,13 @@ export const nl: DeepString<typeof en> = {
     sectionOrder: 'Volgorde van onderdelen',
     moveUp: 'Omhoog verplaatsen',
     moveDown: 'Omlaag verplaatsen',
+    includeEmploymentType: 'Dienstverband opnemen in cv',
+    includePhoto: 'Profielfoto opnemen in cv',
+    noPhotoAvailable:
+      'Er is geen profielfoto beschikbaar. Je kunt een foto toevoegen aan je kandidaatprofiel.',
+    contact: 'Contactgegevens',
+    candidatePhotoAlt: 'Profielfoto van kandidaat',
+    expires: 'Verloopt',
     sectionLabels: {
       summary: 'Professionele samenvatting',
       experience: 'Werkervaring',

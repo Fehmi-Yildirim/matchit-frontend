@@ -485,21 +485,20 @@
   margin: 0 auto 1rem;
 }
 
-/* Profile photo option */
+/* CV builder options */
 
-.cv-builder-panel > label.cv-builder-photo-option {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 0.6rem;
+.cv-builder-option {
   margin-top: 1.25rem;
-  cursor: pointer;
 }
 
-.cv-builder-photo-option input[type='checkbox'] {
-  width: auto;
-  margin: 0;
-  flex: 0 0 auto;
+.cv-builder-option .global-toggle {
+  width: 100%;
+}
+
+.cv-builder-photo-hint {
+  margin-top: 1rem;
+  color: var(--text-muted, #6b7280);
+  font-size: 0.9rem;
 }
 
 .cv-builder-photo-hint {
@@ -530,9 +529,10 @@
   align-items: center;
   justify-content: center;
   flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
   color: var(--cv-accent, #2563eb);
-  font-size: 1.1em;
-  font-weight: 600;
+  stroke-width: 1.8;
 }
 
 /* Inline contact information in single-column templates */
@@ -571,4 +571,38 @@
 
 .cv-experience-heading strong {
   display: inline;
+}
+
+/* Education section */
+
+.cv-education-item {
+  margin-bottom: 1rem;
+}
+
+.cv-education-institution {
+  display: block;
+  margin-bottom: 0.2rem;
+  font-size: 1.05em;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.cv-education-qualification {
+  margin: 0.15rem 0 0.25rem;
+  color: #475569;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.cv-education-period {
+  margin: 0.15rem 0 0.35rem;
+  font-size: 0.9em;
+  line-height: 1.4;
+}
+
+.cv-education-description {
+  margin: 0.35rem 0 0;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }

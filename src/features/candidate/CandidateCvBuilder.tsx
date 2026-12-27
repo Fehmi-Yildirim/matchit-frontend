@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { CSSProperties } from 'react'
+import { Mail, MapPin } from 'lucide-react'
+import Toggle from '../../components/Toggle/Toggle'
 import {
   generateCandidateCv,
   getCandidateCvBuilder,
@@ -28,7 +30,8 @@ const DEFAULT_SECTIONS: CvSectionId[] = [
 ]
 
 function CandidateCvBuilder() {
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
+
   const [builderData, setBuilderData] = useState<CvBuilderData | null>(null)
   const [template, setTemplate] = useState<CvTemplateId>('modern')
   const [sections, setSections] = useState<CvSectionId[]>(DEFAULT_SECTIONS)
@@ -36,8 +39,8 @@ function CandidateCvBuilder() {
   const [summary, setSummary] = useState('')
   const [summaryTitle, setSummaryTitle] = useState('')
   const [preview, setPreview] = useState<CvPreview | null>(null)
-  const [includePhoto, setIncludePhoto] = useState(false)
-  const [includeEmploymentType, setIncludeEmploymentType] = useState(true)
+  const [includePhoto, setIncludePhoto] = useState(true)
+  const [includeEmploymentType, setIncludeEmploymentType] = useState(false)
   const [photoObjectUrl, setPhotoObjectUrl] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [previewLoading, setPreviewLoading] = useState(false)
@@ -221,15 +224,17 @@ function CandidateCvBuilder() {
       return data.workExperiences.length
         ? data.workExperiences.map((item, index) => {
             const period = [
-              formatDate(item.startDate),
-              item.isCurrent ? 'Present' : formatDate(item.endDate),
+              formatDate(item.startDate, language),
+              item.isCurrent
+                ? t('professionalProfile.present')
+                : formatDate(item.endDate, language),
             ]
               .filter(Boolean)
               .join(' - ')
 
             const details = [
               data.includeEmploymentType !== false
-                ? formatEmploymentType(item.employmentType)
+                ? formatEmploymentType(item.employmentType, t)
                 : '',
               period,
             ]
@@ -259,23 +264,31 @@ function CandidateCvBuilder() {
 
     if (section === 'education') {
       return data.educations.length
-        ? data.educations.map((item, index) => (
-            <div
-              className="cv-preview-item"
-              key={`${item.institutionName}-${index}`}
-            >
-              <strong>{item.institutionName}</strong>
-              <p>
-                {[item.degree, item.fieldOfStudy].filter(Boolean).join(' - ')}
-              </p>
-              <p className="cv-preview-muted">
-                {[formatDate(item.startDate), formatDate(item.endDate)]
-                  .filter(Boolean)
-                  .join(' - ')}
-              </p>
-              {item.description && <p>{item.description}</p>}
-            </div>
-          ))
+        ? data.educations.map((item, index) => {
+            const qualification = [item.degree, item.fieldOfStudy]
+              .filter(Boolean)
+              .join(' - ')
+
+            const period = [
+              formatDate(item.startDate, language),
+              formatDate(item.endDate, language),
+            ]
+              .filter(Boolean)
+              .join(' - ')
+
+            const details = [qualification, period].filter(Boolean).join(' | ')
+
+            return (
+              <div
+                className="cv-preview-item"
+                key={`${item.institutionName}-${index}`}
+              >
+                <strong>{item.institutionName}</strong>
+                {details && <p>{details}</p>}
+                {item.description && <p>{item.description}</p>}
+              </div>
+            )
+          })
         : null
     }
 
@@ -286,33 +299,54 @@ function CandidateCvBuilder() {
     }
 
     if (section === 'certifications') {
-      return data.certifications.length
-        ? data.certifications.map((item, index) => (
-            <div className="cv-preview-item" key={`${item.name}-${index}`}>
-              <strong>{item.name}</strong>
-              <p>{item.issuingOrganization}</p>
-              {item.issueDate && (
-                <p className="cv-preview-muted">
-                  Issued: {formatDate(item.issueDate)}
-                </p>
-              )}
-              {item.expirationDate && (
-                <p className="cv-preview-muted">
-                  Expires: {formatDate(item.expirationDate)}
-                </p>
-              )}
-              {item.credentialId && (
-                <p className="cv-preview-muted">
-                  Credential ID: {item.credentialId}
-                </p>
-              )}
-              {item.credentialUrl && (
-                <p className="cv-preview-muted">
-                  Credential URL: {item.credentialUrl}
-                </p>
-              )}
-            </div>
-          ))
+      const certifications = data.certifications.filter(
+        (item) =>
+          item.name ||
+          item.issuingOrganization ||
+          item.issueDate ||
+          item.expirationDate ||
+          item.credentialId ||
+          item.credentialUrl,
+      )
+
+      return certifications.length
+        ? certifications.map((item, index) => {
+            const details = [
+              item.issuingOrganization,
+              item.issueDate ? formatDate(item.issueDate, language) : '',
+            ]
+              .filter(Boolean)
+              .join(' | ')
+
+            return (
+              <div className="cv-preview-item" key={`${item.name}-${index}`}>
+                {item.name && <strong>{item.name}</strong>}
+
+                {details && <p>{details}</p>}
+
+                {item.expirationDate && (
+                  <p className="cv-preview-muted">
+                    {t('cvBuilder.expires')}:{' '}
+                    {formatDate(item.expirationDate, language)}
+                  </p>
+                )}
+
+                {item.credentialId && (
+                  <p className="cv-preview-muted">
+                    {t('professionalProfile.fields.credentialId')}:{' '}
+                    {item.credentialId}
+                  </p>
+                )}
+
+                {item.credentialUrl && (
+                  <p className="cv-preview-muted">
+                    {t('professionalProfile.fields.credentialUrl')}:{' '}
+                    {item.credentialUrl}
+                  </p>
+                )}
+              </div>
+            )
+          })
         : null
     }
 
@@ -509,32 +543,27 @@ function CandidateCvBuilder() {
               />
             </label>
 
-            <label className="cv-builder-photo-option">
-              <input
-                type="checkbox"
+            <div className="cv-builder-option">
+              <Toggle
+                label={t('cvBuilder.includeEmploymentType')}
                 checked={includeEmploymentType}
-                onChange={(event) =>
-                  setIncludeEmploymentType(event.target.checked)
-                }
+                onChange={setIncludeEmploymentType}
               />
-              Include employment type in CV
-            </label>
+            </div>
 
             {hasPhoto && (
-              <label className="cv-builder-photo-option">
-                <input
-                  type="checkbox"
+              <div className="cv-builder-option">
+                <Toggle
+                  label={t('cvBuilder.includePhoto')}
                   checked={includePhoto}
-                  onChange={(event) => setIncludePhoto(event.target.checked)}
+                  onChange={setIncludePhoto}
                 />
-                Include profile photo in CV
-              </label>
+              </div>
             )}
 
             {!hasPhoto && (
               <p className="cv-builder-photo-hint">
-                No profile photo is available. You can add one to your candidate
-                profile.
+                {t('cvBuilder.noPhotoAvailable')}
               </p>
             )}
           </section>
@@ -584,25 +613,31 @@ function CandidateCvBuilder() {
                     <img
                       className="cv-preview-photo"
                       src={photoObjectUrl}
-                      alt="Candidate profile"
+                      alt={t('cvBuilder.candidatePhotoAlt')}
                     />
                   )}
 
-                  <h4>Contact</h4>
+                  <h4>{t('cvBuilder.contact')}</h4>
 
                   <div className="cv-preview-contact">
                     <p>
-                      <span className="cv-contact-icon" aria-hidden="true">
-                        ✉
-                      </span>
+                      <Mail
+                        className="cv-contact-icon"
+                        size={16}
+                        strokeWidth={1.8}
+                        aria-hidden="true"
+                      />
                       <span>{preview.personalInfo.email}</span>
                     </p>
 
                     {preview.personalInfo.location && (
                       <p>
-                        <span className="cv-contact-icon" aria-hidden="true">
-                          ⌖
-                        </span>
+                        <MapPin
+                          className="cv-contact-icon"
+                          size={16}
+                          strokeWidth={1.8}
+                          aria-hidden="true"
+                        />
                         <span>{preview.personalInfo.location}</span>
                       </p>
                     )}
@@ -670,20 +705,23 @@ function CandidateCvBuilder() {
                     {!isTwoColumn && (
                       <div className="cv-preview-contact cv-preview-contact-inline">
                         <span>
-                          <span className="cv-contact-icon" aria-hidden="true">
-                            ✉
-                          </span>
+                          <Mail
+                            className="cv-contact-icon"
+                            size={16}
+                            strokeWidth={1.8}
+                            aria-hidden="true"
+                          />
                           {preview.personalInfo.email}
                         </span>
 
                         {preview.personalInfo.location && (
                           <span>
-                            <span
+                            <MapPin
                               className="cv-contact-icon"
+                              size={16}
+                              strokeWidth={1.8}
                               aria-hidden="true"
-                            >
-                              ⌖
-                            </span>
+                            />
                             {preview.personalInfo.location}
                           </span>
                         )}
@@ -695,7 +733,7 @@ function CandidateCvBuilder() {
                     <img
                       className="cv-preview-photo"
                       src={photoObjectUrl}
-                      alt="Candidate profile"
+                      alt={t('cvBuilder.candidatePhotoAlt')}
                     />
                   )}
                 </header>
@@ -723,27 +761,33 @@ function CandidateCvBuilder() {
   )
 }
 
-function formatDate(value?: string | null) {
+function formatDate(value?: string | null, language: string = 'en') {
   if (!value) return ''
 
-  return new Date(value).toLocaleDateString('en-GB', {
-    month: 'short',
-    year: 'numeric',
-  })
+  return new Date(value).toLocaleDateString(
+    language === 'nl' ? 'nl-NL' : 'en-GB',
+    {
+      month: 'short',
+      year: 'numeric',
+    },
+  )
 }
 
-function formatEmploymentType(value?: string | null) {
+function formatEmploymentType(
+  value: string | null | undefined,
+  getTranslation: (
+    key: Parameters<ReturnType<typeof useTranslation>['t']>[0],
+  ) => string,
+) {
   if (!value) return ''
 
-  const labels: Record<string, string> = {
-    FULL_TIME: 'Full-time',
-    PART_TIME: 'Part-time',
-    CONTRACT: 'Contract',
-    FREELANCE: 'Freelance',
-    INTERNSHIP: 'Internship',
-  }
+  const key = `professionalProfile.employmentTypes.${value}` as Parameters<
+    ReturnType<typeof useTranslation>['t']
+  >[0]
 
-  return labels[value] ?? value.replaceAll('_', ' ')
+  const translated = getTranslation(key)
+
+  return translated === key ? value.replaceAll('_', ' ') : translated
 }
 
 export default CandidateCvBuilder
