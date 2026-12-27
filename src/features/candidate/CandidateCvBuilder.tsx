@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import {
   generateCandidateCv,
   getCandidateCvBuilder,
+  getCandidatePhoto,
   previewCandidateCv,
 } from './candidate.api'
 import { useTranslation } from '../../i18n/useTranslation'
@@ -35,6 +36,8 @@ function CandidateCvBuilder() {
   const [summary, setSummary] = useState('')
   const [summaryTitle, setSummaryTitle] = useState('')
   const [preview, setPreview] = useState<CvPreview | null>(null)
+  const [includePhoto, setIncludePhoto] = useState(false)
+  const [photoObjectUrl, setPhotoObjectUrl] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [previewLoading, setPreviewLoading] = useState(false)
   const [generating, setGenerating] = useState(false)
@@ -70,6 +73,41 @@ function CandidateCvBuilder() {
     }
   }, [t])
 
+  useEffect(() => {
+    if (!builderData?.profile.photoUrl) {
+      setPhotoObjectUrl(null)
+      return
+    }
+
+    let cancelled = false
+    let objectUrl: string | null = null
+
+    async function loadPhoto() {
+      try {
+        const blob = await getCandidatePhoto()
+
+        if (cancelled) return
+
+        objectUrl = URL.createObjectURL(blob)
+        setPhotoObjectUrl(objectUrl)
+      } catch {
+        if (!cancelled) {
+          setPhotoObjectUrl(null)
+        }
+      }
+    }
+
+    void loadPhoto()
+
+    return () => {
+      cancelled = true
+
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl)
+      }
+    }
+  }, [builderData?.profile.photoUrl])
+
   const defaultSummaryTitle = t('cvBuilder.sectionLabels.summary')
   const displayedSummaryTitle = summaryTitle.trim() || defaultSummaryTitle
 
@@ -77,13 +115,21 @@ function CandidateCvBuilder() {
     return {
       template,
       sections,
+      includePhoto,
       content: {
         headline,
         summaryTitle: displayedSummaryTitle,
         summary,
       },
     }
-  }, [template, sections, headline, displayedSummaryTitle, summary])
+  }, [
+    template,
+    sections,
+    includePhoto,
+    headline,
+    displayedSummaryTitle,
+    summary,
+  ])
 
   useEffect(() => {
     if (!builderData) return
@@ -121,12 +167,7 @@ function CandidateCvBuilder() {
       cancelled = true
       window.clearTimeout(timeoutId)
     }
-  }, [
-    builderData,
-    getOptions,
-    sections.length,
-    t,
-  ])
+  }, [builderData, getOptions, sections.length, t])
 
   function handleSectionsChange(nextSections: CvSectionId[]) {
     setSections(nextSections)
@@ -251,7 +292,6 @@ function CandidateCvBuilder() {
                   Credential ID: {item.credentialId}
                 </p>
               )}
-
               {item.credentialUrl && (
                 <p className="cv-preview-muted">
                   Credential URL: {item.credentialUrl}
@@ -325,6 +365,10 @@ function CandidateCvBuilder() {
 
   const isTwoColumn = selectedTemplate.layout === 'two-column'
   const isProfessional = selectedTemplate.id === 'professional'
+  const hasPhoto = Boolean(builderData.profile.photoUrl)
+
+  const showPhoto =
+    includePhoto && Boolean(photoObjectUrl) && Boolean(preview?.includePhoto)
 
   const documentStyle = {
     '--cv-accent': selectedTemplate.accentColor,
@@ -450,6 +494,24 @@ function CandidateCvBuilder() {
                 onChange={(event) => setSummary(event.target.value)}
               />
             </label>
+
+            {hasPhoto && (
+              <label className="cv-builder-photo-option">
+                <input
+                  type="checkbox"
+                  checked={includePhoto}
+                  onChange={(event) => setIncludePhoto(event.target.checked)}
+                />
+                Include profile photo in CV
+              </label>
+            )}
+
+            {!hasPhoto && (
+              <p className="cv-builder-photo-hint">
+                No profile photo is available. You can add one to your candidate
+                profile.
+              </p>
+            )}
           </section>
 
           <div className="cv-builder-actions">
@@ -493,11 +555,33 @@ function CandidateCvBuilder() {
             >
               {isTwoColumn && (
                 <aside className="cv-preview-sidebar">
-                  <h4>Contact</h4>
-                  <p>{preview.personalInfo.email}</p>
-                  {preview.personalInfo.location && (
-                    <p>{preview.personalInfo.location}</p>
+                  {showPhoto && photoObjectUrl && (
+                    <img
+                      className="cv-preview-photo"
+                      src={photoObjectUrl}
+                      alt="Candidate profile"
+                    />
                   )}
+
+                  <h4>Contact</h4>
+
+                  <div className="cv-preview-contact">
+                    <p>
+                      <span className="cv-contact-icon" aria-hidden="true">
+                        ✉
+                      </span>
+                      <span>{preview.personalInfo.email}</span>
+                    </p>
+
+                    {preview.personalInfo.location && (
+                      <p>
+                        <span className="cv-contact-icon" aria-hidden="true">
+                          ⌖
+                        </span>
+                        <span>{preview.personalInfo.location}</span>
+                      </p>
+                    )}
+                  </div>
 
                   {isProfessional && (
                     <>
@@ -543,23 +627,51 @@ function CandidateCvBuilder() {
 
               <div className="cv-preview-main">
                 <header
-                  className="cv-preview-header"
+                  className={`cv-preview-header ${
+                    showPhoto && !isTwoColumn
+                      ? 'cv-preview-header-with-photo'
+                      : ''
+                  }`}
                   style={{ textAlign: selectedTemplate.headerAlignment }}
                 >
-                  <h2>
-                    {preview.personalInfo.firstName}{' '}
-                    {preview.personalInfo.lastName}
-                  </h2>
+                  <div className="cv-preview-header-content">
+                    <h2>
+                      {preview.personalInfo.firstName}{' '}
+                      {preview.personalInfo.lastName}
+                    </h2>
 
-                  {preview.headline && <p>{preview.headline}</p>}
+                    {preview.headline && <p>{preview.headline}</p>}
 
-                  {!isTwoColumn && (
-                    <small>
-                      {preview.personalInfo.email}
-                      {preview.personalInfo.location
-                        ? ` | ${preview.personalInfo.location}`
-                        : ''}
-                    </small>
+                    {!isTwoColumn && (
+                      <div className="cv-preview-contact cv-preview-contact-inline">
+                        <span>
+                          <span className="cv-contact-icon" aria-hidden="true">
+                            ✉
+                          </span>
+                          {preview.personalInfo.email}
+                        </span>
+
+                        {preview.personalInfo.location && (
+                          <span>
+                            <span
+                              className="cv-contact-icon"
+                              aria-hidden="true"
+                            >
+                              ⌖
+                            </span>
+                            {preview.personalInfo.location}
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  {showPhoto && !isTwoColumn && photoObjectUrl && (
+                    <img
+                      className="cv-preview-photo"
+                      src={photoObjectUrl}
+                      alt="Candidate profile"
+                    />
                   )}
                 </header>
 

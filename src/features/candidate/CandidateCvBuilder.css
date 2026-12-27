@@ -432,3 +432,122 @@
 .cv-preview-sidebar {
   font-size: 10px;
 }
+
+/* Candidate profile photo */
+
+.cv-preview-photo {
+  display: block;
+  width: 110px;
+  height: 110px;
+  flex: 0 0 110px;
+  margin: 0 auto 1rem;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #e5e7eb;
+}
+
+/* Profile photo in the single-column header */
+
+.cv-preview-header-with-photo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.cv-preview-header-with-photo .cv-preview-header-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.cv-preview-header-with-photo .cv-preview-photo {
+  margin: 0;
+}
+
+/* Profile photo inside the CV sidebar */
+
+.cv-preview-sidebar .cv-preview-photo {
+  width: 100px;
+  height: 100px;
+  flex: 0 0 100px;
+  margin: 0 auto 1rem;
+}
+
+/* Profile photo option */
+
+.cv-builder-panel > label.cv-builder-photo-option {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+  cursor: pointer;
+}
+
+.cv-builder-photo-option input[type='checkbox'] {
+  width: auto;
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+.cv-builder-photo-hint {
+  margin-top: 1rem;
+  color: var(--text-muted, #6b7280);
+  font-size: 0.9rem;
+}
+
+/* CV contact information with icons */
+
+.cv-preview-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.cv-preview-contact p {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.cv-contact-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 16px;
+  color: var(--cv-accent, #2563eb);
+  font-size: 1.1em;
+  font-weight: 600;
+}
+
+/* Inline contact information in single-column templates */
+
+.cv-preview-contact-inline {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.25rem;
+  margin-top: 0.75rem;
+}
+
+.cv-preview-contact-inline > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+/* Keep contact information readable in the sidebar */
+
+.cv-preview-sidebar .cv-preview-contact {
+  font-size: 0.95em;
+}
+
+.cv-preview-sidebar .cv-preview-contact p {
+  align-items: flex-start;
+  line-height: 1.4;
+}

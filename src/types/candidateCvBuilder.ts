@@ -74,6 +74,7 @@ export interface CvLanguage {
 
 export interface CvProfile {
   personalInfo: CvPersonalInfo
+  photoUrl: string | null
   headline: string | null
   summary: string | null
   workExperiences: CvWorkExperience[]
@@ -102,6 +103,7 @@ export interface CvContentOverrides {
 export interface CvBuilderOptions {
   template?: CvTemplateId
   sections?: CvSectionId[]
+  includePhoto?: boolean
   content?: CvContentOverrides
 }
 
@@ -109,6 +111,8 @@ export interface CvPreview {
   template: CvTemplate
   sections: CvSectionId[]
   personalInfo: CvPersonalInfo
+  photoUrl: string | null
+  includePhoto: boolean
   headline: string | null
   summaryTitle: string
   summary: string | null
