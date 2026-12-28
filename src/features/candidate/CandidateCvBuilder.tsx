@@ -414,6 +414,7 @@ function CandidateCvBuilder() {
   const isTwoColumn = selectedTemplate.layout === 'two-column'
   const isProfessional = selectedTemplate.id === 'professional'
   const hasPhoto = Boolean(builderData.profile.photoUrl)
+  const layout = selectedTemplate.layoutConfig
 
   const showPhoto =
     includePhoto && Boolean(photoObjectUrl) && Boolean(preview?.includePhoto)
@@ -422,11 +423,41 @@ function CandidateCvBuilder() {
     '--cv-accent': selectedTemplate.accentColor,
     '--cv-font-size': `${selectedTemplate.fontSize}px`,
     '--cv-header-font-size': `${selectedTemplate.headerFontSize}px`,
+    '--cv-page-width': `${layout.page.width}px`,
+    '--cv-page-height': `${layout.page.height}px`,
+    '--cv-page-margin-top': `${layout.page.marginTop}px`,
+    '--cv-page-margin-right': `${layout.page.marginRight}px`,
+    '--cv-page-margin-bottom': `${layout.page.marginBottom}px`,
+    '--cv-page-margin-left': `${layout.page.marginLeft}px`,
+    '--cv-sidebar-width': `${layout.columns.sidebarWidth}px`,
+    '--cv-column-gap': `${layout.columns.gap}px`,
+    '--cv-photo-size': `${layout.photo.size}px`,
+    '--cv-photo-border-width': `${layout.photo.borderWidth}px`,
+    '--cv-photo-border-color': layout.photo.borderColor,
+    '--cv-sidebar-top': `${layout.photo.sidebarTop}px`,
+    '--cv-sidebar-offset-x': `${layout.photo.sidebarOffsetX}px`,
+    '--cv-sidebar-gap': `${layout.photo.sidebarGap}px`,
+    '--cv-section-heading-size': `${layout.typography.sectionHeadingSize}px`,
+    '--cv-item-heading-size': `${layout.typography.itemHeadingSize}px`,
+    '--cv-metadata-size': `${layout.typography.metadataSize}px`,
+    '--cv-sidebar-heading-size': `${layout.typography.sidebarHeadingSize}px`,
+    '--cv-sidebar-body-size': `${layout.typography.sidebarBodySize}px`,
+    '--cv-sidebar-email-size': `${layout.typography.sidebarEmailSize}px`,
+    '--cv-line-gap': `${layout.typography.lineGap}px`,
+    '--cv-section-before': `${layout.spacing.sectionBefore}rem`,
+    '--cv-section-after-divider': `${layout.spacing.sectionAfterDivider}rem`,
+    '--cv-section-after-heading': `${layout.spacing.sectionAfterHeading}rem`,
+    '--cv-item-description-before': `${layout.spacing.itemDescriptionBefore}px`,
+    '--cv-experience-item-after': `${layout.spacing.experienceItemAfter}px`,
+    '--cv-education-item-after': `${layout.spacing.educationItemAfter}rem`,
+    '--cv-certification-item-after': `${layout.spacing.certificationItemAfter}rem`,
+    '--cv-contact-icon-size': `${layout.contact.iconSize}px`,
+    '--cv-contact-icon-gap': `${layout.contact.iconGap}px`,
     fontFamily:
       selectedTemplate.fontFamily === 'Times-Roman'
         ? 'Times New Roman, serif'
         : 'Helvetica, Arial, sans-serif',
-  } as CSSProperties
+  } as CSSProperties & Record<`--${string}`, string>
 
   return (
     <section className="cv-builder">
@@ -623,7 +654,7 @@ function CandidateCvBuilder() {
                     <p>
                       <Mail
                         className="cv-contact-icon"
-                        size={16}
+                        size={layout.contact.iconSize}
                         strokeWidth={1.8}
                         aria-hidden="true"
                       />
@@ -634,7 +665,7 @@ function CandidateCvBuilder() {
                       <p>
                         <MapPin
                           className="cv-contact-icon"
-                          size={16}
+                          size={layout.contact.iconSize}
                           strokeWidth={1.8}
                           aria-hidden="true"
                         />
@@ -707,7 +738,7 @@ function CandidateCvBuilder() {
                         <span>
                           <Mail
                             className="cv-contact-icon"
-                            size={16}
+                            size={layout.contact.iconSize}
                             strokeWidth={1.8}
                             aria-hidden="true"
                           />
@@ -718,7 +749,7 @@ function CandidateCvBuilder() {
                           <span>
                             <MapPin
                               className="cv-contact-icon"
-                              size={16}
+                              size={layout.contact.iconSize}
                               strokeWidth={1.8}
                               aria-hidden="true"
                             />

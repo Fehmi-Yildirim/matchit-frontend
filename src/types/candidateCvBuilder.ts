@@ -1,6 +1,51 @@
 export type CvTemplateId =
   'modern' | 'executive' | 'minimal' | 'creative' | 'professional' | 'elegant'
 
+export interface CvLayoutConfig {
+  page: {
+    width: number
+    height: number
+    marginTop: number
+    marginRight: number
+    marginBottom: number
+    marginLeft: number
+  }
+  columns: {
+    sidebarWidth: number
+    gap: number
+  }
+  photo: {
+    size: number
+    borderWidth: number
+    borderColor: string
+    sidebarTop: number
+    sidebarOffsetX: number
+    sidebarGap: number
+  }
+  typography: {
+    sectionHeadingSize: number
+    itemHeadingSize: number
+    metadataSize: number
+    sidebarHeadingSize: number
+    sidebarBodySize: number
+    sidebarEmailSize: number
+    lineGap: number
+  }
+  spacing: {
+    sectionBefore: number
+    sectionAfterDivider: number
+    sectionAfterHeading: number
+    itemDescriptionBefore: number
+    experienceItemAfter: number
+    educationItemAfter: number
+    certificationItemAfter: number
+  }
+  contact: {
+    iconSize: number
+    iconGap: number
+  }
+}
+
 export interface CvTemplate {
   id: CvTemplateId
   name: string
@@ -12,6 +57,7 @@ export interface CvTemplate {
   headerFontSize: number
   sectionHeadingStyle: 'uppercase' | 'title-case'
   showSectionDivider: boolean
+  layoutConfig: CvLayoutConfig
 }
 
 export type CvSectionId =
