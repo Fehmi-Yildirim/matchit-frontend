@@ -46,7 +46,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
-  padding: 0.75rem;
+  padding: 0.5rem;
   border: 1px solid var(--border-color, #d1d5db);
   border-radius: 0.5rem;
   background: transparent;
@@ -58,12 +58,6 @@
   border: 2px solid var(--primary-color, #2563eb);
 }
 
-.cv-builder-template-accent {
-  height: 5px;
-  width: 100%;
-  border-radius: 4px;
-}
-
 .cv-builder-template small {
   color: var(--text-muted, #6b7280);
 }
@@ -71,7 +65,6 @@
 .cv-builder-panel > label {
   display: flex;
   gap: 0.6rem;
-  align-items: center;
   flex-direction: column;
   align-items: stretch;
   margin-top: 1rem;
@@ -102,42 +95,450 @@
   border-radius: 0.5rem;
 }
 
+.cv-builder-error {
+  color: #b91c1c;
+}
+
+/* Template miniature previews */
+
+.cv-builder-template-preview {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 50px;
+  padding: 0.35rem;
+  box-sizing: border-box;
+  gap: 0.3rem;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.2rem;
+}
+
+.template-preview-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+}
+
+.template-preview-accent {
+  width: 35%;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.template-preview-title {
+  width: 65%;
+  height: 5px;
+  background: #334155;
+}
+
+.template-preview-subtitle {
+  width: 45%;
+  height: 3px;
+  background: #94a3b8;
+}
+
+.template-preview-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  gap: 0.3rem;
+}
+
+.template-preview-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 32%;
+  padding: 0.25rem;
+  box-sizing: border-box;
+}
+
+.template-preview-sidebar span {
+  width: 100%;
+  height: 3px;
+  background: rgb(255 255 255 / 75%);
+}
+
+.template-preview-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-top: 0.15rem;
+}
+
+.template-preview-content span {
+  width: 100%;
+  height: 3px;
+  background: #cbd5e1;
+}
+
+.template-preview-content span:nth-child(odd) {
+  width: 75%;
+}
+
+/* Single-column templates */
+
+.cv-builder-template-preview.single-column .template-preview-content {
+  border-top: 1px solid #e5e7eb;
+}
+
+/* Executive */
+
+.cv-builder-template-preview.executive .template-preview-title {
+  height: 7px;
+  background: #1e293b;
+}
+
+/* Minimal */
+
+.cv-builder-template-preview.minimal {
+  border: none;
+}
+
+.cv-builder-template-preview.minimal .template-preview-accent {
+  display: none;
+}
+
+.cv-builder-template-preview.minimal .template-preview-content {
+  gap: 0.35rem;
+}
+
+/* Creative */
+
+.cv-builder-template-preview.creative .template-preview-sidebar {
+  border-radius: 2px;
+}
+
+/* Professional */
+
+.cv-builder-template-preview.professional .template-preview-sidebar {
+  background: #334155;
+}
+
+/* Elegant */
+
+.cv-builder-template-preview.elegant .template-preview-header {
+  align-items: center;
+}
+
+.cv-builder-template-preview.elegant .template-preview-title {
+  width: 55%;
+  background: #9a7653;
+}
+
+/* CV document preview */
+
 .cv-builder-document {
-  min-height: 500px;
-  padding: 2rem;
+  width: min(100%, var(--cv-page-width, 595.28px));
+  min-height: var(--cv-page-height, 841.89px);
+  margin: 0 auto;
+  padding: var(--cv-page-margin-top, 45px) var(--cv-page-margin-right, 45px)
+    var(--cv-page-margin-bottom, 45px) var(--cv-page-margin-left, 45px);
+  box-sizing: border-box;
   background: #fff;
   color: #1f2937;
   border: 1px solid #e5e7eb;
   box-shadow: 0 2px 8px rgb(0 0 0 / 5%);
+  font-family: var(--cv-font-family, Helvetica, sans-serif);
+  font-size: var(--cv-font-size, 10px);
+  line-height: calc(1em + var(--cv-line-gap, 2px));
+  overflow-wrap: anywhere;
+}
+
+.cv-builder-document.two-column {
+  display: flex;
+  align-items: stretch;
+  gap: var(--cv-column-gap, 22px);
 }
 
 .cv-builder-document header {
   padding-bottom: 1rem;
-  border-bottom: 2px solid #2563eb;
+  border-bottom: 2px solid var(--cv-accent, #2563eb);
 }
 
-.cv-builder-document header h2 {
-  margin: 0 0 0.4rem;
+.cv-builder-document .cv-preview-header {
+  padding-bottom: 0;
+  margin-bottom: 1.2rem;
+  border-bottom: none;
 }
 
-.cv-builder-document section {
-  margin-top: 1.5rem;
+.cv-preview-main {
+  flex: 1;
+  min-width: 0;
 }
 
-.cv-builder-document section h4 {
-  padding-bottom: 0.35rem;
-  border-bottom: 1px solid #e5e7eb;
+.cv-preview-header {
+  text-align: var(--cv-header-alignment, left);
+}
+
+.cv-preview-header h2 {
+  margin: 0 0 0.3rem;
+  color: var(--cv-accent, #2563eb);
+  font-size: var(--cv-header-font-size, 26px);
+  line-height: 1.15;
+}
+
+.cv-preview-header p {
+  margin: 0.25rem 0;
+}
+
+/* CV sections */
+
+.cv-preview-section {
+  margin-top: var(--cv-section-before, 0.9rem);
+}
+
+.cv-preview-section h4 {
+  margin: 0 0 var(--cv-section-after-heading, 0.4rem);
+  padding-bottom: 0;
+  color: var(--cv-accent, #2563eb);
+  font-size: var(--cv-section-heading-size, 13px);
+  letter-spacing: 0.03em;
+}
+
+.cv-preview-section h4.uppercase {
   text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
-.cv-builder-document p {
+.cv-preview-section.with-divider h4 {
+  padding-bottom: var(--cv-section-after-divider, 0.6rem);
+  border-bottom: 1px solid var(--cv-accent, #2563eb);
+}
+
+.cv-preview-section p {
+  margin-top: 0;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
-.cv-builder-error {
-  color: #b91c1c;
+/* CV items */
+
+.cv-preview-item {
+  margin-bottom: 0;
 }
+
+.cv-preview-item-experience {
+  margin-bottom: var(--cv-experience-item-after, 7px);
+}
+
+.cv-preview-item-education {
+  margin-bottom: var(--cv-education-item-after, 0.5rem);
+}
+
+.cv-preview-item-certification {
+  margin-bottom: var(--cv-certification-item-after, 0.4rem);
+}
+
+.cv-preview-section > .cv-preview-item:last-child {
+  margin-bottom: 0;
+}
+
+.cv-preview-item strong {
+  display: block;
+  margin: 0 0 0.2rem;
+  font-size: var(--cv-item-heading-size, 11px);
+  line-height: 1.35;
+}
+
+.cv-preview-item p {
+  margin: 0.2rem 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cv-preview-item p.cv-experience-heading {
+  margin: 0 0 0.3rem;
+}
+
+.cv-preview-item .cv-preview-item-description {
+  margin-top: var(--cv-item-description-before, 4px);
+}
+
+.cv-preview-item .cv-preview-muted {
+  margin: 0 0 0.3rem;
+  line-height: 1.35;
+}
+
+.cv-preview-muted {
+  color: #64748b;
+  font-size: var(--cv-metadata-size, 9px);
+}
+
+.cv-experience-heading {
+  margin: 0 0 0.3rem;
+  line-height: 1.4;
+}
+
+.cv-experience-heading strong {
+  display: inline;
+}
+
+/* Sidebar */
+
+.cv-preview-sidebar {
+  flex: 0 0 var(--cv-sidebar-width, 135px);
+  width: var(--cv-sidebar-width, 135px);
+  min-width: 0;
+  box-sizing: border-box;
+  padding: var(--cv-sidebar-top, 55px) var(--cv-sidebar-offset-x, 18px) 0;
+  font-size: var(--cv-sidebar-body-size, 8.5px);
+  overflow-wrap: anywhere;
+}
+
+.cv-template-creative .cv-preview-sidebar {
+  background: #f3edff;
+}
+
+.cv-template-professional .cv-preview-sidebar {
+  background: #f1f5f9;
+}
+
+.cv-preview-sidebar h4 {
+  margin: 1rem 0 0.4rem;
+  color: var(--cv-accent, #2563eb);
+  font-size: var(--cv-sidebar-heading-size, 10px);
+  text-transform: uppercase;
+}
+
+.cv-preview-sidebar p {
+  margin: 0.2rem 0;
+  font-size: var(--cv-sidebar-body-size, 8.5px);
+}
+
+.cv-preview-sidebar-section {
+  margin-top: var(--cv-sidebar-gap, 18px);
+}
+
+.cv-preview-sidebar-section h4 {
+  margin-top: 0;
+}
+
+/* Candidate profile photo */
+
+.cv-preview-photo {
+  display: block;
+  width: var(--cv-photo-size, 75px);
+  height: var(--cv-photo-size, 75px);
+  flex: 0 0 var(--cv-photo-size, 75px);
+  margin: 0 auto var(--cv-sidebar-gap, 18px);
+  border-radius: 50%;
+  object-fit: cover;
+  border: var(--cv-photo-border-width, 1.5px) solid
+    var(--cv-photo-border-color, #e5e7eb);
+}
+
+/* Profile photo in the single-column header */
+
+.cv-preview-header-with-photo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.cv-preview-header-with-photo .cv-preview-header-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.cv-preview-header-with-photo .cv-preview-photo {
+  margin: 0;
+}
+
+/* Profile photo inside the CV sidebar */
+
+.cv-preview-sidebar .cv-preview-photo {
+  margin: 0 auto var(--cv-sidebar-gap, 18px);
+}
+
+/* Contact information */
+
+.cv-preview-contact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cv-contact-icon-gap, 6px);
+  margin-top: 0.75rem;
+}
+
+.cv-preview-contact p {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cv-contact-icon-gap, 6px);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.cv-contact-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 var(--cv-contact-icon-size, 12px);
+  width: var(--cv-contact-icon-size, 12px);
+  height: var(--cv-contact-icon-size, 12px);
+  color: var(--cv-accent, #2563eb);
+  stroke-width: 1.8;
+}
+
+.cv-preview-sidebar .cv-preview-contact {
+  font-size: var(--cv-sidebar-email-size, 7px);
+}
+
+.cv-preview-sidebar .cv-preview-contact p {
+  align-items: flex-start;
+  line-height: calc(1em + var(--cv-line-gap, 2px));
+}
+
+/* Inline contact information in single-column templates */
+
+.cv-preview-contact-inline {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  margin-top: 0.75rem;
+}
+
+.cv-preview-contact-align-left {
+  justify-content: space-between;
+}
+
+.cv-preview-contact-align-center {
+  justify-content: center;
+}
+
+.cv-preview-contact-inline > span {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  gap: var(--cv-contact-icon-gap, 6px);
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.cv-preview-contact-inline .cv-contact-icon {
+  flex-shrink: 0;
+}
+
+/* CV builder options */
+
+.cv-builder-option {
+  margin-top: 1.25rem;
+}
+
+.cv-builder-option + .sortable-toggle-list {
+  margin-top: 1rem;
+}
+
+.cv-builder-option .global-toggle {
+  width: 100%;
+}
+
+/* Responsive layout */
 
 @media (max-width: 850px) {
   .cv-builder-layout {
@@ -149,12 +550,45 @@
   }
 }
 
+@media (max-width: 600px) {
+  .cv-builder-document {
+    padding: max(16px, var(--cv-page-margin-top, 45px)) 16px;
+  }
+
+  .cv-builder-document.two-column {
+    gap: 0.75rem;
+  }
+
+  .cv-preview-sidebar {
+    flex-basis: 30%;
+    width: 30%;
+    padding: 1rem 0.5rem 0;
+  }
+
+  .cv-preview-header h2 {
+    overflow-wrap: anywhere;
+  }
+}
+
 @media (max-width: 480px) {
   .cv-builder-templates {
     grid-template-columns: 1fr;
   }
 
   .cv-builder-document {
-    padding: 1rem;
+    font-size: 11px;
+  }
+
+  .cv-preview-sidebar {
+    flex-basis: 32%;
+    width: 32%;
+  }
+
+  .cv-preview-header-with-photo {
+    gap: 0.5rem;
+  }
+
+  .cv-preview-contact-inline {
+    align-items: flex-start;
   }
 }

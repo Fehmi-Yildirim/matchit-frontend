@@ -1086,6 +1086,13 @@ export const en = {
     sectionOrder: 'Section order',
     moveUp: 'Move up',
     moveDown: 'Move down',
+    includeEmploymentType: 'Include employment type in CV',
+    includePhoto: 'Include profile photo in CV',
+    noPhotoAvailable:
+      'No profile photo is available. You can add one to your candidate profile.',
+    contact: 'Contact',
+    candidatePhotoAlt: 'Candidate profile photo',
+    expires: 'Expires',
     sectionLabels: {
       summary: 'Professional summary',
       experience: 'Work experience',

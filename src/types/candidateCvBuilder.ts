@@ -1,4 +1,64 @@
-export type CvTemplateId = 'modern' | 'professional' | 'minimal'
+export type CvTemplateId =
+  'modern' | 'executive' | 'minimal' | 'creative' | 'professional' | 'elegant'
+
+export interface CvLayoutConfig {
+  page: {
+    width: number
+    height: number
+    marginTop: number
+    marginRight: number
+    marginBottom: number
+    marginLeft: number
+  }
+  columns: {
+    sidebarWidth: number
+    gap: number
+  }
+  photo: {
+    size: number
+    borderWidth: number
+    borderColor: string
+    sidebarTop: number
+    sidebarOffsetX: number
+    sidebarGap: number
+  }
+  typography: {
+    sectionHeadingSize: number
+    itemHeadingSize: number
+    metadataSize: number
+    sidebarHeadingSize: number
+    sidebarBodySize: number
+    sidebarEmailSize: number
+    lineGap: number
+  }
+  spacing: {
+    sectionBefore: number
+    sectionAfterDivider: number
+    sectionAfterHeading: number
+    itemDescriptionBefore: number
+    experienceItemAfter: number
+    educationItemAfter: number
+    certificationItemAfter: number
+  }
+  contact: {
+    iconSize: number
+    iconGap: number
+  }
+}
+
+export interface CvTemplate {
+  id: CvTemplateId
+  name: string
+  accentColor: string
+  fontSize: number
+  fontFamily: 'Helvetica' | 'Times-Roman'
+  layout: 'single-column' | 'two-column'
+  headerAlignment: 'left' | 'center'
+  headerFontSize: number
+  sectionHeadingStyle: 'uppercase' | 'title-case'
+  showSectionDivider: boolean
+  layoutConfig: CvLayoutConfig
+}
 
 export type CvSectionId =
   | 'summary'
@@ -7,17 +67,6 @@ export type CvSectionId =
   | 'skills'
   | 'certifications'
   | 'languages'
-
-export interface CvTemplate {
-  id: CvTemplateId
-  name: string
-  accentColor: string
-  fontSize: number
-  headerAlignment: 'left' | 'center'
-  headerFontSize: number
-  sectionHeadingStyle: 'uppercase' | 'title-case'
-  showSectionDivider: boolean
-}
 
 export interface CvPersonalInfo {
   firstName: string
@@ -71,6 +120,7 @@ export interface CvLanguage {
 
 export interface CvProfile {
   personalInfo: CvPersonalInfo
+  photoUrl: string | null
   headline: string | null
   summary: string | null
   workExperiences: CvWorkExperience[]
@@ -99,6 +149,8 @@ export interface CvContentOverrides {
 export interface CvBuilderOptions {
   template?: CvTemplateId
   sections?: CvSectionId[]
+  includePhoto?: boolean
+  includeEmploymentType?: boolean
   content?: CvContentOverrides
 }
 
@@ -106,6 +158,9 @@ export interface CvPreview {
   template: CvTemplate
   sections: CvSectionId[]
   personalInfo: CvPersonalInfo
+  photoUrl: string | null
+  includePhoto: boolean
+  includeEmploymentType: boolean
   headline: string | null
   summaryTitle: string
   summary: string | null
