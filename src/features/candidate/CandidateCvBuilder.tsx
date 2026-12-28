@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { Mail, MapPin } from 'lucide-react'
-import Toggle from '../../components/Toggle/Toggle'
 import {
   generateCandidateCv,
   getCandidateCvBuilder,
@@ -29,23 +28,66 @@ const DEFAULT_SECTIONS: CvSectionId[] = [
   'languages',
 ]
 
+type CvBuilderListItem = 'employmentType' | 'photo' | CvSectionId
+
+const DEFAULT_BUILDER_ITEMS: CvBuilderListItem[] = [
+  'employmentType',
+  'photo',
+  ...DEFAULT_SECTIONS,
+]
+
+const DEFAULT_ENABLED_ITEMS: CvBuilderListItem[] = [
+  'photo',
+  ...DEFAULT_SECTIONS,
+]
+
 function CandidateCvBuilder() {
   const { t, language } = useTranslation()
 
   const [builderData, setBuilderData] = useState<CvBuilderData | null>(null)
   const [template, setTemplate] = useState<CvTemplateId>('modern')
-  const [sections, setSections] = useState<CvSectionId[]>(DEFAULT_SECTIONS)
+  const [builderItemsOrder, setBuilderItemsOrder] = useState<
+    CvBuilderListItem[]
+  >(DEFAULT_BUILDER_ITEMS)
+  const [enabledBuilderItems, setEnabledBuilderItems] = useState<
+    CvBuilderListItem[]
+  >(DEFAULT_ENABLED_ITEMS)
   const [headline, setHeadline] = useState('')
   const [summary, setSummary] = useState('')
   const [summaryTitle, setSummaryTitle] = useState('')
   const [preview, setPreview] = useState<CvPreview | null>(null)
-  const [includePhoto, setIncludePhoto] = useState(true)
-  const [includeEmploymentType, setIncludeEmploymentType] = useState(false)
   const [photoObjectUrl, setPhotoObjectUrl] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [previewLoading, setPreviewLoading] = useState(false)
   const [generating, setGenerating] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  const sections = useMemo(
+    () =>
+      enabledBuilderItems.filter(
+        (item): item is CvSectionId =>
+          item !== 'employmentType' && item !== 'photo',
+      ),
+    [enabledBuilderItems],
+  )
+
+  const includePhoto = enabledBuilderItems.includes('photo')
+  const includeEmploymentType = enabledBuilderItems.includes('employmentType')
+
+  const contactDetails = preview
+    ? [
+        {
+          type: 'email',
+          value: preview.personalInfo.email,
+          Icon: Mail,
+        },
+        {
+          type: 'location',
+          value: preview.personalInfo.location,
+          Icon: MapPin,
+        },
+      ].filter((detail) => Boolean(detail.value))
+    : []
 
   useEffect(() => {
     let cancelled = false
@@ -175,8 +217,12 @@ function CandidateCvBuilder() {
     }
   }, [builderData, getOptions, sections.length, t])
 
-  function handleSectionsChange(nextSections: CvSectionId[]) {
-    setSections(nextSections)
+  function handleBuilderItemsChange(nextItems: CvBuilderListItem[]) {
+    setEnabledBuilderItems(nextItems)
+  }
+
+  function handleBuilderItemsOrderChange(nextItems: CvBuilderListItem[]) {
+    setBuilderItemsOrder(nextItems)
   }
 
   async function handlePreview() {
@@ -243,7 +289,7 @@ function CandidateCvBuilder() {
 
             return (
               <div
-                className="cv-preview-item"
+                className="cv-preview-item cv-preview-item-experience"
                 key={`${item.companyName}-${index}`}
               >
                 <p className="cv-experience-heading">
@@ -255,7 +301,11 @@ function CandidateCvBuilder() {
                   {details && <span> | {details}</span>}
                 </p>
 
-                {item.description && <p>{item.description}</p>}
+                {item.description && (
+                  <p className="cv-preview-item-description">
+                    {item.description}
+                  </p>
+                )}
               </div>
             )
           })
@@ -280,12 +330,16 @@ function CandidateCvBuilder() {
 
             return (
               <div
-                className="cv-preview-item"
+                className="cv-preview-item cv-preview-item-education"
                 key={`${item.institutionName}-${index}`}
               >
                 <strong>{item.institutionName}</strong>
                 {details && <p>{details}</p>}
-                {item.description && <p>{item.description}</p>}
+                {item.description && (
+                  <p className="cv-preview-item-description">
+                    {item.description}
+                  </p>
+                )}
               </div>
             )
           })
@@ -319,7 +373,10 @@ function CandidateCvBuilder() {
               .join(' | ')
 
             return (
-              <div className="cv-preview-item" key={`${item.name}-${index}`}>
+              <div
+                className="cv-preview-item cv-preview-item-certification"
+                key={`${item.name}-${index}`}
+              >
                 {item.name && <strong>{item.name}</strong>}
 
                 {details && <p>{details}</p>}
@@ -418,6 +475,14 @@ function CandidateCvBuilder() {
 
   const showPhoto =
     includePhoto && Boolean(photoObjectUrl) && Boolean(preview?.includePhoto)
+
+  const listItems = hasPhoto
+    ? builderItemsOrder
+    : builderItemsOrder.filter((item) => item !== 'photo')
+
+  const enabledListItems = hasPhoto
+    ? enabledBuilderItems
+    : enabledBuilderItems.filter((item) => item !== 'photo')
 
   const documentStyle = {
     '--cv-accent': selectedTemplate.accentColor,
@@ -535,12 +600,30 @@ function CandidateCvBuilder() {
           <section className="cv-builder-panel">
             <h3>{t('cvBuilder.sections')}</h3>
 
-            <SortableToggleList<CvSectionId>
-              items={DEFAULT_SECTIONS}
-              enabledItems={sections}
-              getItemId={(section) => section}
-              renderItem={(section) => t(`cvBuilder.sectionLabels.${section}`)}
-              onChange={handleSectionsChange}
+            {!hasPhoto && (
+              <p className="cv-builder-photo-hint">
+                {t('cvBuilder.noPhotoAvailable')}
+              </p>
+            )}
+
+            <SortableToggleList<CvBuilderListItem>
+              items={listItems}
+              enabledItems={enabledListItems}
+              getItemId={(item) => item}
+              renderItem={(item) => {
+                if (item === 'employmentType') {
+                  return t('cvBuilder.includeEmploymentType')
+                }
+
+                if (item === 'photo') {
+                  return t('cvBuilder.includePhoto')
+                }
+
+                return t(`cvBuilder.sectionLabels.${item}`)
+              }}
+              onChange={handleBuilderItemsChange}
+              onItemsOrderChange={handleBuilderItemsOrderChange}
+              preserveItemOrder
               ariaLabel={t('cvBuilder.sections')}
               moveUpLabel={t('cvBuilder.moveUp')}
               moveDownLabel={t('cvBuilder.moveDown')}
@@ -573,30 +656,6 @@ function CandidateCvBuilder() {
                 onChange={(event) => setSummary(event.target.value)}
               />
             </label>
-
-            <div className="cv-builder-option">
-              <Toggle
-                label={t('cvBuilder.includeEmploymentType')}
-                checked={includeEmploymentType}
-                onChange={setIncludeEmploymentType}
-              />
-            </div>
-
-            {hasPhoto && (
-              <div className="cv-builder-option">
-                <Toggle
-                  label={t('cvBuilder.includePhoto')}
-                  checked={includePhoto}
-                  onChange={setIncludePhoto}
-                />
-              </div>
-            )}
-
-            {!hasPhoto && (
-              <p className="cv-builder-photo-hint">
-                {t('cvBuilder.noPhotoAvailable')}
-              </p>
-            )}
           </section>
 
           <div className="cv-builder-actions">
@@ -651,27 +710,17 @@ function CandidateCvBuilder() {
                   <h4>{t('cvBuilder.contact')}</h4>
 
                   <div className="cv-preview-contact">
-                    <p>
-                      <Mail
-                        className="cv-contact-icon"
-                        size={layout.contact.iconSize}
-                        strokeWidth={1.8}
-                        aria-hidden="true"
-                      />
-                      <span>{preview.personalInfo.email}</span>
-                    </p>
-
-                    {preview.personalInfo.location && (
-                      <p>
-                        <MapPin
+                    {contactDetails.map(({ type, value, Icon }) => (
+                      <p key={type}>
+                        <Icon
                           className="cv-contact-icon"
                           size={layout.contact.iconSize}
                           strokeWidth={1.8}
                           aria-hidden="true"
                         />
-                        <span>{preview.personalInfo.location}</span>
+                        <span>{value}</span>
                       </p>
-                    )}
+                    ))}
                   </div>
 
                   {isProfessional && (
@@ -734,28 +783,20 @@ function CandidateCvBuilder() {
                     {preview.headline && <p>{preview.headline}</p>}
 
                     {!isTwoColumn && (
-                      <div className="cv-preview-contact cv-preview-contact-inline">
-                        <span>
-                          <Mail
-                            className="cv-contact-icon"
-                            size={layout.contact.iconSize}
-                            strokeWidth={1.8}
-                            aria-hidden="true"
-                          />
-                          {preview.personalInfo.email}
-                        </span>
-
-                        {preview.personalInfo.location && (
-                          <span>
-                            <MapPin
+                      <div
+                        className={`cv-preview-contact cv-preview-contact-inline cv-preview-contact-align-${selectedTemplate.headerAlignment}`}
+                      >
+                        {contactDetails.map(({ type, value, Icon }) => (
+                          <span key={type}>
+                            <Icon
                               className="cv-contact-icon"
                               size={layout.contact.iconSize}
                               strokeWidth={1.8}
                               aria-hidden="true"
                             />
-                            {preview.personalInfo.location}
+                            {value}
                           </span>
-                        )}
+                        ))}
                       </div>
                     )}
                   </div>
