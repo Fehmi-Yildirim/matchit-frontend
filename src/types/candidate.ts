@@ -28,7 +28,7 @@ export interface CandidateProfileInput {
   salaryMin?: number
   salaryMax?: number
   currency?: string
-  availabilityDate?: string
+  availabilityDate?: string | null
   remotePreference?: string
 }
 

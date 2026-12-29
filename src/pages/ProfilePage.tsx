@@ -106,7 +106,7 @@ function toInput(profile: CandidateProfile | null): CandidateProfileInput {
       ? { salaryMax: Number(profile.salaryMax) }
       : {}),
     currency: profile.currency || DEFAULT_CURRENCY,
-    availabilityDate: profile.availabilityDate ?? '',
+    availabilityDate: profile.availabilityDate ?? undefined,
     remotePreference: profile.remotePreference ?? '',
   }
 }
@@ -763,10 +763,17 @@ function ProfilePage() {
     setSuccess(null)
 
     try {
+      const profileInput = {
+        ...formValue,
+        availabilityDate:
+          formValue.availabilityDate?.trim() ||
+          (candidateProfile ? null : undefined),
+      }
+
       if (candidateProfile) {
-        await updateCandidateProfile(formValue)
+        await updateCandidateProfile(profileInput)
       } else {
-        await createCandidateProfile(formValue)
+        await createCandidateProfile(profileInput)
       }
 
       const refreshedProfile = await getCandidateProfile()
