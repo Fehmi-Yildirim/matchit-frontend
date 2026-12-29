@@ -1,27 +1,22 @@
-import {
-    fireEvent,
-    render,
-    screen,
-    waitFor,
-} from '../../test-utils'
+import { fireEvent, render, screen, waitFor, within } from '../../test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import CandidateSkills from '../../../src/features/candidate/CandidateSkills'
 import {
-    createCandidateSkill,
-    deleteCandidateSkill,
-    getCandidateSkills,
-    getSkills,
-    updateCandidateSkill,
+  createCandidateSkill,
+  deleteCandidateSkill,
+  getCandidateSkills,
+  getSkills,
+  updateCandidateSkill,
 } from '../../../src/features/candidate/candidate.api'
 import { ApiError } from '../../../src/services/api/apiError'
 
 vi.mock('../../../src/features/candidate/candidate.api', () => ({
-    createCandidateSkill: vi.fn(),
-    deleteCandidateSkill: vi.fn(),
-    getCandidateSkills: vi.fn(),
-    getSkills: vi.fn(),
-    updateCandidateSkill: vi.fn(),
+  createCandidateSkill: vi.fn(),
+  deleteCandidateSkill: vi.fn(),
+  getCandidateSkills: vi.fn(),
+  getSkills: vi.fn(),
+  updateCandidateSkill: vi.fn(),
 }))
 
 const mockedGetCandidateSkills = vi.mocked(getCandidateSkills)
@@ -31,298 +26,308 @@ const mockedUpdateCandidateSkill = vi.mocked(updateCandidateSkill)
 const mockedDeleteCandidateSkill = vi.mocked(deleteCandidateSkill)
 
 const reactSkill = {
-    id: 'skill-react',
-    name: 'React',
-    slug: 'react',
-    category: 'FRONTEND',
-    description: 'React development',
-    createdAt: '2026-01-01T00:00:00.000Z',
-    updatedAt: '2026-01-01T00:00:00.000Z',
+  id: 'skill-react',
+  name: 'React',
+  slug: 'react',
+  category: 'FRONTEND',
+  description: 'React development',
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
 }
 
 const typescriptSkill = {
-    id: 'skill-typescript',
-    name: 'TypeScript',
-    slug: 'typescript',
-    category: 'LANGUAGE',
-    description: 'TypeScript development',
-    createdAt: '2026-01-01T00:00:00.000Z',
-    updatedAt: '2026-01-01T00:00:00.000Z',
+  id: 'skill-typescript',
+  name: 'TypeScript',
+  slug: 'typescript',
+  category: 'LANGUAGE',
+  description: 'TypeScript development',
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
 }
 
 const candidateReactSkill = {
-    id: 'candidate-skill-react',
-    skillId: reactSkill.id,
-    proficiencyLevel: 4,
-    yearsOfExperience: 3,
-    source: 'SELF_REPORTED',
-    skill: {
-        id: reactSkill.id,
-        name: reactSkill.name,
-        slug: reactSkill.slug,
-        category: reactSkill.category,
-        description: reactSkill.description,
-    },
+  id: 'candidate-skill-react',
+  skillId: reactSkill.id,
+  proficiencyLevel: 4,
+  yearsOfExperience: 3,
+  source: 'SELF_REPORTED',
+  skill: {
+    id: reactSkill.id,
+    name: reactSkill.name,
+    slug: reactSkill.slug,
+    category: reactSkill.category,
+    description: reactSkill.description,
+  },
 }
 
 function renderSkills() {
-    return render(<CandidateSkills />)
+  return render(<CandidateSkills />)
 }
 
-async function openAddSkillForm() {
-    fireEvent.click(await screen.findByRole('button', { name: 'Add skill' }))
+async function waitForSkillsToLoad() {
+  await screen.findByRole('row', { name: /React/ })
+}
+
+async function selectAddSkillValues() {
+  await screen.findByRole('option', { name: 'TypeScript' })
+
+  fireEvent.change(screen.getByLabelText('Skill'), {
+    target: { value: typescriptSkill.id },
+  })
+
+  fireEvent.change(screen.getByLabelText('Proficiency level'), {
+    target: { value: '5' },
+  })
+
+  fireEvent.change(screen.getByLabelText('Years of experience'), {
+    target: { value: '2' },
+  })
+}
+
+async function openSkillActions() {
+  await waitForSkillsToLoad()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Actions React' }))
 }
 
 describe('CandidateSkills', () => {
-    beforeEach(() => {
-        vi.clearAllMocks()
+  beforeEach(() => {
+    vi.clearAllMocks()
 
-        mockedGetCandidateSkills.mockResolvedValue([candidateReactSkill])
-        mockedGetSkills.mockResolvedValue([reactSkill, typescriptSkill])
-        mockedCreateCandidateSkill.mockResolvedValue(candidateReactSkill)
-        mockedUpdateCandidateSkill.mockResolvedValue(candidateReactSkill)
-        mockedDeleteCandidateSkill.mockResolvedValue(undefined)
+    mockedGetCandidateSkills.mockResolvedValue([candidateReactSkill])
+    mockedGetSkills.mockResolvedValue([reactSkill, typescriptSkill])
+    mockedCreateCandidateSkill.mockResolvedValue(candidateReactSkill)
+    mockedUpdateCandidateSkill.mockResolvedValue(candidateReactSkill)
+    mockedDeleteCandidateSkill.mockResolvedValue(undefined)
+  })
+
+  it('loads and displays candidate skills', async () => {
+    renderSkills()
+
+    expect(screen.getByRole('status')).toHaveTextContent('Loading skills...')
+
+    await waitFor(() => {
+      const reactRow = screen.getByRole('row', { name: /React/ })
+      expect(reactRow).toBeInTheDocument()
+      expect(within(reactRow).getByText('4/5')).toBeInTheDocument()
+      expect(within(reactRow).getByText(/3\s*years/)).toBeInTheDocument()
     })
 
-    it('loads and displays candidate skills', async () => {
-        renderSkills()
+    expect(mockedGetCandidateSkills).toHaveBeenCalledTimes(1)
+    expect(mockedGetSkills).toHaveBeenCalledTimes(1)
+  })
 
-        expect(screen.getByRole('status')).toHaveTextContent(
-            'Loading skills...',
-        )
+  it('shows an empty state when no skills exist', async () => {
+    mockedGetCandidateSkills.mockResolvedValueOnce([])
 
-        await waitFor(() => {
-            expect(screen.getByText(/^React\s*:/)).toBeInTheDocument()
-            expect(screen.getByText(/Proficiency\s*:\s*4\s*\/5/)).toBeInTheDocument()
-            expect(screen.getByText(/Experience\s*:\s*3\s*years/)).toBeInTheDocument()
-        })
+    renderSkills()
 
-        expect(mockedGetCandidateSkills).toHaveBeenCalledTimes(1)
-        expect(mockedGetSkills).toHaveBeenCalledTimes(1)
+    await waitFor(() => {
+      expect(screen.getByText('No skills added yet.')).toBeInTheDocument()
+    })
+  })
+
+  it('shows the add skill selectors without opening a form', async () => {
+    renderSkills()
+
+    await screen.findByLabelText('Skill')
+    expect(screen.getByLabelText('Skill')).toBeInTheDocument()
+    expect(screen.getByLabelText('Proficiency level')).toBeInTheDocument()
+    expect(screen.getByLabelText('Years of experience')).toBeInTheDocument()
+
+    expect(
+      screen.getByRole('option', { name: 'Select a skill' }),
+    ).toBeInTheDocument()
+
+    expect(
+      screen.getByRole('option', {
+        name: 'Select a proficiency level',
+      }),
+    ).toBeInTheDocument()
+
+    expect(
+      screen.getByRole('option', {
+        name: 'Select years of experience',
+      }),
+    ).toBeInTheDocument()
+  })
+
+  it('adds a skill', async () => {
+    const createdSkill = {
+      ...candidateReactSkill,
+      id: 'candidate-skill-typescript',
+      skillId: typescriptSkill.id,
+      skill: {
+        id: typescriptSkill.id,
+        name: typescriptSkill.name,
+        slug: typescriptSkill.slug,
+        category: typescriptSkill.category,
+        description: typescriptSkill.description,
+      },
+      proficiencyLevel: 5,
+      yearsOfExperience: 2,
+    }
+
+    mockedCreateCandidateSkill.mockResolvedValueOnce(createdSkill)
+
+    renderSkills()
+
+    await selectAddSkillValues()
+
+    const addButton = screen.getByRole('button', {
+      name: 'Add skill',
     })
 
-    it('shows an empty state when no skills exist', async () => {
-        mockedGetCandidateSkills.mockResolvedValueOnce([])
+    expect(addButton).toBeEnabled()
 
-        renderSkills()
+    fireEvent.click(addButton)
 
-        await waitFor(() => {
-            expect(screen.getByText('No skills added yet.')).toBeInTheDocument()
-        })
+    await waitFor(() => {
+      expect(mockedCreateCandidateSkill).toHaveBeenCalledWith({
+        skillId: typescriptSkill.id,
+        proficiencyLevel: 5,
+        yearsOfExperience: 2,
+      })
     })
 
-    it('adds a skill', async () => {
-        const createdSkill = {
-            ...candidateReactSkill,
-            id: 'candidate-skill-typescript',
-            skillId: typescriptSkill.id,
-            skill: {
-                id: typescriptSkill.id,
-                name: typescriptSkill.name,
-                slug: typescriptSkill.slug,
-                category: typescriptSkill.category,
-                description: typescriptSkill.description,
-            },
-            proficiencyLevel: 5,
-            yearsOfExperience: 2,
-        }
+    expect(screen.getByText('Skill added successfully.')).toBeInTheDocument()
 
-        mockedCreateCandidateSkill.mockResolvedValueOnce(createdSkill)
+    expect(screen.getByText('TypeScript')).toBeInTheDocument()
+  })
 
-        renderSkills()
-        await openAddSkillForm()
-
-        await waitFor(() => {
-            expect(
-                screen.getByRole('option', { name: 'TypeScript' }),
-            ).toBeInTheDocument()
-        })
-
-        fireEvent.change(screen.getByLabelText('Skill'), {
-            target: { value: typescriptSkill.id },
-        })
-
-        fireEvent.change(screen.getByLabelText('Proficiency level'), {
-            target: { value: '5' },
-        })
-
-        fireEvent.change(screen.getByLabelText('Years of experience'), {
-            target: { value: '2' },
-        })
-
-        fireEvent.click(screen.getByRole('button', { name: 'Save' }))
-
-        await waitFor(() => {
-            expect(mockedCreateCandidateSkill).toHaveBeenCalledWith({
-                skillId: typescriptSkill.id,
-                proficiencyLevel: 5,
-                yearsOfExperience: 2,
-            })
-        })
-
-        expect(
-            screen.getByText('Skill added successfully.'),
-        ).toBeInTheDocument()
-        expect(screen.getByText(/^TypeScript\s*:/)).toBeInTheDocument()
+  it('updates a skill', async () => {
+    mockedUpdateCandidateSkill.mockResolvedValueOnce({
+      ...candidateReactSkill,
+      proficiencyLevel: 5,
+      yearsOfExperience: 4,
     })
 
-    it('updates a skill', async () => {
-        mockedUpdateCandidateSkill.mockResolvedValueOnce({
-            ...candidateReactSkill,
-            proficiencyLevel: 5,
-            yearsOfExperience: 4,
-        })
+    renderSkills()
 
-        renderSkills()
+    await openSkillActions()
 
-        await waitFor(() => {
-            expect(screen.getByText(/^React\s*:/)).toBeInTheDocument()
-        })
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Edit' }))
 
-        fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
+    const skillRow = screen.getByRole('row', { name: /React/ })
+    const proficiencyInput = within(skillRow).getByLabelText(
+      'Proficiency level',
+    )
+    const experienceInput = within(skillRow).getByLabelText(
+      'Years of experience',
+    )
 
-        const proficiencyInput = screen.getByLabelText('Proficiency level')
-        const experienceInput = screen.getByLabelText('Years of experience')
-
-        fireEvent.change(proficiencyInput, {
-            target: { value: '5' },
-        })
-
-        fireEvent.change(experienceInput, {
-            target: { value: '4' },
-        })
-
-        fireEvent.click(screen.getByRole('button', { name: 'Save' }))
-
-        await waitFor(() => {
-            expect(mockedUpdateCandidateSkill).toHaveBeenCalledWith(
-                candidateReactSkill.id,
-                {
-                    proficiencyLevel: 5,
-                    yearsOfExperience: 4,
-                },
-            )
-        })
-
-        expect(
-            screen.getByText('Skill updated successfully.'),
-        ).toBeInTheDocument()
+    fireEvent.change(proficiencyInput, {
+      target: { value: '5' },
     })
 
-    it('removes a skill after confirmation', async () => {
-        renderSkills()
-
-        await waitFor(() => {
-            expect(screen.getByText(/^React\s*:/)).toBeInTheDocument()
-        })
-
-        fireEvent.click(screen.getByRole('button', { name: 'Remove' }))
-        fireEvent.click(await screen.findByRole('button', { name: 'Delete' }))
-
-        await waitFor(() => {
-            expect(mockedDeleteCandidateSkill).toHaveBeenCalledWith(
-                candidateReactSkill.id,
-            )
-        })
-
-        expect(
-            screen.queryByText(/Proficiency\s*:\s*4\s*\/5/),
-        ).not.toBeInTheDocument()
-
-        expect(
-            screen.getByText('Skill removed successfully.'),
-        ).toBeInTheDocument()
+    fireEvent.change(experienceInput, {
+      target: { value: '4' },
     })
 
-    it('does not remove a skill when confirmation is cancelled', async () => {
-        renderSkills()
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
 
-        await waitFor(() => {
-            expect(screen.getByText(/^React\s*:/)).toBeInTheDocument()
-        })
-
-        fireEvent.click(screen.getByRole('button', { name: 'Remove' }))
-        fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }))
-
-        expect(mockedDeleteCandidateSkill).not.toHaveBeenCalled()
+    await waitFor(() => {
+      expect(mockedUpdateCandidateSkill).toHaveBeenCalledWith(
+        candidateReactSkill.id,
+        {
+          proficiencyLevel: 5,
+          yearsOfExperience: 4,
+        },
+      )
     })
 
-    it('handles duplicate skill errors', async () => {
-        mockedCreateCandidateSkill.mockRejectedValueOnce(
-            new ApiError(409, 'Duplicate skill'),
-        )
+    expect(screen.getByText('Skill updated successfully.')).toBeInTheDocument()
+  })
 
-        renderSkills()
-        await openAddSkillForm()
+  it('removes a skill after confirmation', async () => {
+    renderSkills()
 
-        await waitFor(() => {
-            expect(
-                screen.getByRole('option', { name: 'TypeScript' }),
-            ).toBeInTheDocument()
-        })
+    await openSkillActions()
 
-        fireEvent.change(screen.getByLabelText('Skill'), {
-            target: { value: typescriptSkill.id },
-        })
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }))
 
-        fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete' }))
 
-        await waitFor(() => {
-            expect(screen.getByRole('alert')).toHaveTextContent(
-                'You already added this skill.',
-            )
-        })
+    await waitFor(() => {
+      expect(mockedDeleteCandidateSkill).toHaveBeenCalledWith(
+        candidateReactSkill.id,
+      )
     })
 
-    it('handles invalid skill errors', async () => {
-        mockedCreateCandidateSkill.mockRejectedValueOnce(
-            new ApiError(404, 'Skill not found'),
-        )
+    expect(screen.queryByRole('row', { name: /React/ })).not.toBeInTheDocument()
 
-        renderSkills()
-        await openAddSkillForm()
+    expect(screen.getByText('Skill removed successfully.')).toBeInTheDocument()
+  })
 
-        await waitFor(() => {
-            expect(
-                screen.getByRole('option', { name: 'TypeScript' }),
-            ).toBeInTheDocument()
-        })
+  it('does not remove a skill when confirmation is cancelled', async () => {
+    renderSkills()
 
-        fireEvent.change(screen.getByLabelText('Skill'), {
-            target: { value: typescriptSkill.id },
-        })
+    await openSkillActions()
 
-        fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }))
 
-        await waitFor(() => {
-            expect(screen.getByRole('alert')).toHaveTextContent(
-                'The selected skill could not be found.',
-            )
-        })
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }))
+
+    expect(mockedDeleteCandidateSkill).not.toHaveBeenCalled()
+    expect(screen.getByRole('row', { name: /React/ })).toBeInTheDocument()
+  })
+
+  it('handles duplicate skill errors', async () => {
+    mockedCreateCandidateSkill.mockRejectedValueOnce(
+      new ApiError(409, 'Duplicate skill'),
+    )
+
+    renderSkills()
+
+    await selectAddSkillValues()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add skill' }))
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'You already added this skill.',
+      )
+    })
+  })
+
+  it('handles invalid skill errors', async () => {
+    mockedCreateCandidateSkill.mockRejectedValueOnce(
+      new ApiError(404, 'Skill not found'),
+    )
+
+    renderSkills()
+
+    await selectAddSkillValues()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add skill' }))
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'The selected skill could not be found.',
+      )
+    })
+  })
+
+  it('handles loading errors and allows retry', async () => {
+    mockedGetCandidateSkills
+      .mockRejectedValueOnce(new ApiError(500, 'Server error'))
+      .mockResolvedValueOnce([candidateReactSkill])
+
+    renderSkills()
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'Unable to load your skills.',
+      )
     })
 
-    it('handles loading errors and allows retry', async () => {
-        mockedGetCandidateSkills
-            .mockRejectedValueOnce(new ApiError(500, 'Server error'))
-            .mockResolvedValueOnce([candidateReactSkill])
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
 
-        renderSkills()
-
-        await waitFor(() => {
-            expect(screen.getByRole('alert')).toHaveTextContent(
-                'Unable to load your skills.',
-            )
-        })
-
-        fireEvent.click(
-            screen.getByRole('button', { name: 'Try again' }),
-        )
-
-        await waitFor(() => {
-            expect(mockedGetCandidateSkills).toHaveBeenCalledTimes(2)
-            expect(mockedGetSkills).toHaveBeenCalledTimes(2)
-        })
-
-        expect(screen.getByText(/^React\s*:/)).toBeInTheDocument()
+    await waitFor(() => {
+      expect(mockedGetCandidateSkills).toHaveBeenCalledTimes(2)
+      expect(mockedGetSkills).toHaveBeenCalledTimes(2)
     })
+
+    expect(await screen.findByRole('row', { name: /React/ })).toBeInTheDocument()
+  })
 })
