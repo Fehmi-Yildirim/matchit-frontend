@@ -287,6 +287,52 @@
   outline-color: #dc2626;
 }
 
+/* Candidate profile tabs */
+
+.profile-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.profile-tab {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 14px 20px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    border-color 160ms ease;
+}
+
+.profile-tab:hover {
+  color: var(--color-primary);
+}
+
+.profile-tab[aria-selected='true'] {
+  border-bottom-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.profile-tab:focus-visible {
+  outline: 3px solid var(--color-primary-soft);
+  outline-offset: 3px;
+  border-radius: var(--radius-md);
+}
+
+.profile-tab-panel {
+  min-width: 0;
+}
+
 /* Responsive */
 
 @media (max-width: 640px) {
@@ -316,8 +362,14 @@
   }
 
   .profile-section-header-actions {
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .profile-section-header-actions h2 {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .candidate-profile-header {
@@ -356,5 +408,41 @@
   .profile-skill {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  /* Mobile tab navigation */
+
+  .profile-tabs {
+    gap: 4px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .profile-tab {
+    padding: 12px 14px;
+    font-size: 0.875rem;
+  }
+}
+
+/* Small mobile devices */
+
+@media (max-width: 380px) {
+  .profile-page {
+    width: calc(100% - 24px);
+  }
+
+  .profile-section {
+    padding: 16px;
+  }
+
+  .profile-tab {
+    padding: 10px 12px;
+    font-size: 0.825rem;
+  }
+
+  .profile-section-header h2 {
+    font-size: 1.15rem;
   }
 }

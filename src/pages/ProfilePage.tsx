@@ -517,6 +517,11 @@ function ProfilePage() {
   const requestedTab = new URLSearchParams(location.search).get('tab')
   const activeTab = requestedTab === 'candidate' ? 'candidate' : 'account'
 
+  type CandidateProfileTab = 'profile' | 'skills' | 'experience'
+
+  const [activeCandidateTab, setActiveCandidateTab] =
+    useState<CandidateProfileTab>('profile')
+
   const [candidateProfile, setCandidateProfile] =
     useState<CandidateProfile | null>(null)
 
@@ -1215,9 +1220,54 @@ function ProfilePage() {
 
       {isCandidate && activeTab === 'candidate' && (
         <>
+          <div
+            className="profile-tabs"
+            role="tablist"
+            aria-label={t('profile.candidateProfile')}
+          >
+            <button
+              type="button"
+              id="candidate-profile-tab"
+              className="profile-tab"
+              role="tab"
+              aria-selected={activeCandidateTab === 'profile'}
+              aria-controls="candidate-profile-panel"
+              onClick={() => setActiveCandidateTab('profile')}
+            >
+              {t('profile.candidateProfile')}
+            </button>
+
+            <button
+              type="button"
+              id="candidate-skills-tab"
+              className="profile-tab"
+              role="tab"
+              aria-selected={activeCandidateTab === 'skills'}
+              aria-controls="candidate-skills-panel"
+              onClick={() => setActiveCandidateTab('skills')}
+            >
+              {t('candidateSkills.title')}
+            </button>
+
+            <button
+              type="button"
+              id="candidate-experience-tab"
+              className="profile-tab"
+              role="tab"
+              aria-selected={activeCandidateTab === 'experience'}
+              aria-controls="candidate-experience-panel"
+              onClick={() => setActiveCandidateTab('experience')}
+            >
+              {t('professionalProfile.title')}
+            </button>
+          </div>
+
           <section
-            className="profile-section"
+            id="candidate-profile-panel"
+            className="profile-section profile-tab-panel"
+            role="region"
             aria-labelledby="candidate-profile-heading"
+            hidden={activeCandidateTab !== 'profile'}
           >
             <div className="profile-section-header profile-section-header-actions">
               <h2 id="candidate-profile-heading">
@@ -1373,25 +1423,27 @@ function ProfilePage() {
             )}
           </section>
 
-          {!loading && !error && candidateProfile && (
-            <>
-              <section className="profile-section">
-                <div className="profile-section-header">
-                  <h2>{t('candidateSkills.title')}</h2>
-                </div>
+          <section
+            id="candidate-skills-panel"
+            className="profile-section profile-tab-panel"
+            role="tabpanel"
+            aria-labelledby="candidate-skills-tab"
+            hidden={activeCandidateTab !== 'skills'}
+          >
+            {!loading && !error && candidateProfile && <CandidateSkills />}
+          </section>
 
-                <CandidateSkills />
-              </section>
-
-              <section className="profile-section">
-                <div className="profile-section-header">
-                  <h2>{t('professionalProfile.title')}</h2>
-                </div>
-
-                <CandidateProfessionalProfile />
-              </section>
-            </>
-          )}
+          <section
+            id="candidate-experience-panel"
+            className="profile-section profile-tab-panel"
+            role="tabpanel"
+            aria-labelledby="candidate-experience-tab"
+            hidden={activeCandidateTab !== 'experience'}
+          >
+            {!loading && !error && candidateProfile && (
+              <CandidateProfessionalProfile />
+            )}
+          </section>
         </>
       )}
 
