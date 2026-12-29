@@ -1,34 +1,20 @@
-.candidate-skills-add {
-  margin-bottom: 1.5rem;
-}
-
-.candidate-skills-add > .btn {
-  min-width: 150px;
-}
-
-.candidate-skills-form {
+.candidate-skills-add-row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 52px;
+  align-items: center;
   gap: 1rem;
+  margin-bottom: 1.5rem;
   padding: 1.25rem;
   border: 1px solid var(--border-color, #e2e8f0);
   border-radius: 12px;
   background: var(--surface-secondary, #f8fafc);
+  color: #64748b;
 }
 
-.candidate-skills-form label,
-.profile-form label {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  font-weight: 500;
-}
-
-.candidate-skills-form input,
-.candidate-skills-form select,
-.profile-form input,
-.profile-form select {
+.candidate-skills-add-row select,
+.candidate-skills-inline-field select {
   width: 100%;
+  min-width: 0;
   min-height: 42px;
   padding: 0.625rem 0.75rem;
   border: 1px solid var(--border-color, #cbd5e1);
@@ -38,105 +24,275 @@
   font: inherit;
 }
 
-.candidate-skills-form input:focus,
-.candidate-skills-form select:focus,
-.profile-form input:focus,
-.profile-form select:focus {
+.candidate-skills-add-row select:focus,
+.candidate-skills-inline-field select:focus {
   outline: 2px solid var(--primary-color, #2563eb);
   outline-offset: 2px;
 }
 
-.candidate-skills-form .profile-actions {
-  grid-column: 1 / -1;
+.candidate-skills-add-button {
   display: flex;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  margin-top: 0.25rem;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--primary-color, #2563eb);
+  color: #fff;
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
 }
 
-.profile-details {
-  display: grid;
-  gap: 0.875rem;
+.candidate-skills-add-button:hover:not(:disabled) {
+  opacity: 0.88;
 }
 
-.profile-details article {
-  min-width: 0;
-  padding: 1.125rem 1.25rem;
+.candidate-skills-add-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.candidate-skills-add-button:focus-visible {
+  outline: 2px solid var(--primary-color, #2563eb);
+  outline-offset: 3px;
+}
+
+.candidate-skills-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
   border: 1px solid var(--border-color, #e2e8f0);
   border-radius: 12px;
   background: var(--surface, #fff);
 }
 
-.profile-skill {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
+.candidate-skills-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
 }
 
-.profile-skill strong {
-  display: block;
-  margin-bottom: 0.625rem;
-  font-size: 1.05rem;
+.candidate-skills-table th,
+.candidate-skills-table td {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border-color, #e2e8f0);
+  vertical-align: middle;
 }
 
-.profile-skill > div:first-child > div {
-  margin-top: 0.25rem;
+.candidate-skills-table th {
+  background: var(--surface-secondary, #f8fafc);
   color: var(--text-secondary, #64748b);
-  font-size: 0.9rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-.profile-skill .profile-actions {
+.candidate-skills-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.candidate-skills-table tbody tr:hover {
+  background: var(--surface-secondary, #f8fafc);
+}
+
+.candidate-skills-table td:first-child strong {
+  font-weight: 600;
+}
+
+.candidate-skills-inline-field {
+  display: block;
+  min-width: 90px;
+}
+
+.candidate-skills-actions-cell {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.candidate-skills-menu-wrapper {
+  position: relative;
+  display: inline-flex;
+}
+
+.candidate-skills-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border-color, #cbd5e1);
+  border-radius: 8px;
+  background: var(--surface, #fff);
+  color: inherit;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  cursor: pointer;
+}
+
+.candidate-skills-menu-trigger:hover {
+  background: var(--surface-secondary, #f8fafc);
+}
+
+.candidate-skills-menu-trigger:focus-visible,
+.candidate-skills-menu button:focus-visible {
+  outline: 2px solid var(--primary-color, #2563eb);
+  outline-offset: 2px;
+}
+
+.candidate-skills-menu {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 6px);
+  right: 0;
   display: flex;
-  flex-shrink: 0;
+  flex-direction: column;
+  min-width: 150px;
+  padding: 0.375rem;
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+  box-shadow: 0 8px 24px rgb(15 23 42 / 12%);
+}
+
+.candidate-skills-menu button {
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.candidate-skills-menu button:hover {
+  background: var(--surface-secondary, #f8fafc);
+}
+
+.candidate-skills-menu .candidate-skills-menu-delete {
+  color: var(--danger-color, #dc2626);
+}
+
+.candidate-skills-edit-actions {
+  display: flex;
+  justify-content: flex-end;
   gap: 0.5rem;
 }
 
-.profile-details article .profile-form {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
-.profile-details article .profile-form h3,
-.profile-details article .profile-form .profile-actions {
-  grid-column: 1 / -1;
+@media (max-width: 760px) {
+  .candidate-skills-add-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .candidate-skills-add-action {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+  }
+
+  .candidate-skills-table th,
+  .candidate-skills-table td {
+    padding: 0.875rem;
+  }
 }
 
-.profile-details article .profile-form h3 {
-  margin: 0;
-}
-
-@media (max-width: 700px) {
-  .candidate-skills-form,
-  .profile-details article .profile-form {
+@media (max-width: 520px) {
+  .candidate-skills-add-row {
     grid-template-columns: 1fr;
+    gap: 0.875rem;
+    padding: 1rem;
   }
 
-  .profile-details article .profile-form h3,
-  .profile-details article .profile-form .profile-actions {
-    grid-column: auto;
+  .candidate-skills-add-action {
+    justify-content: flex-end;
   }
 
-  .profile-skill {
-    align-items: flex-start;
-    flex-direction: column;
+  .candidate-skills-table-wrapper {
+    overflow: visible;
+    border: 0;
+    background: transparent;
+  }
+
+  .candidate-skills-table,
+  .candidate-skills-table tbody,
+  .candidate-skills-table tr,
+  .candidate-skills-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .candidate-skills-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .candidate-skills-table tbody {
+    display: grid;
+    gap: 0.875rem;
+  }
+
+  .candidate-skills-table tbody tr {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 12px;
+    background: var(--surface, #fff);
+  }
+
+  .candidate-skills-table tbody tr:hover {
+    background: var(--surface, #fff);
+  }
+
+  .candidate-skills-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     gap: 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border-color, #e2e8f0);
+    text-align: right;
   }
 
-  .profile-skill .profile-actions {
+  .candidate-skills-table td:last-child {
+    border-bottom: 0;
+  }
+
+  .candidate-skills-table td::before {
+    content: attr(data-label);
+    color: var(--text-secondary, #64748b);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-align: left;
+  }
+
+  .candidate-skills-actions-cell {
     width: 100%;
   }
-}
 
-@media (max-width: 420px) {
-  .candidate-skills-form .profile-actions,
-  .profile-skill .profile-actions {
-    flex-direction: column;
-  }
-
-  .candidate-skills-form .profile-actions button,
-  .profile-skill .profile-actions button {
-    width: 100%;
+  .candidate-skills-edit-actions {
+    flex-wrap: wrap;
   }
 }

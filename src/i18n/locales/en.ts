@@ -617,6 +617,13 @@ export const en = {
   },
 
   candidateSkills: {
+    selectProficiency: 'Select a proficiency level',
+    selectExperience: 'Select years of experience',
+    selectProficiencyRequired: 'Select a proficiency level.',
+    selectExperienceRequired: 'Select years of experience.',
+    actions: 'Actions',
+    action: 'Action',
+    delete: 'Delete',
     eyebrow: 'Skills',
     title: 'My skills',
     loading: 'Loading skills...',

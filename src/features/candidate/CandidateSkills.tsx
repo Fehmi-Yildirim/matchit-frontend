@@ -1,5 +1,4 @@
 import { useEffect, useId, useState } from 'react'
-import type { FormEvent } from 'react'
 import ConfirmDialog from '../../components/ConfirmDialog/ConfirmDialog'
 import ErrorState from '../../components/feedback/ErrorState'
 import LoadingState from '../../components/feedback/LoadingState'
@@ -25,6 +24,8 @@ interface CandidateSkillsProps {
   onSuccess?: (message: string) => void
 }
 
+const EXPERIENCE_OPTIONS = Array.from({ length: 31 }, (_, index) => index)
+
 function CandidateSkills({ onSuccess }: CandidateSkillsProps) {
   const { user } = useAuth()
   const isDemo = user?.isDemo === true
@@ -38,9 +39,19 @@ function CandidateSkills({ onSuccess }: CandidateSkillsProps) {
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null)
   const [retryCount, setRetryCount] = useState(0)
 
+  // Add skill form state
   const [selectedSkillId, setSelectedSkillId] = useState('')
+  const [addProficiencyLevel, setAddProficiencyLevel] = useState<number | ''>(
+    '',
+  )
+  const [addYearsOfExperience, setAddYearsOfExperience] = useState<number | ''>(
+    '',
+  )
+
+  // Edit skill form state
   const [proficiencyLevel, setProficiencyLevel] = useState(1)
   const [yearsOfExperience, setYearsOfExperience] = useState(0)
 
@@ -50,7 +61,6 @@ function CandidateSkills({ onSuccess }: CandidateSkillsProps) {
 
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
-  const [showAddForm, setShowAddForm] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -88,7 +98,6 @@ function CandidateSkills({ onSuccess }: CandidateSkillsProps) {
   }, [retryCount, t])
 
   function resetForm() {
-    setSelectedSkillId('')
     setProficiencyLevel(1)
     setYearsOfExperience(0)
     setEditingId(null)
@@ -100,13 +109,21 @@ function CandidateSkills({ onSuccess }: CandidateSkillsProps) {
     onSuccess?.(message)
   }
 
-  async function handleAdd(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-
+  async function handleAdd() {
     if (isDemo) return
 
     if (!selectedSkillId) {
       setError(t('candidateSkills.selectRequired'))
+      return
+    }
+
+    if (addProficiencyLevel === '') {
+      setError(t('candidateSkills.selectProficiencyRequired'))
+      return
+    }
+
+    if (addYearsOfExperience === '') {
+      setError(t('candidateSkills.selectExperienceRequired'))
       return
     }
 
@@ -116,16 +133,19 @@ function CandidateSkills({ onSuccess }: CandidateSkillsProps) {
 
     const input: CandidateSkillInput = {
       skillId: selectedSkillId,
-      proficiencyLevel,
-      yearsOfExperience,
+      proficiencyLevel: addProficiencyLevel,
+      yearsOfExperience: addYearsOfExperience,
     }
 
     try {
       const created = await createCandidateSkill(input)
 
       setCandidateSkills((current) => [created, ...current])
-      resetForm()
-      setShowAddForm(false)
+
+      setSelectedSkillId('')
+      setAddProficiencyLevel('')
+      setAddYearsOfExperience('')
+
       showSuccess(t('candidateSkills.added'))
     } catch (caught) {
       if (caught instanceof ApiError && caught.status === 409) {
@@ -144,15 +164,14 @@ function CandidateSkills({ onSuccess }: CandidateSkillsProps) {
     if (isDemo) return
 
     setEditingId(skill.id)
+    setOpenMenuId(null)
     setProficiencyLevel(skill.proficiencyLevel || 1)
     setYearsOfExperience(Math.max(0, Number(skill.yearsOfExperience) || 0))
     setError(null)
     setSuccess(null)
   }
 
-  async function handleUpdate(event: FormEvent<HTMLFormElement>, id: string) {
-    event.preventDefault()
-
+  async function handleUpdate(id: string) {
     if (isDemo) return
 
     setSubmitting(true)
@@ -225,6 +244,17 @@ function CandidateSkills({ onSuccess }: CandidateSkillsProps) {
       ),
   )
 
+  function getExperienceOptions(currentValue?: number) {
+    if (
+      currentValue !== undefined &&
+      !EXPERIENCE_OPTIONS.includes(currentValue)
+    ) {
+      return [...EXPERIENCE_OPTIONS, currentValue].sort((a, b) => a - b)
+    }
+
+    return EXPERIENCE_OPTIONS
+  }
+
   return (
     <section className="profile-section" aria-labelledby={headingId}>
       <div className="profile-section-header">
@@ -252,215 +282,261 @@ function CandidateSkills({ onSuccess }: CandidateSkillsProps) {
       {!loading && !error && (
         <>
           {!isDemo && (
-            <div className="candidate-skills-add">
-              {!showAddForm ? (
+            <form
+              className="candidate-skills-add-row"
+              onSubmit={(event) => {
+                event.preventDefault()
+                void handleAdd()
+              }}
+            >
+              <select
+                aria-label={t('candidateSkills.selectSkill')}
+                value={selectedSkillId}
+                onChange={(event) => setSelectedSkillId(event.target.value)}
+                disabled={submitting}
+                required
+              >
+                <option value="">
+                  {t('candidateSkills.selectPlaceholder')}
+                </option>
+                {availableSkills.map((skill) => (
+                  <option key={skill.id} value={skill.id}>
+                    {skill.name}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                aria-label={t('candidateSkills.proficiency')}
+                value={addProficiencyLevel}
+                onChange={(event) =>
+                  setAddProficiencyLevel(
+                    event.target.value === '' ? '' : Number(event.target.value),
+                  )
+                }
+                disabled={submitting}
+                required
+              >
+                <option value="" disabled>
+                  {t('candidateSkills.selectProficiency')}
+                </option>
+                {[1, 2, 3, 4, 5].map((level) => (
+                  <option key={level} value={level}>
+                    {level}/5
+                  </option>
+                ))}
+              </select>
+
+              <select
+                aria-label={t('candidateSkills.experience')}
+                value={addYearsOfExperience}
+                onChange={(event) =>
+                  setAddYearsOfExperience(
+                    event.target.value === '' ? '' : Number(event.target.value),
+                  )
+                }
+                disabled={submitting}
+                required
+              >
+                <option value="" disabled>
+                  {t('candidateSkills.selectExperience')}
+                </option>
+                {EXPERIENCE_OPTIONS.map((years) => (
+                  <option key={years} value={years}>
+                    {years}
+                  </option>
+                ))}
+              </select>
+
+              <div className="candidate-skills-add-action">
                 <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={() => setShowAddForm(true)}
+                  type="submit"
+                  className="candidate-skills-add-button"
+                  aria-label={t('candidateSkills.add')}
+                  disabled={
+                    submitting ||
+                    !selectedSkillId ||
+                    addProficiencyLevel === '' ||
+                    addYearsOfExperience === ''
+                  }
                 >
-                  {t('candidateSkills.add')}
+                  +
                 </button>
-              ) : (
-                <form
-                  className="profile-form candidate-skills-form"
-                  onSubmit={(event) => void handleAdd(event)}
-                >
-                  <label>
-                    {t('candidateSkills.selectSkill')}
-                    <select
-                      value={selectedSkillId}
-                      onChange={(event) =>
-                        setSelectedSkillId(event.target.value)
-                      }
-                      disabled={submitting}
-                    >
-                      <option value="">
-                        {t('candidateSkills.selectPlaceholder')}
-                      </option>
-
-                      {availableSkills.map((skill) => (
-                        <option key={skill.id} value={skill.id}>
-                          {skill.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-
-                  <label>
-                    {t('candidateSkills.proficiency')}
-                    <select
-                      value={proficiencyLevel}
-                      onChange={(event) =>
-                        setProficiencyLevel(Number(event.target.value))
-                      }
-                      disabled={submitting}
-                    >
-                      {[1, 2, 3, 4, 5].map((level) => (
-                        <option key={level} value={level}>
-                          {level}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-
-                  <label>
-                    {t('candidateSkills.experience')}
-                    <input
-                      type="number"
-                      min="0"
-                      step="0.1"
-                      value={yearsOfExperience}
-                      onChange={(event) =>
-                        setYearsOfExperience(
-                          event.target.value === ''
-                            ? 0
-                            : Math.max(0, Number(event.target.value)),
-                        )
-                      }
-                      disabled={submitting}
-                    />
-                  </label>
-
-                  <div className="profile-actions">
-                    <button
-                      type="submit"
-                      className="btn btn-primary"
-                      disabled={submitting || !selectedSkillId}
-                    >
-                      {submitting
-                        ? t('candidateSkills.saving')
-                        : t('candidateSkills.save')}
-                    </button>
-
-                    <button
-                      type="button"
-                      className="btn btn-secondary"
-                      onClick={() => {
-                        resetForm()
-                        setShowAddForm(false)
-                      }}
-                      disabled={submitting}
-                    >
-                      {t('candidateSkills.cancel')}
-                    </button>
-                  </div>
-                </form>
-              )}
-            </div>
+              </div>
+            </form>
           )}
 
           {candidateSkills.length === 0 ? (
             <p>{t('candidateSkills.empty')}</p>
           ) : (
-            <div className="profile-details">
-              {candidateSkills.map((candidateSkill) => (
-                <article key={candidateSkill.id}>
-                  {!isDemo && editingId === candidateSkill.id ? (
-                    <form
-                      className="profile-form"
-                      onSubmit={(event) =>
-                        void handleUpdate(event, candidateSkill.id)
-                      }
-                    >
-                      <h3>{candidateSkill.skill.name}</h3>
+            <div className="candidate-skills-table-wrapper">
+              <table className="candidate-skills-table">
+                <thead>
+                  <tr>
+                    <th scope="col">{t('candidateSkills.skill')}</th>
+                    <th scope="col">{t('candidateSkills.proficiencyShort')}</th>
+                    <th scope="col">{t('candidateSkills.experienceShort')}</th>
+                    {!isDemo && (
+                      <th scope="col">{t('candidateSkills.actions')}</th>
+                    )}
+                  </tr>
+                </thead>
 
-                      <label>
-                        {t('candidateSkills.proficiency')}
-                        <select
-                          value={proficiencyLevel}
-                          onChange={(event) =>
-                            setProficiencyLevel(Number(event.target.value))
-                          }
-                          disabled={submitting}
-                        >
-                          {[1, 2, 3, 4, 5].map((level) => (
-                            <option key={level} value={level}>
-                              {level}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
+                <tbody>
+                  {candidateSkills.map((candidateSkill) => {
+                    const isEditing = editingId === candidateSkill.id
 
-                      <label>
-                        {t('candidateSkills.experience')}
-                        <input
-                          type="number"
-                          min="0"
-                          step="0.1"
-                          value={yearsOfExperience}
-                          onChange={(event) =>
-                            setYearsOfExperience(
-                              event.target.value === ''
-                                ? 0
-                                : Math.max(0, Number(event.target.value)),
-                            )
-                          }
-                          disabled={submitting}
-                        />
-                      </label>
+                    return (
+                      <tr key={candidateSkill.id}>
+                        <td data-label={t('candidateSkills.skill')}>
+                          <strong>{candidateSkill.skill.name}</strong>
+                        </td>
 
-                      <div className="profile-actions">
-                        <button
-                          type="submit"
-                          className="btn btn-primary"
-                          disabled={submitting}
-                        >
-                          {t('candidateSkills.save')}
-                        </button>
+                        <td data-label={t('candidateSkills.proficiencyShort')}>
+                          {isEditing ? (
+                            <label className="candidate-skills-inline-field">
+                              <span className="sr-only">
+                                {t('candidateSkills.proficiency')}
+                              </span>
+                              <select
+                                value={proficiencyLevel}
+                                onChange={(event) =>
+                                  setProficiencyLevel(
+                                    Number(event.target.value),
+                                  )
+                                }
+                                disabled={submitting}
+                              >
+                                {[1, 2, 3, 4, 5].map((level) => (
+                                  <option key={level} value={level}>
+                                    {level}/5
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                          ) : (
+                            `${candidateSkill.proficiencyLevel}/5`
+                          )}
+                        </td>
 
-                        <button
-                          type="button"
-                          className="btn btn-secondary"
-                          onClick={resetForm}
-                          disabled={submitting}
-                        >
-                          {t('candidateSkills.cancel')}
-                        </button>
-                      </div>
-                    </form>
-                  ) : (
-                    <div className="profile-skill">
-                      <div>
-                        <strong>{candidateSkill.skill.name}:</strong>
+                        <td data-label={t('candidateSkills.experienceShort')}>
+                          {isEditing ? (
+                            <label className="candidate-skills-inline-field">
+                              <span className="sr-only">
+                                {t('candidateSkills.experience')}
+                              </span>
+                              <select
+                                value={yearsOfExperience}
+                                onChange={(event) =>
+                                  setYearsOfExperience(
+                                    Number(event.target.value),
+                                  )
+                                }
+                                disabled={submitting}
+                              >
+                                {getExperienceOptions(
+                                  candidateSkill.yearsOfExperience,
+                                ).map((years) => (
+                                  <option key={years} value={years}>
+                                    {years}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                          ) : (
+                            <>
+                              {candidateSkill.yearsOfExperience}{' '}
+                              {t('candidateSkills.years')}
+                            </>
+                          )}
+                        </td>
 
-                        <div>
-                          {t('candidateSkills.proficiencyShort')}:{' '}
-                          {candidateSkill.proficiencyLevel}/5
-                        </div>
-
-                        <div>
-                          {t('candidateSkills.experienceShort')}:{' '}
-                          {candidateSkill.yearsOfExperience}{' '}
-                          {t('candidateSkills.years')}
-                        </div>
-                      </div>
-
-                      {!isDemo && (
-                        <div className="profile-actions">
-                          <button
-                            type="button"
-                            className="btn btn-secondary"
-                            onClick={() => startEditing(candidateSkill)}
-                            disabled={submitting}
+                        {!isDemo && (
+                          <td
+                            className="candidate-skills-actions-cell"
+                            data-label={t('candidateSkills.actions')}
                           >
-                            {t('candidateSkills.edit')}
-                          </button>
+                            {isEditing ? (
+                              <div className="candidate-skills-edit-actions">
+                                <button
+                                  type="button"
+                                  className="btn btn-primary"
+                                  onClick={() =>
+                                    void handleUpdate(candidateSkill.id)
+                                  }
+                                  disabled={submitting}
+                                >
+                                  {t('candidateSkills.save')}
+                                </button>
 
-                          <button
-                            type="button"
-                            className="btn btn-danger"
-                            onClick={() => setSkillToDelete(candidateSkill)}
-                            disabled={submitting}
-                          >
-                            {t('candidateSkills.remove')}
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </article>
-              ))}
+                                <button
+                                  type="button"
+                                  className="btn btn-secondary"
+                                  onClick={resetForm}
+                                  disabled={submitting}
+                                >
+                                  {t('candidateSkills.cancel')}
+                                </button>
+                              </div>
+                            ) : (
+                              <div className="candidate-skills-menu-wrapper">
+                                <button
+                                  type="button"
+                                  className="candidate-skills-menu-trigger"
+                                  aria-label={`${t('candidateSkills.actions')} ${candidateSkill.skill.name}`}
+                                  aria-expanded={
+                                    openMenuId === candidateSkill.id
+                                  }
+                                  aria-haspopup="true"
+                                  onClick={() =>
+                                    setOpenMenuId((current) =>
+                                      current === candidateSkill.id
+                                        ? null
+                                        : candidateSkill.id,
+                                    )
+                                  }
+                                  disabled={submitting}
+                                >
+                                  ...
+                                </button>
+
+                                {openMenuId === candidateSkill.id && (
+                                  <div
+                                    className="candidate-skills-menu"
+                                    role="menu"
+                                  >
+                                    <button
+                                      type="button"
+                                      role="menuitem"
+                                      onClick={() =>
+                                        startEditing(candidateSkill)
+                                      }
+                                    >
+                                      {t('candidateSkills.edit')}
+                                    </button>
+
+                                    <button
+                                      type="button"
+                                      role="menuitem"
+                                      className="candidate-skills-menu-delete"
+                                      onClick={() => {
+                                        setOpenMenuId(null)
+                                        setSkillToDelete(candidateSkill)
+                                      }}
+                                    >
+                                      {t('candidateSkills.delete')}
+                                    </button>
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </td>
+                        )}
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
             </div>
           )}
         </>

@@ -635,6 +635,13 @@ export const nl: DeepString<typeof en> = {
   },
 
   candidateSkills: {
+    selectProficiency: 'Selecteer een beheersingsniveau',
+    selectExperience: 'Selecteer jaren ervaring',
+    selectProficiencyRequired: 'Selecteer een beheersingsniveau.',
+    selectExperienceRequired: 'Selecteer jaren ervaring.',
+    actions: 'Acties',
+    action: 'Actie',
+    delete: 'Verwijderen',
     eyebrow: 'Vaardigheden',
     title: 'Mijn vaardigheden',
     loading: 'Vaardigheden laden...',
