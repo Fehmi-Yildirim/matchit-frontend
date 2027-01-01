@@ -967,6 +967,19 @@ export const en = {
   },
 
   profile: {
+    personalInformation: 'Personal information',
+    phoneNumber: 'Phone number',
+    dateOfBirth: 'Date of birth',
+    address: 'Address',
+    postalCode: 'Postal code',
+    city: 'City',
+    country: 'Country',
+    gender: 'Gender',
+    genderOptions: {
+      male: 'Male',
+      female: 'Female',
+      preferNotToSay: 'Prefer not to say',
+    },
     account: 'Account',
     title: 'Profile',
     accountInformation: 'Account information',
@@ -1059,7 +1072,6 @@ export const en = {
     uploadPhoto: 'Upload photo',
     deletePhoto: 'Delete photo',
     photoRequirements: 'JPEG, PNG, or WebP. Maximum file size: 5 MB.',
-
     validation: {
       required: 'This field is required.',
       minLength: 'This field contains too few characters.',
@@ -1068,6 +1080,8 @@ export const en = {
       invalidDate: 'Enter a valid date.',
       salaryRange: 'The minimum salary cannot exceed the maximum salary.',
       invalidValue: 'The entered value is invalid.',
+      invalidPhoneNumber: 'Enter a valid phone number.',
+      futureDate: 'The date cannot be in the future.',
     },
   },
 
@@ -1111,8 +1125,15 @@ export const en = {
   },
 
   professionalProfile: {
-    eyebrow: 'Professional profile',
-    title: 'Professional experience',
+    translationSaved: 'Profile translation saved successfully.',
+    translationInvalid: 'Please enter valid translation details.',
+    translationConfirmDelete:
+      'Are you sure you want to delete this translation?',
+    translationDeleted: 'Profile translation deleted successfully.',
+    saved: 'Changes saved successfully.',
+    deleted: 'Item deleted successfully.',
+    eyebrow: 'Professional experience',
+    title: 'Professional profile',
     loading: 'Loading professional profile...',
     demoNotice:
       'Demo accounts can view this information but cannot make changes.',

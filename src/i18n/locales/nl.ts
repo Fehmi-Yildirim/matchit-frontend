@@ -998,6 +998,19 @@ export const nl: DeepString<typeof en> = {
   },
 
   profile: {
+    personalInformation: 'Persoonlijke gegevens',
+    phoneNumber: 'Telefoonnummer',
+    dateOfBirth: 'Geboortedatum',
+    address: 'Adres',
+    postalCode: 'Postcode',
+    city: 'Stad',
+    country: 'Land',
+    gender: 'Geslacht',
+    genderOptions: {
+      male: 'Man',
+      female: 'Vrouw',
+      preferNotToSay: 'Zeg ik liever niet',
+    },
     title: 'Profiel',
     account: 'Account',
     accountInformation: 'Accountgegevens',
@@ -1103,6 +1116,8 @@ export const nl: DeepString<typeof en> = {
       salaryRange:
         'Het minimumsalaris mag niet hoger zijn dan het maximumsalaris.',
       invalidValue: 'De ingevoerde waarde is ongeldig.',
+      invalidPhoneNumber: 'Vul een geldig telefoonnummer in.',
+      futureDate: 'De datum mag niet in de toekomst liggen.',
     },
   },
 
@@ -1147,8 +1162,15 @@ export const nl: DeepString<typeof en> = {
   },
 
   professionalProfile: {
-    eyebrow: 'Professioneel profiel',
-    title: 'Professionele ervaring',
+    translationSaved: 'Profielvertaling succesvol opgeslagen.',
+    translationInvalid: 'Vul geldige vertaalgegevens in.',
+    translationConfirmDelete:
+      'Weet je zeker dat je deze vertaling wilt verwijderen?',
+    translationDeleted: 'Profielvertaling succesvol verwijderd.',
+    saved: 'Wijzigingen succesvol opgeslagen.',
+    deleted: 'Onderdeel succesvol verwijderd.',
+    eyebrow: 'Professionele ervaring',
+    title: 'Professioneel profiel',
     loading: 'Professioneel profiel laden...',
     demoNotice:
       'Demo-accounts kunnen deze informatie bekijken, maar niet wijzigen.',
