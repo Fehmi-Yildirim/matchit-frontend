@@ -68,6 +68,13 @@ const candidateProfile = {
   currency: 'EUR',
   availabilityDate: '2026-02-01',
   remotePreference: 'HYBRID',
+  phoneNumber: '+31612345678',
+  dateOfBirth: null,
+  address: 'Example Street 1',
+  postalCode: '1012AB',
+  city: 'Amsterdam',
+  country: 'Netherlands',
+  gender: null,
   photoUrl: null,
   cvOriginalName: null,
   cvMimeType: null,
@@ -153,12 +160,21 @@ describe('ProfilePage', () => {
     )
   })
 
-  it('loads and displays the candidate profile', async () => {
+  it('loads and displays candidate personal information', async () => {
     renderProfilePage('candidate')
 
-    expect(await screen.findByText('Frontend Developer')).toBeInTheDocument()
-    expect(screen.getByText('Experienced developer')).toBeInTheDocument()
-    expect(screen.getByText('Amsterdam')).toBeInTheDocument()
+    const personalSection = await screen.findByRole('region', {
+      name: 'Personal information',
+    })
+
+    fireEvent.click(
+      within(personalSection).getByRole('button', { name: 'Edit profile' }),
+    )
+
+    expect(await screen.findByLabelText('Phone number')).toHaveValue(
+      '+31612345678',
+    )
+    expect(screen.getByLabelText('Address')).toHaveValue('Example Street 1')
   })
 
   it('shows an error when loading the profile fails', async () => {
@@ -206,7 +222,15 @@ describe('ProfilePage', () => {
       expect(mockedGetCandidateProfile).toHaveBeenCalledTimes(2)
     })
 
-    expect(await screen.findByText('Frontend Developer')).toBeInTheDocument()
+    const personalSection = await screen.findByRole('region', {
+      name: 'Personal information',
+    })
+    fireEvent.click(
+      within(personalSection).getByRole('button', { name: 'Edit profile' }),
+    )
+    expect(await screen.findByLabelText('Phone number')).toHaveValue(
+      '+31612345678',
+    )
   })
 
   it('handles a missing candidate profile as an empty state', async () => {
@@ -216,14 +240,20 @@ describe('ProfilePage', () => {
 
     renderProfilePage('candidate')
 
-    expect(await screen.findByLabelText('Headline')).toBeInTheDocument()
+    const personalSection = await screen.findByRole('region', {
+      name: 'Personal information',
+    })
 
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    fireEvent.click(
+      within(personalSection).getByRole('button', { name: 'Edit profile' }),
+    )
+
+    expect(await screen.findByLabelText('Phone number')).toBeInTheDocument()
+
+    expect(within(personalSection).queryByRole('alert')).not.toBeInTheDocument()
 
     expect(
-      screen.getByRole('button', {
-        name: 'Create profile',
-      }),
+      within(personalSection).getByRole('button', { name: 'Save profile' }),
     ).toBeInTheDocument()
   })
 
@@ -242,28 +272,40 @@ describe('ProfilePage', () => {
 
     renderProfilePage('candidate')
 
-    const headline = await screen.findByLabelText('Headline')
+    const personalSection = await screen.findByRole('region', {
+      name: 'Personal information',
+    })
+    fireEvent.click(
+      within(personalSection).getByRole('button', { name: 'Edit profile' }),
+    )
 
-    fireEvent.change(headline, {
+    const phoneNumber = await screen.findByLabelText('Phone number')
+
+    fireEvent.change(phoneNumber, {
       target: {
-        value: 'New Frontend Developer',
+        value: '+31612345678',
       },
     })
 
     fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Create profile',
-      }),
+      within(personalSection).getByRole('button', { name: 'Save profile' }),
     )
 
     await waitFor(() => {
       expect(mockedCreateCandidateProfile).toHaveBeenCalledWith({
-        headline: 'New Frontend Developer',
+        phoneNumber: '+31612345678',
+        dateOfBirth: null,
+        address: null,
+        postalCode: null,
+        city: null,
+        country: null,
+        gender: null,
+        currency: 'EUR',
       })
     })
 
     expect(
-      await screen.findByText('Profile created successfully.'),
+      await screen.findByText('Profile updated successfully.'),
     ).toBeInTheDocument()
   })
 
@@ -271,7 +313,7 @@ describe('ProfilePage', () => {
     renderProfilePage('candidate')
 
     const candidateSection = await screen.findByRole('region', {
-      name: 'Candidate profile',
+      name: 'Personal information',
     })
 
     fireEvent.click(
@@ -280,11 +322,11 @@ describe('ProfilePage', () => {
       }),
     )
 
-    const headline = screen.getByDisplayValue('Frontend Developer')
+    const phoneNumber = screen.getByLabelText('Phone number')
 
-    fireEvent.change(headline, {
+    fireEvent.change(phoneNumber, {
       target: {
-        value: 'Senior Frontend Developer',
+        value: '+31612345678',
       },
     })
 
@@ -296,14 +338,13 @@ describe('ProfilePage', () => {
 
     await waitFor(() => {
       expect(mockedUpdateCandidateProfile).toHaveBeenCalledWith({
-        headline: 'Senior Frontend Developer',
-        summary: 'Experienced developer',
-        location: 'Amsterdam',
-        salaryMin: 50000,
-        salaryMax: 70000,
-        currency: 'EUR',
-        availabilityDate: '2026-02-01',
-        remotePreference: 'HYBRID',
+        phoneNumber: '+31612345678',
+        dateOfBirth: null,
+        address: 'Example Street 1',
+        postalCode: '1012AB',
+        city: 'Amsterdam',
+        country: 'Netherlands',
+        gender: null,
       })
     })
 
@@ -321,16 +362,21 @@ describe('ProfilePage', () => {
 
     renderProfilePage('candidate')
 
-    await screen.findByLabelText('Headline')
+    const personalSection = await screen.findByRole('region', {
+      name: 'Personal information',
+    })
+    fireEvent.click(
+      within(personalSection).getByRole('button', { name: 'Edit profile' }),
+    )
+
+    await screen.findByLabelText('Phone number')
 
     fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Create profile',
-      }),
+      within(personalSection).getByRole('button', { name: 'Save profile' }),
     )
 
     expect(
-      await screen.findByText('Unable to create your candidate profile.'),
+      await screen.findByText('Unable to update your account information.'),
     ).toBeInTheDocument()
   })
 
@@ -340,7 +386,7 @@ describe('ProfilePage', () => {
     renderProfilePage('candidate')
 
     const candidateSection = await screen.findByRole('region', {
-      name: 'Candidate profile',
+      name: 'Personal information',
     })
 
     fireEvent.click(
@@ -349,9 +395,9 @@ describe('ProfilePage', () => {
       }),
     )
 
-    fireEvent.change(screen.getByDisplayValue('Frontend Developer'), {
+    fireEvent.change(screen.getByLabelText('Phone number'), {
       target: {
-        value: 'Senior Frontend Developer',
+        value: '+31698765432',
       },
     })
 
@@ -362,7 +408,7 @@ describe('ProfilePage', () => {
     )
 
     expect(
-      await screen.findByText('Unable to update your candidate profile.'),
+      await screen.findByText('Unable to update your account information.'),
     ).toBeInTheDocument()
   })
 

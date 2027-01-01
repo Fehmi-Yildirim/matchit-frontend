@@ -145,6 +145,13 @@ export const apiClient = {
     })
   },
 
+  put<T>(endpoint: string, body: unknown) {
+    return request<T>(endpoint, {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    })
+  },
+
   delete<T>(endpoint: string) {
     return request<T>(endpoint, { method: 'DELETE' })
   },

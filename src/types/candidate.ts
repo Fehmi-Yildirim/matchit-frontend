@@ -1,3 +1,4 @@
+import { LANGUAGE_PROFICIENCIES } from '../constants/candidate'
 export interface CandidateProfile {
   id: string
   userId: string
@@ -19,9 +20,16 @@ export interface CandidateProfile {
   cvUrl: string | null
   createdAt: string
   updatedAt: string
+  phoneNumber: string | null
+  dateOfBirth: string | null
+  address: string | null
+  postalCode: string | null
+  city: string | null
+  country: string | null
+  gender: CandidateGender | null
 }
 
-export interface CandidateProfileInput {
+export interface CandidateProfileInput extends CandidatePersonalInformationInput {
   headline?: string
   summary?: string
   location?: string
@@ -71,8 +79,7 @@ export interface Skill {
 export type EmploymentType =
   'FULL_TIME' | 'PART_TIME' | 'CONTRACT' | 'FREELANCE' | 'INTERNSHIP'
 
-export type LanguageProficiency =
-  'BASIC' | 'CONVERSATIONAL' | 'PROFESSIONAL' | 'FLUENT' | 'NATIVE'
+export type LanguageProficiency = (typeof LANGUAGE_PROFICIENCIES)[number]
 
 export interface WorkExperience {
   id: string
@@ -157,4 +164,16 @@ export interface CandidateProfessionalProfile {
   educations: Education[]
   certifications: Certification[]
   languages: CandidateLanguage[]
+}
+
+export type CandidateGender = 'MALE' | 'FEMALE' | 'PREFER_NOT_TO_SAY'
+
+export interface CandidatePersonalInformationInput {
+  phoneNumber?: string | null
+  dateOfBirth?: string | null
+  address?: string | null
+  postalCode?: string | null
+  city?: string | null
+  country?: string | null
+  gender?: CandidateGender | null
 }

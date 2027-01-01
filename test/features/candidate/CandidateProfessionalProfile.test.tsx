@@ -1,10 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import CandidateProfessionalProfile from '../../../src/features/candidate/CandidateProfessionalProfile'
+import CandidateProfessionalProfile from '../../../src/features/candidate/profile/ProfessionalProfileSection'
 
 const {
   getCandidateProfessionalProfile,
+  getCandidateSkills,
+  getSkills,
   createWorkExperience,
   updateWorkExperience,
   deleteWorkExperience,
@@ -20,6 +22,8 @@ const {
   translate,
 } = vi.hoisted(() => ({
   getCandidateProfessionalProfile: vi.fn(),
+  getCandidateSkills: vi.fn(),
+  getSkills: vi.fn(),
   createWorkExperience: vi.fn(),
   updateWorkExperience: vi.fn(),
   deleteWorkExperience: vi.fn(),
@@ -37,6 +41,8 @@ const {
 
 vi.mock('../../../src/features/candidate/candidate.api', () => ({
   getCandidateProfessionalProfile,
+  getCandidateSkills,
+  getSkills,
   createWorkExperience,
   updateWorkExperience,
   deleteWorkExperience,
@@ -156,18 +162,6 @@ const crudCases = [
     updateField: 'name',
     updatedValue: 'AWS Solutions Architect',
   },
-  {
-    section: 'languages',
-    item: profileWithData.languages[0],
-    create: createCandidateLanguage,
-    update: updateCandidateLanguage,
-    remove: deleteCandidateLanguage,
-    requiredFields: {
-      language: 'English',
-    },
-    updateField: 'language',
-    updatedValue: 'Dutch',
-  },
 ]
 
 function profileFor(
@@ -184,8 +178,16 @@ async function selectSection(
   user: ReturnType<typeof userEvent.setup>,
   section: string,
 ) {
+  const toggle = await screen.findByRole('button', {
+    name: 'professionalProfile.title',
+  })
+
+  if (toggle.getAttribute('aria-expanded') === 'false') {
+    await user.click(toggle)
+  }
+
   const tab = await screen.findByRole('tab', {
-    name: new RegExp(`professionalProfile\\.sections\\.${section}`),
+    name: new RegExp(`professionalProfile\\.${section}`),
   })
 
   await user.click(tab)
@@ -196,6 +198,8 @@ describe('CandidateProfessionalProfile', () => {
     vi.clearAllMocks()
 
     getCandidateProfessionalProfile.mockResolvedValue(emptyProfile)
+    getCandidateSkills.mockResolvedValue([])
+    getSkills.mockResolvedValue([])
 
     createWorkExperience.mockResolvedValue({})
     updateWorkExperience.mockResolvedValue({})
@@ -224,6 +228,8 @@ describe('CandidateProfessionalProfile', () => {
 
     render(<CandidateProfessionalProfile />)
 
+    await selectSection(user, 'workExperiences')
+
     expect(await screen.findByText('Software Developer')).toBeInTheDocument()
     expect(screen.getByText('Acme')).toBeInTheDocument()
 
@@ -238,7 +244,11 @@ describe('CandidateProfessionalProfile', () => {
   })
 
   it('shows empty states when no profile data exists', async () => {
+    const user = userEvent.setup()
+
     render(<CandidateProfessionalProfile />)
+
+    await selectSection(user, 'workExperiences')
 
     expect(
       await screen.findByText('professionalProfile.empty'),
@@ -270,9 +280,16 @@ describe('CandidateProfessionalProfile', () => {
 
     render(<CandidateProfessionalProfile />)
 
-    await screen.findByRole('tab', {
-      name: 'professionalProfile.sections.workExperiences 0',
+    const toggle = await screen.findByRole('button', {
+      name: 'professionalProfile.title',
     })
+    await user.click(toggle)
+
+    await user.click(
+      await screen.findByRole('tab', {
+        name: 'professionalProfile.workExperiences 0',
+      }),
+    )
 
     await user.click(
       screen.getByRole('button', { name: 'professionalProfile.add' }),
@@ -290,7 +307,6 @@ describe('CandidateProfessionalProfile', () => {
   it.each([
     ['educations', 'institutionName'],
     ['certifications', 'certificationName'],
-    ['languages', 'language'],
   ])('opens the %s form', async (section, field) => {
     const user = userEvent.setup()
 
@@ -348,6 +364,29 @@ describe('CandidateProfessionalProfile', () => {
     },
   )
 
+  it('creates a language entry from the inline form', async () => {
+    const user = userEvent.setup()
+
+    render(<CandidateProfessionalProfile />)
+    await selectSection(user, 'languages')
+
+    fireEvent.change(
+      screen.getByPlaceholderText('professionalProfile.fields.language'),
+      { target: { value: 'Dutch' } },
+    )
+    await user.selectOptions(screen.getByRole('combobox'), 'FLUENT')
+    await user.click(
+      screen.getByRole('button', { name: 'professionalProfile.add' }),
+    )
+
+    await waitFor(() => {
+      expect(createCandidateLanguage).toHaveBeenCalledWith({
+        language: 'Dutch',
+        proficiency: 'FLUENT',
+      })
+    })
+  })
+
   // UPDATE
 
   it.each(crudCases)(
@@ -397,6 +436,37 @@ describe('CandidateProfessionalProfile', () => {
     },
   )
 
+  it('updates a language entry from its actions menu', async () => {
+    const user = userEvent.setup()
+    const item = profileWithData.languages[0]
+    getCandidateProfessionalProfile.mockResolvedValueOnce(
+      profileFor('languages', item as unknown as Record<string, unknown>),
+    )
+
+    render(<CandidateProfessionalProfile />)
+    await selectSection(user, 'languages')
+    await user.click(
+      screen.getByRole('button', { name: 'candidateSkills.actions English' }),
+    )
+    await user.click(
+      screen.getByRole('menuitem', { name: 'candidateSkills.edit' }),
+    )
+
+    fireEvent.change(screen.getAllByRole('textbox')[1], {
+      target: { value: 'Dutch' },
+    })
+    await user.click(
+      screen.getByRole('button', { name: 'candidateSkills.save' }),
+    )
+
+    await waitFor(() => {
+      expect(updateCandidateLanguage).toHaveBeenCalledWith(
+        item.id,
+        expect.objectContaining({ language: 'Dutch' }),
+      )
+    })
+  })
+
   // DELETE
 
   it.each(crudCases)(
@@ -429,6 +499,28 @@ describe('CandidateProfessionalProfile', () => {
       expect(getCandidateProfessionalProfile).toHaveBeenCalledTimes(2)
     },
   )
+
+  it('deletes a language entry after confirmation', async () => {
+    const user = userEvent.setup()
+    const item = profileWithData.languages[0]
+    getCandidateProfessionalProfile.mockResolvedValueOnce(
+      profileFor('languages', item as unknown as Record<string, unknown>),
+    )
+
+    render(<CandidateProfessionalProfile />)
+    await selectSection(user, 'languages')
+    await user.click(
+      screen.getByRole('button', { name: 'candidateSkills.actions English' }),
+    )
+    await user.click(
+      screen.getByRole('menuitem', { name: 'candidateSkills.delete' }),
+    )
+    await user.click(screen.getByRole('button', { name: 'common.delete' }))
+
+    await waitFor(() => {
+      expect(deleteCandidateLanguage).toHaveBeenCalledWith(item.id)
+    })
+  })
 
   it('does not delete an entry when confirmation is cancelled', async () => {
     const user = userEvent.setup()

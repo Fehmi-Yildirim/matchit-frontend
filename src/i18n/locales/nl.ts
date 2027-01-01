@@ -998,6 +998,15 @@ export const nl: DeepString<typeof en> = {
   },
 
   profile: {
+    remotePreference: 'Werklocatie',
+    remotePreferenceOnsite: 'Op locatie',
+    remotePreferenceHybrid: 'Hybride',
+    remotePreferenceRemote: 'Volledig op afstand',
+    employmentPreferences: 'Arbeidsvoorkeuren',
+    salaryMin: 'Minimumsalaris',
+    salaryMax: 'Maximumsalaris',
+    currency: 'Valuta',
+    availabilityDate: 'Beschikbaar vanaf',
     personalInformation: 'Persoonlijke gegevens',
     phoneNumber: 'Telefoonnummer',
     dateOfBirth: 'Geboortedatum',
@@ -1028,10 +1037,7 @@ export const nl: DeepString<typeof en> = {
     summary: 'Samenvatting',
     minimumSalary: 'Minimumsalaris',
     maximumSalary: 'Maximumsalaris',
-    currency: 'Valuta',
-    availabilityDate: 'Beschikbaarheidsdatum',
     availability: 'Beschikbaarheid',
-    remotePreference: 'Voorkeur voor werken op afstand',
     saveProfile: 'Profiel opslaan',
     createProfile: 'Profiel aanmaken',
     profileUpdated: 'Profiel succesvol bijgewerkt.',
@@ -1162,6 +1168,11 @@ export const nl: DeepString<typeof en> = {
   },
 
   professionalProfile: {
+    translations: 'Professioneel profiel',
+    headline: 'Professionele kopregel',
+    summary: 'Professionele samenvatting',
+    competencies: 'Competenties',
+    interests: 'Interesses',
     translationSaved: 'Profielvertaling succesvol opgeslagen.',
     translationInvalid: 'Vul geldige vertaalgegevens in.',
     translationConfirmDelete:
@@ -1184,13 +1195,12 @@ export const nl: DeepString<typeof en> = {
     empty: 'Er is nog geen informatie toegevoegd.',
     present: 'Heden',
     confirmDelete: 'Weet je zeker dat je dit onderdeel wilt verwijderen?',
-
-    sections: {
-      workExperiences: 'Werkervaring',
-      educations: 'Opleidingen',
-      certifications: 'Certificaten',
-      languages: 'Talen',
-    },
+    workExperiences: 'Werkervaring',
+    educations: 'Opleidingen',
+    certifications: 'Certificaten',
+    languages: 'Talen',
+    competenciesListHint: 'Vul elke competentie op een aparte regel in.',
+    interestsListHint: 'Vul elke interesse op een aparte regel in.',
 
     fields: {
       jobTitle: 'Functietitel',

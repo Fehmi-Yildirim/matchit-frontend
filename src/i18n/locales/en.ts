@@ -967,6 +967,15 @@ export const en = {
   },
 
   profile: {
+    remotePreference: 'Remote preference',
+    remotePreferenceOnsite: 'On-site',
+    remotePreferenceHybrid: 'Hybrid',
+    remotePreferenceRemote: 'Fully remote',
+    employmentPreferences: 'Employment preferences',
+    salaryMin: 'Minimum salary',
+    salaryMax: 'Maximum salary',
+    currency: 'Currency',
+    availabilityDate: 'Available from',
     personalInformation: 'Personal information',
     phoneNumber: 'Phone number',
     dateOfBirth: 'Date of birth',
@@ -997,10 +1006,7 @@ export const en = {
     summary: 'Summary',
     minimumSalary: 'Minimum salary',
     maximumSalary: 'Maximum salary',
-    currency: 'Currency',
-    availabilityDate: 'Availability date',
     availability: 'Availability',
-    remotePreference: 'Remote preference',
     saveProfile: 'Save profile',
     createProfile: 'Create profile',
     profileUpdated: 'Profile updated successfully.',
@@ -1125,6 +1131,11 @@ export const en = {
   },
 
   professionalProfile: {
+    translations: 'Professional profile',
+    headline: 'Headline',
+    summary: 'Summary',
+    competencies: 'Competencies',
+    interests: 'Interests',
     translationSaved: 'Profile translation saved successfully.',
     translationInvalid: 'Please enter valid translation details.',
     translationConfirmDelete:
@@ -1147,13 +1158,12 @@ export const en = {
     empty: 'No information added yet.',
     present: 'Present',
     confirmDelete: 'Are you sure you want to delete this item?',
-
-    sections: {
-      workExperiences: 'Work experience',
-      educations: 'Education',
-      certifications: 'Certifications',
-      languages: 'Languages',
-    },
+    workExperiences: 'Work experience',
+    educations: 'Education',
+    certifications: 'Certifications',
+    languages: 'Languages',
+    competenciesListHint: 'Enter each competency on a separate line.',
+    interestsListHint: 'Enter each interest on a separate line.',
 
     fields: {
       jobTitle: 'Job title',

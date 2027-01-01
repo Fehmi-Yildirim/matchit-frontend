@@ -100,12 +100,10 @@ type UserActionsProps = {
   languageSwitcher: ReactNode
   isUserMenuOpen: boolean
   setIsUserMenuOpen: React.Dispatch<React.SetStateAction<boolean>>
-  myAccountLabel: string
   myProfileLabel: string
   careerToolsLabel: string
   showCandidateMenu: boolean
   onUserMenuLinkClick: () => void
-  currentProfileTab: string
   currentPath: string
 }
 
@@ -116,12 +114,10 @@ function UserActions({
   languageSwitcher,
   isUserMenuOpen,
   setIsUserMenuOpen,
-  myAccountLabel,
   myProfileLabel,
   careerToolsLabel,
   showCandidateMenu,
   onUserMenuLinkClick,
-  currentProfileTab,
   currentPath,
 }: UserActionsProps) {
   return (
@@ -151,26 +147,15 @@ function UserActions({
           hidden={!isUserMenuOpen}
         >
           <NavLink
-            to="/profile?tab=account"
-            className={() =>
-              `main-nav__link${currentProfileTab === 'account' ? ' active' : ''}`
+            to="/profile"
+            end
+            className={({ isActive }) =>
+              `main-nav__link${isActive ? ' active' : ''}`
             }
             onClick={onUserMenuLinkClick}
           >
-            {myAccountLabel}
+            {myProfileLabel}
           </NavLink>
-
-          {showCandidateMenu && (
-            <NavLink
-              to="/profile?tab=candidate"
-              className={() =>
-                `main-nav__link${currentProfileTab === 'candidate' ? ' active' : ''}`
-              }
-              onClick={onUserMenuLinkClick}
-            >
-              {myProfileLabel}
-            </NavLink>
-          )}
 
           {showCandidateMenu && (
             <NavLink
@@ -215,13 +200,6 @@ function Layout() {
   const careerPaths = ['/jobs', '/matches', '/applications', '/my-cv']
   const currentPath = getPathWithoutLocale(location.pathname)
   const isCareerRoute = careerPaths.includes(currentPath)
-
-  const currentProfileTab =
-    currentPath === '/profile'
-      ? new URLSearchParams(location.search).get('tab') === 'candidate'
-        ? 'candidate'
-        : 'account'
-      : ''
 
   const [isCareerMenuOpen, setIsCareerMenuOpen] = useState(isCareerRoute)
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false)
@@ -361,12 +339,10 @@ function Layout() {
       languageSwitcher={languageSwitcher}
       isUserMenuOpen={isUserMenuOpen}
       setIsUserMenuOpen={setIsUserMenuOpen}
-      myAccountLabel={t('profile.myAccount')}
       myProfileLabel={t('common.profile')}
       careerToolsLabel={t('profile.careerTools')}
       showCandidateMenu={isCandidate}
       onUserMenuLinkClick={closeUserMenu}
-      currentProfileTab={currentProfileTab}
       currentPath={currentPath}
     />
   )

@@ -322,7 +322,7 @@ describe('application routes', () => {
       await screen.findByRole(
         'heading',
         {
-          name: 'My Account',
+          name: 'Profile',
         },
         { timeout: 10000 },
       ),

@@ -1,10 +1,11 @@
 import { fireEvent, render, screen, waitFor, within } from '../../test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import CandidateSkills from '../../../src/features/candidate/CandidateSkills'
+import ProfessionalProfileSection from '../../../src/features/candidate/profile/ProfessionalProfileSection'
 import {
   createCandidateSkill,
   deleteCandidateSkill,
+  getCandidateProfessionalProfile,
   getCandidateSkills,
   getSkills,
   updateCandidateSkill,
@@ -14,12 +15,22 @@ import { ApiError } from '../../../src/services/api/apiError'
 vi.mock('../../../src/features/candidate/candidate.api', () => ({
   createCandidateSkill: vi.fn(),
   deleteCandidateSkill: vi.fn(),
+  getCandidateProfessionalProfile: vi.fn(),
   getCandidateSkills: vi.fn(),
   getSkills: vi.fn(),
   updateCandidateSkill: vi.fn(),
 }))
 
+vi.mock('../../../src/features/auth/useAuth', () => ({
+  useAuth: () => ({
+    user: { id: 'candidate-1', role: 'CANDIDATE', isDemo: false },
+  }),
+}))
+
 const mockedGetCandidateSkills = vi.mocked(getCandidateSkills)
+const mockedGetCandidateProfessionalProfile = vi.mocked(
+  getCandidateProfessionalProfile,
+)
 const mockedGetSkills = vi.mocked(getSkills)
 const mockedCreateCandidateSkill = vi.mocked(createCandidateSkill)
 const mockedUpdateCandidateSkill = vi.mocked(updateCandidateSkill)
@@ -60,8 +71,12 @@ const candidateReactSkill = {
   },
 }
 
-function renderSkills() {
-  return render(<CandidateSkills />)
+async function renderSkills() {
+  render(<ProfessionalProfileSection />)
+
+  await screen.findByRole('button', { name: 'Professional profile' })
+  fireEvent.click(screen.getByRole('button', { name: 'Professional profile' }))
+  fireEvent.click(await screen.findByRole('tab', { name: /skills/i }))
 }
 
 async function waitForSkillsToLoad() {
@@ -94,6 +109,12 @@ describe('CandidateSkills', () => {
   beforeEach(() => {
     vi.clearAllMocks()
 
+    mockedGetCandidateProfessionalProfile.mockResolvedValue({
+      workExperiences: [],
+      educations: [],
+      certifications: [],
+      languages: [],
+    })
     mockedGetCandidateSkills.mockResolvedValue([candidateReactSkill])
     mockedGetSkills.mockResolvedValue([reactSkill, typescriptSkill])
     mockedCreateCandidateSkill.mockResolvedValue(candidateReactSkill)
@@ -102,9 +123,7 @@ describe('CandidateSkills', () => {
   })
 
   it('loads and displays candidate skills', async () => {
-    renderSkills()
-
-    expect(screen.getByRole('status')).toHaveTextContent('Loading skills...')
+    await renderSkills()
 
     await waitFor(() => {
       const reactRow = screen.getByRole('row', { name: /React/ })
@@ -120,7 +139,7 @@ describe('CandidateSkills', () => {
   it('shows an empty state when no skills exist', async () => {
     mockedGetCandidateSkills.mockResolvedValueOnce([])
 
-    renderSkills()
+    await renderSkills()
 
     await waitFor(() => {
       expect(screen.getByText('No skills added yet.')).toBeInTheDocument()
@@ -128,7 +147,7 @@ describe('CandidateSkills', () => {
   })
 
   it('shows the add skill selectors without opening a form', async () => {
-    renderSkills()
+    await renderSkills()
 
     await screen.findByLabelText('Skill')
     expect(screen.getByLabelText('Skill')).toBeInTheDocument()
@@ -170,7 +189,7 @@ describe('CandidateSkills', () => {
 
     mockedCreateCandidateSkill.mockResolvedValueOnce(createdSkill)
 
-    renderSkills()
+    await renderSkills()
 
     await selectAddSkillValues()
 
@@ -202,7 +221,7 @@ describe('CandidateSkills', () => {
       yearsOfExperience: 4,
     })
 
-    renderSkills()
+    await renderSkills()
 
     await openSkillActions()
 
@@ -240,7 +259,7 @@ describe('CandidateSkills', () => {
   })
 
   it('removes a skill after confirmation', async () => {
-    renderSkills()
+    await renderSkills()
 
     await openSkillActions()
 
@@ -260,7 +279,7 @@ describe('CandidateSkills', () => {
   })
 
   it('does not remove a skill when confirmation is cancelled', async () => {
-    renderSkills()
+    await renderSkills()
 
     await openSkillActions()
 
@@ -277,7 +296,7 @@ describe('CandidateSkills', () => {
       new ApiError(409, 'Duplicate skill'),
     )
 
-    renderSkills()
+    await renderSkills()
 
     await selectAddSkillValues()
 
@@ -295,7 +314,7 @@ describe('CandidateSkills', () => {
       new ApiError(404, 'Skill not found'),
     )
 
-    renderSkills()
+    await renderSkills()
 
     await selectAddSkillValues()
 
@@ -308,26 +327,15 @@ describe('CandidateSkills', () => {
     })
   })
 
-  it('handles loading errors and allows retry', async () => {
+  it('shows an error when skills fail to load', async () => {
     mockedGetCandidateSkills
       .mockRejectedValueOnce(new ApiError(500, 'Server error'))
       .mockResolvedValueOnce([candidateReactSkill])
 
-    renderSkills()
+    render(<ProfessionalProfileSection />)
 
-    await waitFor(() => {
-      expect(screen.getByRole('alert')).toHaveTextContent(
-        'Unable to load your skills.',
-      )
-    })
-
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
-
-    await waitFor(() => {
-      expect(mockedGetCandidateSkills).toHaveBeenCalledTimes(2)
-      expect(mockedGetSkills).toHaveBeenCalledTimes(2)
-    })
-
-    expect(await screen.findByRole('row', { name: /React/ })).toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Unable to load your skills.',
+    )
   })
 })

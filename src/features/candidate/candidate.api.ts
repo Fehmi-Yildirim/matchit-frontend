@@ -22,6 +22,60 @@ import type {
   CvPreview,
 } from '../../types/candidateCvBuilder'
 
+// Profile translations
+
+type ProfileTranslationLocale = 'nl' | 'en'
+
+export type CandidateProfileTranslation = {
+  id: string
+  candidateId: string
+  locale: ProfileTranslationLocale
+  headline: string | null
+  summary: string | null
+  competencies: string[]
+  interests: string[]
+  createdAt: string
+  updatedAt: string
+}
+
+export type CandidateProfileTranslationInput = {
+  headline?: string
+  summary?: string
+  competencies?: string[]
+  interests?: string[]
+}
+
+export function getCandidateProfileTranslations(): Promise<
+  CandidateProfileTranslation[]
+> {
+  return apiClient.get<CandidateProfileTranslation[]>(
+    '/candidates/me/profile-translations',
+  )
+}
+
+export function saveCandidateProfileTranslation(
+  locale: ProfileTranslationLocale,
+  input: CandidateProfileTranslationInput,
+): Promise<CandidateProfileTranslation> {
+  return apiClient.put<CandidateProfileTranslation>(
+    `/candidates/me/profile-translations/${locale}`,
+    {
+      ...input,
+      locale,
+    },
+  )
+}
+
+export function deleteCandidateProfileTranslation(
+  locale: ProfileTranslationLocale,
+): Promise<{ message: string }> {
+  return apiClient.delete<{ message: string }>(
+    `/candidates/me/profile-translations/${locale}`,
+  )
+}
+
+// Candidate profile
+
 export function getCandidateProfile(): Promise<CandidateProfile> {
   return apiClient.get<CandidateProfile>('/candidates/me')
 }
@@ -206,6 +260,8 @@ export function deleteCandidateLanguage(
 ): Promise<{ message: string }> {
   return apiClient.delete<{ message: string }>(`/candidates/me/languages/${id}`)
 }
+
+// CV builder
 
 export function getCandidateCvBuilder(): Promise<CvBuilderData> {
   return apiClient.get<CvBuilderData>('/candidates/me/cv-builder')
