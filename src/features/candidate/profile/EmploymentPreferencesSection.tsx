@@ -10,6 +10,8 @@ import { DEFAULT_CURRENCY } from '../../../config/app'
 import type {
   CandidateProfile,
   CandidateProfileInput,
+  EmploymentSituation,
+  WorkingHoursType,
 } from '../../../types/candidate'
 
 interface EmploymentPreferencesSectionProps {
@@ -24,7 +26,31 @@ interface EmploymentPreferencesForm {
   currency: string
   availabilityDate: string
   remotePreference: string
+  employmentSituation: EmploymentSituation | ''
+  minimumHoursPerWeek: string
+  maximumHoursPerWeek: string
+  workingHoursType: WorkingHoursType | ''
+  availableForWork: boolean
+  drivingLicenseCategories: string[]
 }
+
+const DRIVING_LICENSE_CATEGORIES = [
+  'AM',
+  'A1',
+  'A2',
+  'A',
+  'B',
+  'BE',
+  'C1',
+  'C1E',
+  'C',
+  'CE',
+  'D1',
+  'D1E',
+  'D',
+  'DE',
+  'T',
+]
 
 function emptyEmploymentPreferencesForm(): EmploymentPreferencesForm {
   return {
@@ -33,15 +59,19 @@ function emptyEmploymentPreferencesForm(): EmploymentPreferencesForm {
     currency: DEFAULT_CURRENCY,
     availabilityDate: '',
     remotePreference: '',
+    employmentSituation: '',
+    minimumHoursPerWeek: '',
+    maximumHoursPerWeek: '',
+    workingHoursType: '',
+    availableForWork: false,
+    drivingLicenseCategories: [],
   }
 }
 
 function toEmploymentPreferencesForm(
   profile: CandidateProfile | null,
 ): EmploymentPreferencesForm {
-  if (!profile) {
-    return emptyEmploymentPreferencesForm()
-  }
+  if (!profile) return emptyEmploymentPreferencesForm()
 
   return {
     salaryMin: profile.salaryMin ?? '',
@@ -49,6 +79,12 @@ function toEmploymentPreferencesForm(
     currency: profile.currency ?? DEFAULT_CURRENCY,
     availabilityDate: profile.availabilityDate?.slice(0, 10) ?? '',
     remotePreference: profile.remotePreference ?? '',
+    employmentSituation: profile.employmentSituation ?? '',
+    minimumHoursPerWeek: profile.minimumHoursPerWeek?.toString() ?? '',
+    maximumHoursPerWeek: profile.maximumHoursPerWeek?.toString() ?? '',
+    workingHoursType: profile.workingHoursType ?? '',
+    availableForWork: profile.availableForWork ?? false,
+    drivingLicenseCategories: profile.drivingLicenseCategories ?? [],
   }
 }
 
@@ -61,6 +97,16 @@ function toEmploymentPreferencesInput(
     currency: form.currency,
     availabilityDate: form.availabilityDate || null,
     remotePreference: form.remotePreference || undefined,
+    employmentSituation: form.employmentSituation || null,
+    minimumHoursPerWeek: form.minimumHoursPerWeek.trim()
+      ? Number(form.minimumHoursPerWeek)
+      : null,
+    maximumHoursPerWeek: form.maximumHoursPerWeek.trim()
+      ? Number(form.maximumHoursPerWeek)
+      : null,
+    workingHoursType: form.workingHoursType || null,
+    availableForWork: form.availableForWork,
+    drivingLicenseCategories: form.drivingLicenseCategories,
   }
 }
 
@@ -72,7 +118,6 @@ function formatSalary(
   if (amount === null || amount === '') return notSpecified
 
   const numericAmount = Number(amount)
-
   if (!Number.isFinite(numericAmount)) return notSpecified
 
   try {
@@ -127,7 +172,6 @@ function EmploymentPreferencesSection({
 
   function toggleExpanded() {
     if (editing) return
-
     setExpanded((current) => !current)
   }
 
@@ -149,8 +193,44 @@ function EmploymentPreferencesSection({
     setExpanded(false)
   }
 
+  function toggleDrivingLicense(category: string) {
+    setForm((current) => ({
+      ...current,
+      drivingLicenseCategories: current.drivingLicenseCategories.includes(
+        category,
+      )
+        ? current.drivingLicenseCategories.filter((item) => item !== category)
+        : [...current.drivingLicenseCategories, category],
+    }))
+  }
+
   async function handleSubmit() {
     if (isDemo) return
+
+    const minimumHours = form.minimumHoursPerWeek.trim()
+      ? Number(form.minimumHoursPerWeek)
+      : null
+
+    const maximumHours = form.maximumHoursPerWeek.trim()
+      ? Number(form.maximumHoursPerWeek)
+      : null
+
+    if (
+      (minimumHours !== null &&
+        (!Number.isInteger(minimumHours) ||
+          minimumHours < 0 ||
+          minimumHours > 168)) ||
+      (maximumHours !== null &&
+        (!Number.isInteger(maximumHours) ||
+          maximumHours < 0 ||
+          maximumHours > 168)) ||
+      (minimumHours !== null &&
+        maximumHours !== null &&
+        minimumHours > maximumHours)
+    ) {
+      setError(t('profile.invalidInformation'))
+      return
+    }
 
     setSubmitting(true)
     setError(null)
@@ -192,6 +272,27 @@ function EmploymentPreferencesSection({
     } finally {
       setSubmitting(false)
     }
+  }
+
+  const notSpecified = t('common.notSpecified')
+
+  const employmentSituationLabels: Record<EmploymentSituation, string> = {
+    EMPLOYED: t('profile.employmentSituationEmployed'),
+    JOB_SEEKER: t('profile.employmentSituationJobSeeker'),
+    STUDENT: t('profile.employmentSituationStudent'),
+    SELF_EMPLOYED: t('profile.employmentSituationSelfEmployed'),
+    OTHER: t('profile.employmentSituationOther'),
+  }
+
+  const workingHoursTypeLabels: Record<WorkingHoursType, string> = {
+    OFFICE_HOURS: t('profile.workingHoursOfficeHours'),
+    VARIABLE_SHIFTS: t('profile.workingHoursVariableShifts'),
+  }
+
+  const remotePreferenceLabels: Record<string, string> = {
+    ONSITE: t('profile.remotePreferenceOnsite'),
+    HYBRID: t('profile.remotePreferenceHybrid'),
+    REMOTE: t('profile.remotePreferenceRemote'),
   }
 
   return (
@@ -330,7 +431,7 @@ function EmploymentPreferencesSection({
                         }))
                       }
                     >
-                      <option value="">{t('common.notSpecified')}</option>
+                      <option value="">{notSpecified}</option>
                       <option value="ONSITE">
                         {t('profile.remotePreferenceOnsite')}
                       </option>
@@ -343,6 +444,130 @@ function EmploymentPreferencesSection({
                     </select>
                   </label>
                 </div>
+
+                <div className="profile-form-row">
+                  <label>
+                    {t('profile.employmentSituation')}
+                    <select
+                      value={form.employmentSituation}
+                      onChange={(event) =>
+                        setForm((current) => ({
+                          ...current,
+                          employmentSituation: event.target.value as
+                            EmploymentSituation | '',
+                        }))
+                      }
+                    >
+                      <option value="">{notSpecified}</option>
+                      <option value="EMPLOYED">
+                        {t('profile.employmentSituationEmployed')}
+                      </option>
+                      <option value="JOB_SEEKER">
+                        {t('profile.employmentSituationJobSeeker')}
+                      </option>
+                      <option value="STUDENT">
+                        {t('profile.employmentSituationStudent')}
+                      </option>
+                      <option value="SELF_EMPLOYED">
+                        {t('profile.employmentSituationSelfEmployed')}
+                      </option>
+                      <option value="OTHER">
+                        {t('profile.employmentSituationOther')}
+                      </option>
+                    </select>
+                  </label>
+
+                  <label>
+                    {t('profile.workingHoursType')}
+                    <select
+                      value={form.workingHoursType}
+                      onChange={(event) =>
+                        setForm((current) => ({
+                          ...current,
+                          workingHoursType: event.target.value as
+                            WorkingHoursType | '',
+                        }))
+                      }
+                    >
+                      <option value="">{notSpecified}</option>
+                      <option value="OFFICE_HOURS">
+                        {t('profile.workingHoursOfficeHours')}
+                      </option>
+                      <option value="VARIABLE_SHIFTS">
+                        {t('profile.workingHoursVariableShifts')}
+                      </option>
+                    </select>
+                  </label>
+                </div>
+
+                <div className="profile-form-row">
+                  <label>
+                    {t('profile.minimumHoursPerWeek')}
+                    <input
+                      type="number"
+                      min="0"
+                      max="168"
+                      step="1"
+                      value={form.minimumHoursPerWeek}
+                      onChange={(event) =>
+                        setForm((current) => ({
+                          ...current,
+                          minimumHoursPerWeek: event.target.value,
+                        }))
+                      }
+                    />
+                  </label>
+
+                  <label>
+                    {t('profile.maximumHoursPerWeek')}
+                    <input
+                      type="number"
+                      min="0"
+                      max="168"
+                      step="1"
+                      value={form.maximumHoursPerWeek}
+                      onChange={(event) =>
+                        setForm((current) => ({
+                          ...current,
+                          maximumHoursPerWeek: event.target.value,
+                        }))
+                      }
+                    />
+                  </label>
+                </div>
+
+                <label className="profile-checkbox-label">
+                  <input
+                    type="checkbox"
+                    checked={form.availableForWork}
+                    onChange={(event) =>
+                      setForm((current) => ({
+                        ...current,
+                        availableForWork: event.target.checked,
+                      }))
+                    }
+                  />
+                  {t('profile.availableForWork')}
+                </label>
+
+                <fieldset className="profile-form-fieldset">
+                  <legend>{t('profile.drivingLicenseCategories')}</legend>
+
+                  <div className="profile-checkbox-grid">
+                    {DRIVING_LICENSE_CATEGORIES.map((category) => (
+                      <label key={category} className="profile-checkbox-label">
+                        <input
+                          type="checkbox"
+                          checked={form.drivingLicenseCategories.includes(
+                            category,
+                          )}
+                          onChange={() => toggleDrivingLicense(category)}
+                        />
+                        {category}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
               </div>
 
               <div className="profile-actions">
@@ -372,7 +597,7 @@ function EmploymentPreferencesSection({
                   {formatSalary(
                     candidateProfile?.salaryMin ?? null,
                     candidateProfile?.currency ?? DEFAULT_CURRENCY,
-                    t('common.notSpecified'),
+                    notSpecified,
                   )}
                 </dd>
               </div>
@@ -383,16 +608,14 @@ function EmploymentPreferencesSection({
                   {formatSalary(
                     candidateProfile?.salaryMax ?? null,
                     candidateProfile?.currency ?? DEFAULT_CURRENCY,
-                    t('common.notSpecified'),
+                    notSpecified,
                   )}
                 </dd>
               </div>
 
               <div>
                 <dt>{t('profile.currency')}</dt>
-                <dd>
-                  {candidateProfile?.currency || t('common.notSpecified')}
-                </dd>
+                <dd>{candidateProfile?.currency || notSpecified}</dd>
               </div>
 
               <div>
@@ -401,7 +624,7 @@ function EmploymentPreferencesSection({
                   {formatAvailabilityDate(
                     candidateProfile?.availabilityDate ?? null,
                     language,
-                    t('common.notSpecified'),
+                    notSpecified,
                   )}
                 </dd>
               </div>
@@ -410,18 +633,58 @@ function EmploymentPreferencesSection({
                 <dt>{t('profile.remotePreference')}</dt>
                 <dd>
                   {candidateProfile?.remotePreference
-                    ? t(
-                        `profile.remotePreference${
-                          candidateProfile.remotePreference === 'ONSITE'
-                            ? 'Onsite'
-                            : candidateProfile.remotePreference === 'HYBRID'
-                              ? 'Hybrid'
-                              : candidateProfile.remotePreference === 'REMOTE'
-                                ? 'Remote'
-                                : ''
-                        }`,
-                      )
-                    : t('common.notSpecified')}
+                    ? (remotePreferenceLabels[
+                        candidateProfile.remotePreference
+                      ] ?? notSpecified)
+                    : notSpecified}
+                </dd>
+              </div>
+
+              <div>
+                <dt>{t('profile.employmentSituation')}</dt>
+                <dd>
+                  {candidateProfile?.employmentSituation
+                    ? employmentSituationLabels[
+                        candidateProfile.employmentSituation
+                      ]
+                    : notSpecified}
+                </dd>
+              </div>
+
+              <div>
+                <dt>{t('profile.workingHoursType')}</dt>
+                <dd>
+                  {candidateProfile?.workingHoursType
+                    ? workingHoursTypeLabels[candidateProfile.workingHoursType]
+                    : notSpecified}
+                </dd>
+              </div>
+
+              <div>
+                <dt>{t('profile.minimumHoursPerWeek')}</dt>
+                <dd>{candidateProfile?.minimumHoursPerWeek ?? notSpecified}</dd>
+              </div>
+
+              <div>
+                <dt>{t('profile.maximumHoursPerWeek')}</dt>
+                <dd>{candidateProfile?.maximumHoursPerWeek ?? notSpecified}</dd>
+              </div>
+
+              <div>
+                <dt>{t('profile.availableForWork')}</dt>
+                <dd>
+                  {candidateProfile?.availableForWork
+                    ? t('profile.yes')
+                    : t('profile.no')}
+                </dd>
+              </div>
+
+              <div>
+                <dt>{t('profile.drivingLicenseCategories')}</dt>
+                <dd>
+                  {candidateProfile?.drivingLicenseCategories?.length
+                    ? candidateProfile.drivingLicenseCategories.join(', ')
+                    : notSpecified}
                 </dd>
               </div>
             </dl>

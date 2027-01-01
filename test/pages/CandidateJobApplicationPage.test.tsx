@@ -109,6 +109,12 @@ const candidateProfile: CandidateProfile = {
   city: null,
   country: null,
   gender: null,
+  employmentSituation: null,
+  minimumHoursPerWeek: null,
+  maximumHoursPerWeek: null,
+  workingHoursType: null,
+  availableForWork: false,
+  drivingLicenseCategories: [],
 }
 
 function renderPage() {

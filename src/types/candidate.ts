@@ -27,6 +27,12 @@ export interface CandidateProfile {
   city: string | null
   country: string | null
   gender: CandidateGender | null
+  employmentSituation: EmploymentSituation | null
+  minimumHoursPerWeek: number | null
+  maximumHoursPerWeek: number | null
+  workingHoursType: WorkingHoursType | null
+  availableForWork: boolean
+  drivingLicenseCategories: string[]
 }
 
 export interface CandidateProfileInput extends CandidatePersonalInformationInput {
@@ -38,6 +44,12 @@ export interface CandidateProfileInput extends CandidatePersonalInformationInput
   currency?: string
   availabilityDate?: string | null
   remotePreference?: string
+  employmentSituation?: EmploymentSituation | null
+  minimumHoursPerWeek?: number | null
+  maximumHoursPerWeek?: number | null
+  workingHoursType?: WorkingHoursType | null
+  availableForWork?: boolean
+  drivingLicenseCategories?: string[]
 }
 
 export interface CandidateSkill {
@@ -177,3 +189,8 @@ export interface CandidatePersonalInformationInput {
   country?: string | null
   gender?: CandidateGender | null
 }
+
+export type EmploymentSituation =
+  'EMPLOYED' | 'JOB_SEEKER' | 'STUDENT' | 'SELF_EMPLOYED' | 'OTHER'
+
+export type WorkingHoursType = 'OFFICE_HOURS' | 'VARIABLE_SHIFTS'
