@@ -1,4 +1,5 @@
 import { LANGUAGE_PROFICIENCIES } from '../constants/candidate'
+
 export interface CandidateProfile {
   id: string
   userId: string
@@ -93,27 +94,38 @@ export type EmploymentType =
 
 export type LanguageProficiency = (typeof LANGUAGE_PROFICIENCIES)[number]
 
-export interface WorkExperience {
-  id: string
+export interface WorkExperienceTranslation {
+  id?: string
+  locale: 'nl' | 'en'
   jobTitle: string
   companyName: string
+  description: string | null
+}
+
+export interface WorkExperienceTranslationInput {
+  locale: 'nl' | 'en'
+  jobTitle: string
+  companyName: string
+  description?: string | null
+}
+
+export interface WorkExperience {
+  id: string
+  translations: WorkExperienceTranslation[]
   employmentType: EmploymentType | null
   startDate: string
   endDate: string | null
   isCurrent: boolean
-  description: string | null
   createdAt: string
   updatedAt: string
 }
 
 export interface WorkExperienceInput {
-  jobTitle: string
-  companyName: string
+  translations: WorkExperienceTranslationInput[]
   employmentType?: EmploymentType
   startDate: string
-  endDate?: string
+  endDate?: string | null
   isCurrent?: boolean
-  description?: string
 }
 
 export interface Education {

@@ -1057,7 +1057,22 @@
   border: 1px dashed var(--color-border);
   border-radius: var(--radius-md);
 }
+.professional-date-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  width: 100%;
+}
 
+.professional-date-fields .professional-field {
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .professional-date-fields {
+    grid-template-columns: 1fr;
+  }
+}
 @media (max-width: 640px) {
   .professional-item {
     flex-direction: column;

@@ -22,6 +22,13 @@ vi.mock('../../src/features/auth/useAuth', () => ({
 vi.mock('../../src/features/candidate/candidate.api', () => ({
   createCandidateProfile: vi.fn(),
   getCandidateProfile: vi.fn(),
+  getCandidateProfessionalProfile: vi.fn().mockResolvedValue({
+    workExperiences: [],
+    educations: [],
+    certifications: [],
+    languages: [],
+    profileTranslations: [],
+  }),
   updateCandidateProfile: vi.fn(),
 }))
 
@@ -37,6 +44,13 @@ vi.mock('../../src/features/recruiter/recruiter.api', () => ({
 vi.mock('../../src/features/candidate/candidate.api', () => ({
   createCandidateProfile: vi.fn(),
   getCandidateProfile: vi.fn(),
+  getCandidateProfessionalProfile: vi.fn().mockResolvedValue({
+    workExperiences: [],
+    educations: [],
+    certifications: [],
+    languages: [],
+    profileTranslations: [],
+  }),
   updateCandidateProfile: vi.fn(),
   getCandidatePhoto: vi.fn().mockResolvedValue(new Blob()),
   uploadCandidatePhoto: vi.fn(),

@@ -4,12 +4,8 @@ import LoadingState from '../../../components/feedback/LoadingState'
 import { useAuth } from '../../auth/useAuth'
 import { useTranslation } from '../../../i18n/useTranslation'
 import { ApiError } from '../../../services/api/apiError'
-import { EMPLOYMENT_TYPES } from '../../../types/job'
 import {
   getCandidateProfessionalProfile,
-  createWorkExperience,
-  updateWorkExperience,
-  deleteWorkExperience,
   createEducation,
   updateEducation,
   deleteEducation,
@@ -24,7 +20,6 @@ import {
 } from '../candidate.api'
 import type {
   CandidateProfessionalProfile as ProfessionalProfile,
-  WorkExperience,
   Education,
   Certification,
   CandidateLanguage,
@@ -36,6 +31,7 @@ import {
 } from '../../../constants/candidate'
 import CandidateSkills from './CandidateSkills'
 import CandidateCourses from './CandidateCourses'
+import CandidateWorkExperiences from './CandidateWorkExperiences'
 
 type Section =
   | 'translations'
@@ -90,18 +86,12 @@ const sectionKeys: Section[] = [
 ]
 
 const emptyForms: Record<
-  Exclude<Section, 'translations' | 'skills' | 'languages' | 'courses'>,
+  Exclude<
+    Section,
+    'translations' | 'skills' | 'languages' | 'courses' | 'workExperiences'
+  >,
   FormValues
 > = {
-  workExperiences: {
-    jobTitle: '',
-    companyName: '',
-    employmentType: 'FULL_TIME',
-    startDate: '',
-    endDate: '',
-    isCurrent: false,
-    description: '',
-  },
   educations: {
     institutionName: '',
     degree: '',
@@ -185,10 +175,6 @@ function toList(value: string): string[] {
     .filter(Boolean)
 }
 
-function getTranslationCount(profile: ProfessionalProfileData): number {
-  return profile.profileTranslations.length
-}
-
 function ProfessionalProfileSection() {
   const { user } = useAuth()
   const { t, language } = useTranslation()
@@ -225,7 +211,7 @@ function ProfessionalProfileSection() {
   const [translationEditing, setTranslationEditing] = useState(false)
 
   const [formValues, setFormValues] = useState<FormValues>(
-    emptyForms.workExperiences,
+    emptyForms.educations,
   )
   const [formOpen, setFormOpen] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -249,8 +235,13 @@ function ProfessionalProfileSection() {
         profileTranslations:
           (result as ProfessionalProfileData).profileTranslations ?? [],
       })
-    } catch {
-      setError(t('professionalProfile.errors.load'))
+    } catch (caught) {
+      console.error('Failed to load professional profile:', caught)
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : t('professionalProfile.errors.load'),
+      )
     } finally {
       setLoading(false)
     }
@@ -272,7 +263,8 @@ function ProfessionalProfileSection() {
   const items =
     activeSection !== 'translations' &&
     activeSection !== 'skills' &&
-    activeSection !== 'courses'
+    activeSection !== 'courses' &&
+    activeSection !== 'workExperiences'
       ? profile[activeSection]
       : []
 
@@ -308,7 +300,7 @@ function ProfessionalProfileSection() {
     setOpenLanguageMenuId(null)
     setError(null)
     setSuccess(null)
-    setFormValues({ ...emptyForms.workExperiences })
+    setFormValues({ ...emptyForms.educations })
     setTranslationForm(toTranslationForm(currentTranslation))
   }
 
@@ -327,7 +319,8 @@ function ProfessionalProfileSection() {
       section !== 'translations' &&
       section !== 'skills' &&
       section !== 'languages' &&
-      section !== 'courses'
+      section !== 'courses' &&
+      section !== 'workExperiences'
     ) {
       setFormValues({
         ...emptyForms[section],
@@ -405,7 +398,8 @@ function ProfessionalProfileSection() {
       activeSection === 'translations' ||
       activeSection === 'skills' ||
       activeSection === 'languages' ||
-      activeSection === 'courses'
+      activeSection === 'courses' ||
+      activeSection === 'workExperiences'
     ) {
       return
     }
@@ -422,7 +416,8 @@ function ProfessionalProfileSection() {
       activeSection === 'translations' ||
       activeSection === 'skills' ||
       activeSection === 'languages' ||
-      activeSection === 'courses'
+      activeSection === 'courses' ||
+      activeSection === 'workExperiences'
     ) {
       return
     }
@@ -467,7 +462,8 @@ function ProfessionalProfileSection() {
       isDemo ||
       activeSection === 'translations' ||
       activeSection === 'skills' ||
-      activeSection === 'languages'
+      activeSection === 'languages' ||
+      activeSection === 'workExperiences'
     ) {
       return
     }
@@ -479,15 +475,7 @@ function ProfessionalProfileSection() {
     const values = cleanValues(formValues)
 
     try {
-      if (activeSection === 'workExperiences') {
-        if (values.isCurrent) delete values.endDate
-
-        if (editingId) {
-          await updateWorkExperience(editingId, values as never)
-        } else {
-          await createWorkExperience(values as never)
-        }
-      } else if (activeSection === 'educations') {
+      if (activeSection === 'educations') {
         if (editingId) {
           await updateEducation(editingId, values as never)
         } else {
@@ -533,9 +521,7 @@ function ProfessionalProfileSection() {
     setSuccess(null)
 
     try {
-      if (activeSection === 'workExperiences') {
-        await deleteWorkExperience(id)
-      } else if (activeSection === 'educations') {
+      if (activeSection === 'educations') {
         await deleteEducation(id)
       } else if (activeSection === 'certifications') {
         await deleteCertification(id)
@@ -572,30 +558,6 @@ function ProfessionalProfileSection() {
     )
   }
 
-  function renderSelect(
-    name: string,
-    label: string,
-    options: string[],
-    translate: (value: string) => string,
-  ) {
-    return (
-      <label className="professional-field" key={name}>
-        <span>{label}</span>
-        <select
-          className="form-control"
-          value={String(formValues[name] ?? '')}
-          onChange={(event) => updateField(name, event.target.value)}
-        >
-          {options.map((option) => (
-            <option value={option} key={option}>
-              {translate(option)}
-            </option>
-          ))}
-        </select>
-      </label>
-    )
-  }
-
   function renderDescription() {
     return (
       <label className="professional-field">
@@ -612,55 +574,6 @@ function ProfessionalProfileSection() {
   }
 
   function renderFormFields() {
-    if (activeSection === 'workExperiences') {
-      return (
-        <>
-          {renderField(
-            'jobTitle',
-            t('professionalProfile.fields.jobTitle'),
-            'text',
-            true,
-          )}
-          {renderField(
-            'companyName',
-            t('professionalProfile.fields.companyName'),
-            'text',
-            true,
-          )}
-          {renderSelect(
-            'employmentType',
-            t('professionalProfile.fields.employmentType'),
-            [...EMPLOYMENT_TYPES],
-            (value) =>
-              t(`professionalProfile.employmentTypes.${value}` as never),
-          )}
-          {renderField(
-            'startDate',
-            t('professionalProfile.fields.startDate'),
-            'date',
-            true,
-          )}
-          {!formValues.isCurrent &&
-            renderField(
-              'endDate',
-              t('professionalProfile.fields.endDate'),
-              'date',
-            )}
-          <label className="professional-checkbox">
-            <input
-              type="checkbox"
-              checked={Boolean(formValues.isCurrent)}
-              onChange={(event) =>
-                updateField('isCurrent', event.target.checked)
-              }
-            />
-            <span>{t('professionalProfile.fields.currentlyWorking')}</span>
-          </label>
-          {renderDescription()}
-        </>
-      )
-    }
-
     if (activeSection === 'educations') {
       return (
         <>
@@ -731,27 +644,7 @@ function ProfessionalProfileSection() {
     return null
   }
 
-  function renderItemDetails(item: WorkExperience | Education | Certification) {
-    if (activeSection === 'workExperiences') {
-      const experience = item as WorkExperience
-
-      return (
-        <>
-          <h4>{experience.jobTitle}</h4>
-          <p>{experience.companyName}</p>
-          <small>
-            {formatDate(experience.startDate)} –{' '}
-            {experience.isCurrent
-              ? t('professionalProfile.present')
-              : formatDate(experience.endDate)}
-            {experience.employmentType &&
-              ` · ${t(`professionalProfile.employmentTypes.${experience.employmentType}` as never)}`}
-          </small>
-          {experience.description && <p>{experience.description}</p>}
-        </>
-      )
-    }
-
+  function renderItemDetails(item: Education | Certification) {
     if (activeSection === 'educations') {
       const education = item as Education
 
@@ -945,13 +838,6 @@ function ProfessionalProfileSection() {
         <div id="professional-profile-content">
           <div className="professional-tabs" role="tablist">
             {sectionKeys.map((section) => {
-              const count =
-                section === 'translations'
-                  ? getTranslationCount(profile)
-                  : section === 'skills' || section === 'courses'
-                    ? null
-                    : profile[section].length
-
               return (
                 <button
                   type="button"
@@ -966,9 +852,6 @@ function ProfessionalProfileSection() {
                     : section === 'translations'
                       ? t('professionalProfile.translations' as never)
                       : t(`professionalProfile.${section}` as never)}
-                  {count !== null && (
-                    <span className="professional-tab-count">{count}</span>
-                  )}
                 </button>
               )
             })}
@@ -1171,10 +1054,18 @@ function ProfessionalProfileSection() {
 
             {activeSection === 'skills' && <CandidateSkills />}
 
+            {activeSection === 'workExperiences' && (
+              <CandidateWorkExperiences
+                workExperiences={profile.workExperiences}
+                onRefresh={loadProfile}
+              />
+            )}
+
             {activeSection !== 'translations' &&
               activeSection !== 'skills' &&
               activeSection !== 'languages' &&
-              activeSection !== 'courses' && (
+              activeSection !== 'courses' &&
+              activeSection !== 'workExperiences' && (
                 <>
                   <div className="professional-section-heading">
                     <h3>
@@ -1236,8 +1127,7 @@ function ProfessionalProfileSection() {
                         <article className="professional-item" key={item.id}>
                           <div className="professional-item-details">
                             {renderItemDetails(
-                              item as
-                                WorkExperience | Education | Certification,
+                              item as Education | Certification,
                             )}
                           </div>
                           {!isDemo && (

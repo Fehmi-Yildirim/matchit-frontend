@@ -82,13 +82,18 @@ const profileWithData = {
   workExperiences: [
     {
       id: 'work-1',
-      jobTitle: 'Software Developer',
-      companyName: 'Acme',
+      translations: [
+        {
+          locale: 'en',
+          jobTitle: 'Software Developer',
+          companyName: 'Acme',
+          description: 'Building web applications',
+        },
+      ],
       employmentType: 'FULL_TIME',
       startDate: '2022-01-01T00:00:00.000Z',
       endDate: null,
       isCurrent: true,
-      description: 'Building web applications',
     },
   ],
   educations: [
@@ -130,8 +135,14 @@ const crudCases = [
     update: updateWorkExperience,
     remove: deleteWorkExperience,
     requiredFields: {
-      jobTitle: 'Software Developer',
-      companyName: 'Acme',
+      translations: [
+        {
+          locale: 'en',
+          jobTitle: 'Software Developer',
+          companyName: 'Acme',
+          description: null,
+        },
+      ],
       startDate: '2022-01-01',
     },
     updateField: 'jobTitle',
@@ -271,7 +282,7 @@ describe('CandidateProfessionalProfile', () => {
     render(<CandidateProfessionalProfile />)
 
     expect(
-      await screen.findByText('professionalProfile.errors.load'),
+      await screen.findByText('Network error'),
     ).toBeInTheDocument()
   })
 
@@ -285,11 +296,7 @@ describe('CandidateProfessionalProfile', () => {
     })
     await user.click(toggle)
 
-    await user.click(
-      await screen.findByRole('tab', {
-        name: 'professionalProfile.workExperiences 0',
-      }),
-    )
+    await selectSection(user, 'workExperiences')
 
     await user.click(
       screen.getByRole('button', { name: 'professionalProfile.add' }),
@@ -339,6 +346,24 @@ describe('CandidateProfessionalProfile', () => {
       )
 
       for (const [field, value] of Object.entries(requiredFields)) {
+        if (field === 'translations' && Array.isArray(value)) {
+          const translation = value[0] as Record<string, string>
+          for (const [translationField, translationValue] of Object.entries(
+            translation,
+          )) {
+            if (translationField === 'locale' || translationValue == null) {
+              continue
+            }
+            fireEvent.change(
+              screen.getByLabelText(
+                `professionalProfile.fields.${translationField}`,
+              ),
+              { target: { value: translationValue } },
+            )
+          }
+          continue
+        }
+
         fireEvent.change(
           screen.getByLabelText(
             field === 'name'
@@ -355,9 +380,7 @@ describe('CandidateProfessionalProfile', () => {
 
       await waitFor(() => {
         expect(create).toHaveBeenCalledTimes(1)
-        expect(create).toHaveBeenCalledWith(
-          expect.objectContaining(requiredFields),
-        )
+        expect(create).toHaveBeenCalledWith(expect.objectContaining(requiredFields))
       })
 
       expect(getCandidateProfessionalProfile).toHaveBeenCalledTimes(2)
@@ -427,7 +450,13 @@ describe('CandidateProfessionalProfile', () => {
         expect(update).toHaveBeenCalledWith(
           item.id,
           expect.objectContaining({
-            [updateField]: updatedValue,
+            ...(section === 'workExperiences'
+              ? {
+                  translations: [
+                    expect.objectContaining({ [updateField]: updatedValue }),
+                  ],
+                }
+              : { [updateField]: updatedValue }),
           }),
         )
       })
