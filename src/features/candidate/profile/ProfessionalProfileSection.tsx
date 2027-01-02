@@ -6,12 +6,7 @@ import { useTranslation } from '../../../i18n/useTranslation'
 import { ApiError } from '../../../services/api/apiError'
 import { EMPLOYMENT_TYPES } from '../../../types/job'
 import {
-  createCandidateSkill,
-  deleteCandidateSkill,
   getCandidateProfessionalProfile,
-  getCandidateSkills,
-  getSkills,
-  updateCandidateSkill,
   createWorkExperience,
   updateWorkExperience,
   deleteWorkExperience,
@@ -28,10 +23,6 @@ import {
   deleteCandidateProfileTranslation,
 } from '../candidate.api'
 import type {
-  CandidateSkill,
-  CandidateSkillInput,
-  CandidateSkillUpdateInput,
-  Skill,
   CandidateProfessionalProfile as ProfessionalProfile,
   WorkExperience,
   Education,
@@ -41,16 +32,17 @@ import type {
 } from '../../../types/candidate'
 import {
   LANGUAGE_PROFICIENCIES,
-  EXPERIENCE_OPTIONS,
-  PROFICIENCY_LEVELS,
   DEFAULT_LANGUAGE_PROFICIENCY,
 } from '../../../constants/candidate'
+import CandidateSkills from './CandidateSkills'
+import CandidateCourses from './CandidateCourses'
 
 type Section =
   | 'translations'
   | 'skills'
   | 'workExperiences'
   | 'educations'
+  | 'courses'
   | 'certifications'
   | 'languages'
 
@@ -92,12 +84,13 @@ const sectionKeys: Section[] = [
   'skills',
   'workExperiences',
   'educations',
+  'courses',
   'certifications',
   'languages',
 ]
 
 const emptyForms: Record<
-  Exclude<Section, 'translations' | 'skills' | 'languages'>,
+  Exclude<Section, 'translations' | 'skills' | 'languages' | 'courses'>,
   FormValues
 > = {
   workExperiences: {
@@ -208,8 +201,6 @@ function ProfessionalProfileSection() {
   const [editing, setEditing] = useState(false)
 
   const [profile, setProfile] = useState<ProfessionalProfileData>(emptyProfile)
-  const [candidateSkills, setCandidateSkills] = useState<CandidateSkill[]>([])
-  const [skills, setSkills] = useState<Skill[]>([])
 
   const [selectedLanguage, setSelectedLanguage] = useState('')
   const [selectedProficiency, setSelectedProficiency] = useState<
@@ -239,23 +230,7 @@ function ProfessionalProfileSection() {
   const [formOpen, setFormOpen] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
 
-  const [selectedSkillId, setSelectedSkillId] = useState('')
-  const [addProficiencyLevel, setAddProficiencyLevel] = useState<number | ''>(
-    '',
-  )
-  const [addYearsOfExperience, setAddYearsOfExperience] = useState<number | ''>(
-    '',
-  )
-  const [skillEditingId, setSkillEditingId] = useState<string | null>(null)
-  const [proficiencyLevel, setProficiencyLevel] = useState(1)
-  const [yearsOfExperience, setYearsOfExperience] = useState(0)
-  const [openSkillMenuId, setOpenSkillMenuId] = useState<string | null>(null)
-  const [skillToDelete, setSkillToDelete] = useState<CandidateSkill | null>(
-    null,
-  )
-
   const [loading, setLoading] = useState(true)
-  const [skillsLoading, setSkillsLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
 
   const [error, setError] = useState<string | null>(null)
@@ -281,27 +256,9 @@ function ProfessionalProfileSection() {
     }
   }, [t])
 
-  const loadSkills = useCallback(async () => {
-    setSkillsLoading(true)
-
-    try {
-      const [candidateSkillsResult, skillsResult] = await Promise.all([
-        getCandidateSkills(),
-        getSkills(),
-      ])
-
-      setCandidateSkills(candidateSkillsResult)
-      setSkills(skillsResult)
-    } catch {
-      setError(t('candidateSkills.loadError'))
-    } finally {
-      setSkillsLoading(false)
-    }
-  }, [t])
-
   useEffect(() => {
-    void Promise.all([loadProfile(), loadSkills()])
-  }, [loadProfile, loadSkills])
+    void loadProfile()
+  }, [loadProfile])
 
   const currentTranslation = profile.profileTranslations.find(
     (translation) => translation.locale === activeLocale,
@@ -313,16 +270,11 @@ function ProfessionalProfileSection() {
   }, [activeLocale, currentTranslation])
 
   const items =
-    activeSection !== 'translations' && activeSection !== 'skills'
+    activeSection !== 'translations' &&
+    activeSection !== 'skills' &&
+    activeSection !== 'courses'
       ? profile[activeSection]
       : []
-
-  const availableSkills = skills.filter(
-    (skill) =>
-      !candidateSkills.some(
-        (candidateSkill) => candidateSkill.skillId === skill.id,
-      ),
-  )
 
   function resetLanguageEditing() {
     setLanguageEditingId(null)
@@ -335,12 +287,9 @@ function ProfessionalProfileSection() {
     setFormOpen(false)
     setEditingId(null)
     setTranslationEditing(false)
-    setSkillEditingId(null)
-    setOpenSkillMenuId(null)
-    setSkillToDelete(null)
-    resetLanguageEditing()
     setOpenLanguageMenuId(null)
     setLanguageToDelete(null)
+    resetLanguageEditing()
   }
 
   function toggleExpanded() {
@@ -354,12 +303,9 @@ function ProfessionalProfileSection() {
     setFormOpen(false)
     setEditingId(null)
     setTranslationEditing(false)
-    setSkillEditingId(null)
-    setSkillToDelete(null)
-    setOpenSkillMenuId(null)
+    setLanguageToDelete(null)
     resetLanguageEditing()
     setOpenLanguageMenuId(null)
-    setLanguageToDelete(null)
     setError(null)
     setSuccess(null)
     setFormValues({ ...emptyForms.workExperiences })
@@ -371,8 +317,6 @@ function ProfessionalProfileSection() {
     setFormOpen(false)
     setEditingId(null)
     setTranslationEditing(false)
-    setSkillEditingId(null)
-    setOpenSkillMenuId(null)
     resetLanguageEditing()
     setOpenLanguageMenuId(null)
     setLanguageToDelete(null)
@@ -382,7 +326,8 @@ function ProfessionalProfileSection() {
     if (
       section !== 'translations' &&
       section !== 'skills' &&
-      section !== 'languages'
+      section !== 'languages' &&
+      section !== 'courses'
     ) {
       setFormValues({
         ...emptyForms[section],
@@ -459,7 +404,8 @@ function ProfessionalProfileSection() {
     if (
       activeSection === 'translations' ||
       activeSection === 'skills' ||
-      activeSection === 'languages'
+      activeSection === 'languages' ||
+      activeSection === 'courses'
     ) {
       return
     }
@@ -475,7 +421,8 @@ function ProfessionalProfileSection() {
     if (
       activeSection === 'translations' ||
       activeSection === 'skills' ||
-      activeSection === 'languages'
+      activeSection === 'languages' ||
+      activeSection === 'courses'
     ) {
       return
     }
@@ -854,153 +801,6 @@ function ProfessionalProfileSection() {
     )
   }
 
-  function resetSkillForm() {
-    setProficiencyLevel(1)
-    setYearsOfExperience(0)
-    setSkillEditingId(null)
-  }
-
-  function startSkillEditing(skill: CandidateSkill) {
-    if (isDemo) return
-
-    setSkillEditingId(skill.id)
-    setOpenSkillMenuId(null)
-    setProficiencyLevel(skill.proficiencyLevel || 1)
-    setYearsOfExperience(Math.max(0, Number(skill.yearsOfExperience) || 0))
-    setError(null)
-    setSuccess(null)
-  }
-
-  function getExperienceOptions(currentValue?: number) {
-    if (
-      currentValue !== undefined &&
-      !EXPERIENCE_OPTIONS.includes(currentValue)
-    ) {
-      return [...EXPERIENCE_OPTIONS, currentValue].sort((a, b) => a - b)
-    }
-
-    return EXPERIENCE_OPTIONS
-  }
-
-  async function handleAddSkill(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (isDemo) return
-
-    if (!selectedSkillId) {
-      setError(t('candidateSkills.selectRequired'))
-      return
-    }
-
-    if (addProficiencyLevel === '') {
-      setError(t('candidateSkills.selectProficiencyRequired'))
-      return
-    }
-
-    if (addYearsOfExperience === '') {
-      setError(t('candidateSkills.selectExperienceRequired'))
-      return
-    }
-
-    setSubmitting(true)
-    setError(null)
-    setSuccess(null)
-
-    const input: CandidateSkillInput = {
-      skillId: selectedSkillId,
-      proficiencyLevel: addProficiencyLevel,
-      yearsOfExperience: addYearsOfExperience,
-    }
-
-    try {
-      const created = await createCandidateSkill(input)
-
-      setCandidateSkills((current) => [created, ...current])
-      setSelectedSkillId('')
-      setAddProficiencyLevel('')
-      setAddYearsOfExperience('')
-
-      setSuccess(t('candidateSkills.added'))
-      finishEditing()
-    } catch (caught) {
-      if (caught instanceof ApiError && caught.status === 409) {
-        setError(t('candidateSkills.duplicate'))
-      } else if (caught instanceof ApiError && caught.status === 404) {
-        setError(t('candidateSkills.notFound'))
-      } else {
-        setError(t('candidateSkills.addError'))
-      }
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
-  async function handleUpdateSkill(id: string) {
-    if (isDemo) return
-
-    setSubmitting(true)
-    setError(null)
-    setSuccess(null)
-
-    const input: CandidateSkillUpdateInput = {
-      proficiencyLevel,
-      yearsOfExperience: Math.max(0, Number(yearsOfExperience) || 0),
-    }
-
-    try {
-      const updated = await updateCandidateSkill(id, input)
-
-      setCandidateSkills((current) =>
-        current.map((skill) => (skill.id === id ? updated : skill)),
-      )
-
-      setSuccess(t('candidateSkills.updated'))
-      finishEditing()
-    } catch (caught) {
-      if (caught instanceof ApiError) {
-        const details = caught.details?.message
-        const message = Array.isArray(details)
-          ? details.join(', ')
-          : details || caught.message
-
-        setError(`HTTP ${caught.status}: ${message}`)
-      } else {
-        setError(
-          caught instanceof Error
-            ? caught.message
-            : t('candidateSkills.updateError'),
-        )
-      }
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
-  async function handleDeleteSkill() {
-    if (isDemo || !skillToDelete) return
-
-    const skillId = skillToDelete.id
-
-    setSkillToDelete(null)
-    setSubmitting(true)
-    setError(null)
-    setSuccess(null)
-
-    try {
-      await deleteCandidateSkill(skillId)
-
-      setCandidateSkills((current) =>
-        current.filter((skill) => skill.id !== skillId),
-      )
-
-      setSuccess(t('candidateSkills.removed'))
-      finishEditing()
-    } catch {
-      setError(t('candidateSkills.removeError'))
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
   function startLanguageEditing(language: CandidateLanguage) {
     if (isDemo) return
 
@@ -1016,12 +816,7 @@ function ProfessionalProfileSection() {
     event.preventDefault()
     if (isDemo) return
 
-    if (!selectedLanguage.trim()) {
-      setError(t('professionalProfile.errors.save'))
-      return
-    }
-
-    if (!selectedProficiency) {
+    if (!selectedLanguage.trim() || !selectedProficiency) {
       setError(t('professionalProfile.errors.save'))
       return
     }
@@ -1099,7 +894,7 @@ function ProfessionalProfileSection() {
     }
   }
 
-  if (loading || skillsLoading) {
+  if (loading) {
     return (
       <section className="profile-section professional-profile">
         <div className="profile-section-header">
@@ -1153,8 +948,8 @@ function ProfessionalProfileSection() {
               const count =
                 section === 'translations'
                   ? getTranslationCount(profile)
-                  : section === 'skills'
-                    ? candidateSkills.length
+                  : section === 'skills' || section === 'courses'
+                    ? null
                     : profile[section].length
 
               return (
@@ -1171,7 +966,9 @@ function ProfessionalProfileSection() {
                     : section === 'translations'
                       ? t('professionalProfile.translations' as never)
                       : t(`professionalProfile.${section}` as never)}
-                  <span className="professional-tab-count">{count}</span>
+                  {count !== null && (
+                    <span className="professional-tab-count">{count}</span>
+                  )}
                 </button>
               )
             })}
@@ -1372,305 +1169,12 @@ function ProfessionalProfileSection() {
               </>
             )}
 
-            {activeSection === 'skills' && (
-              <>
-                <div className="professional-section-heading">
-                  <h3>{t('candidateSkills.title')}</h3>
-                </div>
-
-                {skillsLoading ? (
-                  <LoadingState message={t('candidateSkills.loading')} />
-                ) : (
-                  <>
-                    {!isDemo && (
-                      <form
-                        className="candidate-skills-add-row"
-                        onSubmit={(event) => void handleAddSkill(event)}
-                      >
-                        <select
-                          aria-label={t('candidateSkills.selectSkill')}
-                          value={selectedSkillId}
-                          onChange={(event) =>
-                            setSelectedSkillId(event.target.value)
-                          }
-                          disabled={submitting}
-                          required
-                        >
-                          <option value="">
-                            {t('candidateSkills.selectPlaceholder')}
-                          </option>
-                          {availableSkills.map((skill) => (
-                            <option key={skill.id} value={skill.id}>
-                              {skill.name}
-                            </option>
-                          ))}
-                        </select>
-
-                        <select
-                          aria-label={t('candidateSkills.proficiency')}
-                          value={addProficiencyLevel}
-                          onChange={(event) =>
-                            setAddProficiencyLevel(
-                              event.target.value === ''
-                                ? ''
-                                : Number(event.target.value),
-                            )
-                          }
-                          disabled={submitting}
-                          required
-                        >
-                          <option value="" disabled>
-                            {t('candidateSkills.selectProficiency')}
-                          </option>
-                          {PROFICIENCY_LEVELS.map((level) => (
-                            <option key={level} value={level}>
-                              {level}/5
-                            </option>
-                          ))}
-                        </select>
-
-                        <select
-                          aria-label={t('candidateSkills.experience')}
-                          value={addYearsOfExperience}
-                          onChange={(event) =>
-                            setAddYearsOfExperience(
-                              event.target.value === ''
-                                ? ''
-                                : Number(event.target.value),
-                            )
-                          }
-                          disabled={submitting}
-                          required
-                        >
-                          <option value="" disabled>
-                            {t('candidateSkills.selectExperience')}
-                          </option>
-                          {EXPERIENCE_OPTIONS.map((years) => (
-                            <option key={years} value={years}>
-                              {years}
-                            </option>
-                          ))}
-                        </select>
-
-                        <div className="candidate-skills-add-action">
-                          <button
-                            type="submit"
-                            className="candidate-skills-add-button"
-                            aria-label={t('candidateSkills.add')}
-                            disabled={
-                              submitting ||
-                              !selectedSkillId ||
-                              addProficiencyLevel === '' ||
-                              addYearsOfExperience === ''
-                            }
-                          >
-                            +
-                          </button>
-                        </div>
-                      </form>
-                    )}
-
-                    {candidateSkills.length === 0 ? (
-                      <p>{t('candidateSkills.empty')}</p>
-                    ) : (
-                      <div className="candidate-skills-table-wrapper">
-                        <table className="candidate-skills-table">
-                          <thead>
-                            <tr>
-                              <th scope="col">{t('candidateSkills.skill')}</th>
-                              <th scope="col">
-                                {t('candidateSkills.proficiencyShort')}
-                              </th>
-                              <th scope="col">
-                                {t('candidateSkills.experienceShort')}
-                              </th>
-                              {!isDemo && (
-                                <th scope="col">
-                                  {t('candidateSkills.actions')}
-                                </th>
-                              )}
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {candidateSkills.map((candidateSkill) => {
-                              const isSkillEditing =
-                                skillEditingId === candidateSkill.id
-
-                              return (
-                                <tr key={candidateSkill.id}>
-                                  <td data-label={t('candidateSkills.skill')}>
-                                    <strong>{candidateSkill.skill.name}</strong>
-                                  </td>
-
-                                  <td
-                                    data-label={t(
-                                      'candidateSkills.proficiencyShort',
-                                    )}
-                                  >
-                                    {isSkillEditing ? (
-                                      <label className="candidate-skills-inline-field">
-                                        <span className="sr-only">
-                                          {t('candidateSkills.proficiency')}
-                                        </span>
-                                        <select
-                                          value={proficiencyLevel}
-                                          onChange={(event) =>
-                                            setProficiencyLevel(
-                                              Number(event.target.value),
-                                            )
-                                          }
-                                          disabled={submitting}
-                                        >
-                                          {[1, 2, 3, 4, 5].map((level) => (
-                                            <option key={level} value={level}>
-                                              {level}/5
-                                            </option>
-                                          ))}
-                                        </select>
-                                      </label>
-                                    ) : (
-                                      `${candidateSkill.proficiencyLevel}/5`
-                                    )}
-                                  </td>
-
-                                  <td
-                                    data-label={t(
-                                      'candidateSkills.experienceShort',
-                                    )}
-                                  >
-                                    {isSkillEditing ? (
-                                      <label className="candidate-skills-inline-field">
-                                        <span className="sr-only">
-                                          {t('candidateSkills.experience')}
-                                        </span>
-                                        <select
-                                          value={yearsOfExperience}
-                                          onChange={(event) =>
-                                            setYearsOfExperience(
-                                              Number(event.target.value),
-                                            )
-                                          }
-                                          disabled={submitting}
-                                        >
-                                          {getExperienceOptions(
-                                            candidateSkill.yearsOfExperience,
-                                          ).map((years) => (
-                                            <option key={years} value={years}>
-                                              {years}
-                                            </option>
-                                          ))}
-                                        </select>
-                                      </label>
-                                    ) : (
-                                      <>
-                                        {candidateSkill.yearsOfExperience}{' '}
-                                        {t('candidateSkills.years')}
-                                      </>
-                                    )}
-                                  </td>
-
-                                  {!isDemo && (
-                                    <td
-                                      className="candidate-skills-actions-cell"
-                                      data-label={t('candidateSkills.actions')}
-                                    >
-                                      {isSkillEditing ? (
-                                        <div className="candidate-skills-edit-actions">
-                                          <button
-                                            type="button"
-                                            className="btn btn-primary"
-                                            onClick={() =>
-                                              void handleUpdateSkill(
-                                                candidateSkill.id,
-                                              )
-                                            }
-                                            disabled={submitting}
-                                          >
-                                            {t('candidateSkills.save')}
-                                          </button>
-                                          <button
-                                            type="button"
-                                            className="btn btn-secondary"
-                                            onClick={resetSkillForm}
-                                            disabled={submitting}
-                                          >
-                                            {t('candidateSkills.cancel')}
-                                          </button>
-                                        </div>
-                                      ) : (
-                                        <div className="candidate-skills-menu-wrapper">
-                                          <button
-                                            type="button"
-                                            className="candidate-skills-menu-trigger"
-                                            aria-label={`${t('candidateSkills.actions')} ${candidateSkill.skill.name}`}
-                                            aria-expanded={
-                                              openSkillMenuId ===
-                                              candidateSkill.id
-                                            }
-                                            aria-haspopup="true"
-                                            onClick={() =>
-                                              setOpenSkillMenuId((current) =>
-                                                current === candidateSkill.id
-                                                  ? null
-                                                  : candidateSkill.id,
-                                              )
-                                            }
-                                            disabled={submitting}
-                                          >
-                                            ...
-                                          </button>
-
-                                          {openSkillMenuId ===
-                                            candidateSkill.id && (
-                                            <div
-                                              className="candidate-skills-menu"
-                                              role="menu"
-                                            >
-                                              <button
-                                                type="button"
-                                                role="menuitem"
-                                                onClick={() =>
-                                                  startSkillEditing(
-                                                    candidateSkill,
-                                                  )
-                                                }
-                                              >
-                                                {t('candidateSkills.edit')}
-                                              </button>
-                                              <button
-                                                type="button"
-                                                role="menuitem"
-                                                className="candidate-skills-menu-delete"
-                                                onClick={() => {
-                                                  setOpenSkillMenuId(null)
-                                                  setSkillToDelete(
-                                                    candidateSkill,
-                                                  )
-                                                }}
-                                              >
-                                                {t('candidateSkills.delete')}
-                                              </button>
-                                            </div>
-                                          )}
-                                        </div>
-                                      )}
-                                    </td>
-                                  )}
-                                </tr>
-                              )
-                            })}
-                          </tbody>
-                        </table>
-                      </div>
-                    )}
-                  </>
-                )}
-              </>
-            )}
+            {activeSection === 'skills' && <CandidateSkills />}
 
             {activeSection !== 'translations' &&
               activeSection !== 'skills' &&
-              activeSection !== 'languages' && (
+              activeSection !== 'languages' &&
+              activeSection !== 'courses' && (
                 <>
                   <div className="professional-section-heading">
                     <h3>
@@ -1765,6 +1269,8 @@ function ProfessionalProfileSection() {
                   )}
                 </>
               )}
+
+            {activeSection === 'courses' && <CandidateCourses />}
 
             {activeSection === 'languages' && (
               <>
@@ -2017,37 +1523,20 @@ function ProfessionalProfileSection() {
       )}
 
       {!isDemo && (
-        <>
-          <ConfirmDialog
-            open={skillToDelete !== null}
-            title={t('common.confirmDeleteTitle')}
-            message={
-              skillToDelete
-                ? `${t('candidateSkills.deleteConfirmation')} ${skillToDelete.skill.name}`
-                : ''
-            }
-            confirmLabel={t('common.delete')}
-            cancelLabel={t('common.cancel')}
-            onConfirm={() => void handleDeleteSkill()}
-            onCancel={() => setSkillToDelete(null)}
-            destructive
-          />
-
-          <ConfirmDialog
-            open={languageToDelete !== null}
-            title={t('common.confirmDeleteTitle')}
-            message={
-              languageToDelete
-                ? `${t('candidateSkills.deleteConfirmation')} ${languageToDelete.language}`
-                : ''
-            }
-            confirmLabel={t('common.delete')}
-            cancelLabel={t('common.cancel')}
-            onConfirm={() => void handleDeleteLanguage()}
-            onCancel={() => setLanguageToDelete(null)}
-            destructive
-          />
-        </>
+        <ConfirmDialog
+          open={languageToDelete !== null}
+          title={t('common.confirmDeleteTitle')}
+          message={
+            languageToDelete
+              ? `${t('candidateSkills.deleteConfirmation')} ${languageToDelete.language}`
+              : ''
+          }
+          confirmLabel={t('common.delete')}
+          cancelLabel={t('common.cancel')}
+          onConfirm={() => void handleDeleteLanguage()}
+          onCancel={() => setLanguageToDelete(null)}
+          destructive
+        />
       )}
     </section>
   )

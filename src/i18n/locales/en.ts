@@ -1179,8 +1179,12 @@ export const en = {
     languages: 'Languages',
     competenciesListHint: 'Enter each competency on a separate line.',
     interestsListHint: 'Enter each interest on a separate line.',
+    courses: 'Courses',
 
     fields: {
+      courseName: 'Course name',
+      courseInstitution: 'Institution',
+      courseDescription: 'Description',
       jobTitle: 'Job title',
       companyName: 'Company',
       employmentType: 'Employment type',

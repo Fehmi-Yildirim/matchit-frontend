@@ -332,7 +332,7 @@ describe('CandidateSkills', () => {
       .mockRejectedValueOnce(new ApiError(500, 'Server error'))
       .mockResolvedValueOnce([candidateReactSkill])
 
-    render(<ProfessionalProfileSection />)
+    await renderSkills()
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Unable to load your skills.',

@@ -1216,8 +1216,12 @@ export const nl: DeepString<typeof en> = {
     languages: 'Talen',
     competenciesListHint: 'Vul elke competentie op een aparte regel in.',
     interestsListHint: 'Vul elke interesse op een aparte regel in.',
+    courses: 'Cursussen',
 
     fields: {
+      courseName: 'Cursusnaam',
+      courseInstitution: 'Instituut',
+      courseDescription: 'Beschrijving',
       jobTitle: 'Functietitel',
       companyName: 'Bedrijf',
       employmentType: 'Dienstverband',
